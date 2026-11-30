@@ -6,6 +6,8 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 from PySide6.QtCore import Qt, QCoreApplication
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from .constants import *
+from .mne_help import show_help
+from .mne_theme import style_browser, themed_plots
 import sys
 
 class EpochProcessor:
@@ -158,13 +160,16 @@ class EpochProcessor:
         # Use appropriate plot scales based on recording duration
         plot_scales = PLOT_SCALES_SLEEP if duration > SLEEP_RECORDING_THRESHOLD_SEC else PLOT_SCALES_COMA
 
-        # Create epoch plot using display version
-        self.mne_plot_select_epochs = self.epochs_display.plot(
-            n_channels=EPOCH_N_CHANNELS, 
-            scalings=plot_scales, 
-            n_epochs=n_epochs_display, 
-            show=False
-        )
+        # Create epoch plot using display version, in the look of the pictures of the tools, the help in a dialog of
+        # the app (its Help button)
+        with themed_plots() as colors:
+            self.mne_plot_select_epochs = self.epochs_display.plot(
+                n_channels=EPOCH_N_CHANNELS,
+                scalings=plot_scales,
+                n_epochs=n_epochs_display,
+                show=False
+            )
+        style_browser(self.mne_plot_select_epochs, colors, show_help)
         # Set bad epochs directly after plot creation
         self._restore_bad_epochs_in_plot(current_epoch_dur, old_epoch_duration)
 
@@ -460,15 +465,18 @@ class EpochProcessor:
         seconds = total_seconds % 60
         time_str = f"{hours:02}:{minutes:02}:{seconds:02}"
 
-        # Show in popup window
-        fig = epoch_30s.plot(
-            n_channels=EPOCH_N_CHANNELS,
-            scalings=PLOT_SCALES_SLEEP,
-            title=f'{str(EPOCH_SLEEP_STAGE_SEC)}-second detail: Epoch {epoch_idx}, Time elapsed: {time_str}',
-            show=False,  # Don't show automatically
-            block=False
-        )
-        
+        # Show in popup window, in the look of the epochs; its Help button of MNE (no button of the app) opens the
+        # help dialog of the app
+        with themed_plots() as colors:
+            fig = epoch_30s.plot(
+                n_channels=EPOCH_N_CHANNELS,
+                scalings=PLOT_SCALES_SLEEP,
+                title=f'{str(EPOCH_SLEEP_STAGE_SEC)}-second detail: Epoch {epoch_idx}, Time elapsed: {time_str}',
+                show=False,  # Don't show automatically
+                block=False
+            )
+        style_browser(fig, colors, show_help, hide_help_button=False)
+
         # Track figure for cleanup and set size to sleep tech preferred dimensions
         self._popup_figures.append(fig)
         fig.set_size_inches(EPOCH_POPUP_FIGURE_SIZE)
@@ -488,7 +496,7 @@ class EpochProcessor:
         # Add 1-second vertical grid lines
         ax = fig.mne.ax_main
         for second in range(1, EPOCH_SLEEP_STAGE_SEC):  # Add lines at 1, 2, 3... 29 seconds
-            ax.axvline(x=second, color='lightgray', linestyle='--', alpha=0.5, linewidth=0.8)
+            ax.axvline(x=second, color=colors["grid"], linestyle='--', linewidth=0.8)
         
         # Show only this popup window
         fig.show()      

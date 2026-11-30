@@ -4,6 +4,8 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy
 from PySide6.QtCore import Qt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from .constants import *
+from .mne_help import show_help
+from .mne_theme import style_browser, themed_plots
 
 class EEGVisualizer:
     """Handles EEG plotting and visualization"""
@@ -54,14 +56,18 @@ class EEGVisualizer:
         # Set measurement date to avoid time offset issues
         display_raw.set_meas_date(0)
         
-        self.mne_plot_select_chs = display_raw.plot(
-            bad_color='red', 
-            n_channels=DEFAULT_N_CHANNELS, 
-            duration=plot_duration, 
-            scalings=plot_scales, 
-            show=False, 
-            time_format='clock'
-        )
+        # In the look of the pictures of the tools, the help in a dialog of the app (its Help button)
+        with themed_plots() as colors:
+            self.mne_plot_select_chs = display_raw.plot(
+                bgcolor=colors["background"],
+                bad_color=colors["bad"],
+                n_channels=DEFAULT_N_CHANNELS,
+                duration=plot_duration,
+                scalings=plot_scales,
+                show=False,
+                time_format='clock'
+            )
+        style_browser(self.mne_plot_select_chs, colors, show_help)
 
         self.canvas_select_chs = FigureCanvas(self.mne_plot_select_chs.canvas.figure)
         self.canvas_select_chs.setFocusPolicy(Qt.StrongFocus)

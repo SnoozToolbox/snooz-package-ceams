@@ -43,7 +43,7 @@ class ChannelSelector:
         layout = placeholder.layout()
         
         # Add widgets
-        label = QLabel("Select non-brain Channels to remove:")
+        label = QLabel("Select non-brain channels to remove:")
         layout.addWidget(label)
 
         self.channel_list_widget = QListWidget()

@@ -60,6 +60,7 @@ from .eeg_visualization import EEGVisualizer
 from .epoch_processing import EpochProcessor
 from .psd_visualization import PSDVisualizer
 from .event_manager import EventManager
+from .mne_help import show_help
 from .constants import *
 
 DEBUG = False
@@ -97,6 +98,13 @@ class EEGInspectorView(Ui_EEGInspectorView, QWidget):
         self.BackButton4.clicked.connect(self.on_back_page4)
         self.ApplyButton.clicked.connect(self.on_apply_epochs)
         self.SaveButton.clicked.connect(self.on_save)
+        self.HelpButton2.clicked.connect(lambda: self.on_help(self.eeg_visualizer.mne_plot_select_chs))
+        self.HelpButton3.clicked.connect(lambda: self.on_help(self.epoch_processor.mne_plot_select_epochs))
+
+    def on_help(self, figure):
+        """ The keyboard shortcuts and mouse actions of the plot (in place of the Help button of MNE). """
+        if figure is not None:
+            show_help(figure)
 
     def _setup_ui(self):
         """Initial UI setup"""
@@ -382,7 +390,7 @@ class EEGInspectorView(Ui_EEGInspectorView, QWidget):
     def on_back_page2(self):
         """Navigate back to channel selection"""
         self.StackedWidget.setCurrentIndex(0)
-        self.desc_label13.setText(u"Click on \"Next\" once your selection is finished or click on \"skip\" if you want to skip this step.")
+        self.desc_label13.setText(u"Click on \"Next\" once your selection is finished or click on \"Skip\" if you want to skip this step.")
         # Find best montage for channel detection
         best_montage = self._find_best_montage(self.intial_channel_names)
         # Setup channel selection UI using ChannelSelector
@@ -465,7 +473,7 @@ class EEGInspectorView(Ui_EEGInspectorView, QWidget):
             old_layout = placeholder1.layout()
             QWidget().setLayout(old_layout)
 
-        self.desc_label13.setText(u"Click on \"Next\" once your selection is finished or click on \"skip\" if you want to skip this step.")
+        self.desc_label13.setText(u"Click on \"Next\" once your selection is finished or click on \"Skip\" if you want to skip this step.")
         self.NextButton1.setEnabled(False)
         self.SkipButton1.setEnabled(False)
         self.edf_lineEdit.setText("")
