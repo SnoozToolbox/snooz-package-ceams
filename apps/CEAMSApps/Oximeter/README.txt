@@ -1,5 +1,6 @@
 
-# Manually edit the UI_OximeterView.py
-# The OximeterDrawArea needs to be imported from the local folder.
+# The OximeterDrawArea is declared in ui/Ui_OximeterView.ui with its module (header
+# CEAMSApps.Oximeter.OximeterDrawArea): pyside6-uic writes its import in Ui_OximeterView.py,
+# the file no longer needs to be edited by hand.
 
 from CEAMSApps.Oximeter.OximeterDrawArea import OximeterDrawArea
