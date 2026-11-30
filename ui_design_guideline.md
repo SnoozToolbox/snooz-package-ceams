@@ -89,10 +89,28 @@ Never use another size. Set the size or the bold on the widget that shows the te
 | About | QVBoxLayout (spacing 6): a bold QLabel ("About the filters"), then a QLabel `wordWrap`, `variant` = `help` | 16 px, muted |
 | Step number | QLabel 10 pt, `variant` = `step_number`, minimum and maximum size 24 x 24, centered | number in a blue circle |
 | Link button | QPushButton, `flat`, `variant` = `link`, `focusPolicy` TabFocus ("› Methods and references") | blue text |
-| Illustration | A drawing of the code, in the colors of the theme (palette `Text` and `Link`), painted on a QLabel without picture, in a card with a small caption (Detect Spindles with A7: `SpindleDetectionDoc.py`). Snooz puts a picture (QLabel with a pixmap) in a white card, made for pictures on a white background | sharp, light and dark themes |
+| Illustration | A drawing of the code, in the colors of the theme, painted on a QLabel without picture, in a card with a small caption (Detect Spindles with A7: `SpindleDetectionDoc.py`). See [Pictures](#pictures). Snooz puts a picture (QLabel with a pixmap) in a white card, made for pictures on a white background | sharp, light and dark themes |
 | References | QVBoxLayout `references_layout` (margins 0, 6, 0, 0; spacing 8): a line `references_line`, then a QLabel `references_label` 10 pt, `wordWrap`, `variant` = `help`, rich text, `openExternalLinks` true, one reference per line (`<br/>`). Under the text that cites them, see [Writing the texts](#writing-the-texts) | a line, then the references: 13 px, muted, blue links |
 
 Give the widgets that are not inputs names that say what they are: `bandpass_card`, `nyquist_warning`, `about_filters_label`.
+
+## Pictures
+
+Every picture of a page (step, introduction, settings view) is drawn by the code, so it follows the theme and is sharp on every screen.
+
+- **A drawing function.** `draw_<name>(painter, width, height, palette, font)` paints the picture in a width x height area, in the colors of the palette:
+  - `Text` for the texts and the signals, the same color with alpha 150 for the axes and the muted texts;
+  - `Link` for the main curve or the highlighted part;
+  - the red `#d62728` (`#f87171` on the dark theme) for a second curve.
+
+  The signals are simulated by the code with a fixed seed (`numpy.random.default_rng(seed)`), with few points so the picture is quick to draw. No recording and no data file in the package.
+- **Painted on a QLabel without picture.** A small class of the tool paints the drawing on the label when the label is painted (an event filter on its paint event), at the size of the label. Give the label its height (minimum and maximum height); its width follows the page. Examples: `DetectArtifacts/artifact_drawing.py`, `SlowWaveClassification/SSWCIntroStep/classification_drawing.py`.
+- **In the folder of the tool.** Everything a picture needs (its drawing file, or its SVG files and their loader) stays in the folder of the tool. Nothing goes at the root of the package except its JSON file.
+- **Pictures of real outputs, the one exception.** A picture of a real output of the tool that cannot be drawn without the data (the example pictures of Visualize Slow Waves) is a vector picture (SVG) in the folder of the step, shown with `SvgPicture(label, path)` (`SlowWaveImages/svg_picture.py`, copied into the folder of another tool):
+  - saved in the colors of the light theme (`#333333` for the texts, `#2f5a93` for the first color, `#d62728` for the second), which are replaced by the colors of the theme;
+  - only paths, groups and texts, the elements that Qt SVG draws;
+  - curves simplified to keep the file small, since the first paint reads the whole file.
+- **No picture file.** No PNG, JPG or Base64 picture: it does not follow the theme and is blurry on high-resolution screens.
 
 ## Page layout
 
@@ -262,6 +280,7 @@ A page of lists (files, events, channels, reports):
 - No fixed minimum or maximum width on labels: let the layout size them.
 - No settings under a long text: the settings come first, the method last.
 - No setting hidden in a text: every setting has its own widget.
+- No PNG, JPG or Base64 picture: draw the picture (see [Pictures](#pictures)).
 
 ## Generate and check
 
@@ -308,6 +327,7 @@ A page of lists (files, events, channels, reports):
 - Page shared by several tools: no title, widget names kept, checked in every tool.
 - Page of lists: the whole page, a card per list (help in the tooltip of its title, buttons on the right), message box under the lists; a step of the tool keeps its title.
 - No style sheet, color, font family, other font size or text box for a fixed text.
+- Pictures drawn by the code in the folder of the tool (a real output: an SVG with `SvgPicture`), no picture file.
 - Python files generated with pyside6-uic 6.8.2, fonts checked.
 - Checked in Snooz: light and dark themes, about 1300 px, 1500 px and maximized, no text cut.
 - Existing tool or module: same saved workspaces before and after, input widgets, button groups and tooltips kept, version raised.
