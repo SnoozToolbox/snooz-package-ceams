@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>700</height>
+    <height>816</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -122,8 +122,7 @@
             <number>10</number>
            </property>
            <item>
-            <widget class="QLabel" name="label_10">
-        </widget>
+            <widget class="QLabel" name="label_10"/>
            </item>
            <item>
             <widget class="QLabel" name="illustration_caption_label">
@@ -282,7 +281,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>When the group and name are common to all the detectors, edit them in "Detectors Settings".</string>
+                <string>When the group and name are common to all the detectors, edit them in &quot;Detectors Settings&quot;.</string>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
@@ -387,16 +386,16 @@
                </item>
                <item row="1" column="1">
                 <widget class="QLineEdit" name="thres_ratio_lineEdit">
-                 <property name="maximumSize">
-                  <size>
-                   <width>110</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
                    <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>110</width>
+                   <height>16777215</height>
                   </size>
                  </property>
                  <property name="font">
@@ -494,7 +493,7 @@
           <item>
            <widget class="QLabel" name="about_noise_label">
             <property name="text">
-             <string>&lt;b&gt;How the power is computed&lt;/b&gt;&lt;br/&gt;• The power of the 25–64 Hz band is computed by integrating the power spectral density, estimated with Welch's method [1].&lt;br/&gt;• The power is computed on 6 s windows with a 3 s step.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;(A) Fixed threshold (mean + x SD)&lt;/b&gt;&lt;br/&gt;• The power is log-transformed (log10) to reduce its skewness and bring it closer to a normal distribution.&lt;br/&gt;• Artifacts make the distribution of the power right-skewed. So it is modeled with a three-component Gaussian mixture model (GMM).&lt;br/&gt;• The threshold is the mean of the main Gaussian component plus a multiple of its standard deviation (SD). The main Gaussian component is the one with the largest weight. "(A) Fixed threshold" is the multiple.&lt;br/&gt;• A window is flagged when log10(25–64 Hz power) &amp;gt; mean + threshold × SD.&lt;br/&gt;• The distribution is computed from all the selected channels of the recording. Excluding a channel with a poor signal changes the threshold of the other channels.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;(B) Power ratio (relative power)&lt;/b&gt;&lt;br/&gt;• High-frequency noise can be masked by a strong low-frequency activity. It may then not disturb the EEG.&lt;br/&gt;• A window is flagged when (25–64 Hz power) / (1–64 Hz power) &amp;gt; threshold.&lt;br/&gt;• A higher threshold asks for a larger part of the power in the 25–64 Hz band before a window is an artifact.</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How the power is computed&lt;/span&gt;&lt;br/&gt;The power of the 25–64 Hz band is computed by integrating the power spectral density [1], estimated using Welch's method [2], following sleep EEG spectral analysis recommendations [3]. The power is computed on 6 s windows with a 3 s step.&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;(A) Fixed threshold (mean + x SD)&lt;/span&gt;&lt;br/&gt;The power is log-transformed (log10) to reduce its skewness and bring it closer to a normal distribution. Artifacts make the distribution of the power right-skewed. So it is modeled with a three-component Gaussian mixture model (GMM). The threshold is the mean of the main Gaussian component plus a multiple of its standard deviation (SD). The main Gaussian component is the one with the largest weight. &amp;quot;(A) Fixed threshold&amp;quot; is the multiple. A window is flagged when log10(25–64 Hz power) &amp;gt; mean + threshold × SD. &lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;*The distribution is computed from all the selected channels of the recording. Excluding a channel with a poor signal changes the threshold of the other channels.&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;(B) Power ratio (relative power)&lt;/span&gt;&lt;br/&gt;High-frequency noise can be masked by a strong low-frequency activity. It may then not disturb the EEG. A window is flagged when (25–64 Hz power) / (1–64 Hz power) &amp;gt; threshold. A higher threshold asks for a larger part of the power in the 25–64 Hz band before a window is an artifact.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
@@ -542,7 +541,7 @@
                </font>
               </property>
               <property name="text">
-               <string>[1] Cox, R., &amp;amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. &lt;i&gt;Sleep Medicine Reviews&lt;/i&gt;, &lt;i&gt;54&lt;/i&gt;, Article 101353. &lt;a href="https://doi.org/10.1016/j.smrv.2020.101353"&gt;https://doi.org/10.1016/j.smrv.2020.101353&lt;/a&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;[1] Hanspeter Schmid, H.S. (2012) « How to use the FFT and Matlab’s pwelch function for signal and noise simulations and measurements ». &lt;/p&gt;&lt;p&gt;[2] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70–73. &lt;a href=&quot;https://doi.org/10.1109/TAU.1967.1161901&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1109/TAU.1967.1161901&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;[3] Cox, R., &amp;amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. &lt;span style=&quot; font-style:italic;&quot;&gt;Sleep Medicine Reviews&lt;/span&gt;, &lt;span style=&quot; font-style:italic;&quot;&gt;54&lt;/span&gt;, Article 101353. &lt;a href=&quot;https://doi.org/10.1016/j.smrv.2020.101353&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1016/j.smrv.2020.101353&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="textFormat">
                <enum>Qt::TextFormat::RichText</enum>
@@ -596,9 +595,9 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
- <connections />
+ <connections/>
  <slots>
   <slot>on_choose()</slot>
   <slot>on_input_format_changed()</slot>

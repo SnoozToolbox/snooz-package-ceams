@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'Ui_DetectorsStep.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.0
+## Created by: Qt User Interface Compiler version 6.8.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -25,7 +25,7 @@ class Ui_DetectorsStep(object):
     def setupUi(self, DetectorsStep):
         if not DetectorsStep.objectName():
             DetectorsStep.setObjectName(u"DetectorsStep")
-        DetectorsStep.resize(900, 700)
+        DetectorsStep.resize(900, 981)
         self.verticalLayout = QVBoxLayout(DetectorsStep)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -504,6 +504,6 @@ class Ui_DetectorsStep(object):
         self.muscle_checkBox.setText(QCoreApplication.translate("DetectorsStep", u"Muscle artifact", None))
         self.muscle_checkBox_help_label.setText(QCoreApplication.translate("DetectorsStep", u"Bursts of activity between 20.25 and 32\u00a0Hz.", None))
         self.about_tuning_title_label.setText(QCoreApplication.translate("DetectorsStep", u"About the thresholds", None))
-        self.about_tuning_label.setText(QCoreApplication.translate("DetectorsStep", u"<b>To detect fewer artifacts</b> (more precise)<br/>\u2022 Flatline. Lower the threshold.<br/>\u2022 The other detectors. Raise the thresholds. Start with the fixed thresholds, for example from 4 to 5 \u00d7 SD.<br/><br/><b>To detect more artifacts</b> (more sensitive)<br/>\u2022 Flatline. Raise the threshold.<br/>\u2022 The other detectors. Lower the thresholds. Start with the fixed thresholds, for example from 4 to 3 \u00d7 SD. Keep the baseline variation at 3.5 \u00d7 SD or more.", None))
+        self.about_tuning_label.setText(QCoreApplication.translate("DetectorsStep", u"<html><head/><body><p><span style=\" font-weight:700;\">To detect fewer artifacts</span> (more precise)<br/>\u2022 Flatline: Lower the threshold.<br/>\u2022 The other detectors: Raise the thresholds, starting with the fixed thresholds (e.g. 4 to 5 \u00d7 SD).<br/><br/><span style=\" font-weight:700;\">To detect more artifacts</span> (more sensitive)<br/>\u2022 Flatline: Raise the threshold.<br/>\u2022 The other detectors: Lower the thresholds, starting with the fixed thresholds (e.g. 4 to 3 \u00d7 SD). Keep the baseline variation at <span style=\" font-family:'Times New Roman'; font-size:medium; color:#000000;\">\u2265 </span>3.5 \u00d7 SD.</p></body></html>", None))
     # retranslateUi
 
