@@ -15,48 +15,454 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QSizePolicy,
-    QTextEdit, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
+    QLabel, QSizePolicy, QSpacerItem, QVBoxLayout,
+    QWidget)
 import themes_rc
 
 class Ui_SWImages(object):
     def setupUi(self, SWImages):
         if not SWImages.objectName():
             SWImages.setObjectName(u"SWImages")
-        SWImages.resize(862, 884)
-        self.verticalLayout_2 = QVBoxLayout(SWImages)
-        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
-        self.verticalLayout = QVBoxLayout()
+        SWImages.resize(900, 700)
+        self.verticalLayout = QVBoxLayout(SWImages)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.label = QLabel(SWImages)
+        self.verticalLayout.setContentsMargins(19, 12, 19, 12)
+        self.content_row = QHBoxLayout()
+        self.content_row.setObjectName(u"content_row")
+        self.content_row.setContentsMargins(0, 0, 0, 0)
+        self.content_widget = QWidget(SWImages)
+        self.content_widget.setObjectName(u"content_widget")
+        self.content_widget.setMaximumSize(QSize(800, 16777215))
+        self.content_layout = QVBoxLayout(self.content_widget)
+        self.content_layout.setSpacing(16)
+        self.content_layout.setObjectName(u"content_layout")
+        self.content_layout.setContentsMargins(0, 0, 0, 0)
+        self.header_layout = QVBoxLayout()
+        self.header_layout.setSpacing(6)
+        self.header_layout.setObjectName(u"header_layout")
+        self.title_label = QLabel(self.content_widget)
+        self.title_label.setObjectName(u"title_label")
+        font = QFont()
+        font.setPointSize(18)
+        font.setBold(True)
+        self.title_label.setFont(font)
+
+        self.header_layout.addWidget(self.title_label)
+
+        self.subtitle_label = QLabel(self.content_widget)
+        self.subtitle_label.setObjectName(u"subtitle_label")
+        self.subtitle_label.setWordWrap(True)
+        self.subtitle_label.setProperty(u"variant", u"help")
+
+        self.header_layout.addWidget(self.subtitle_label)
+
+
+        self.content_layout.addLayout(self.header_layout)
+
+        self.pictures_card = QFrame(self.content_widget)
+        self.pictures_card.setObjectName(u"pictures_card")
+        self.pictures_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.pictures_card.setFrameShadow(QFrame.Shadow.Raised)
+        self.pictures_card_layout = QVBoxLayout(self.pictures_card)
+        self.pictures_card_layout.setSpacing(10)
+        self.pictures_card_layout.setObjectName(u"pictures_card_layout")
+        self.pictures_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.pictures_layout = QHBoxLayout()
+        self.pictures_layout.setSpacing(16)
+        self.pictures_layout.setObjectName(u"pictures_layout")
+        self.picture_all_layout = QVBoxLayout()
+        self.picture_all_layout.setSpacing(4)
+        self.picture_all_layout.setObjectName(u"picture_all_layout")
+        self.label = QLabel(self.pictures_card)
         self.label.setObjectName(u"label")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.horizontalLayout.addWidget(self.label)
+        self.picture_all_layout.addWidget(self.label)
 
-        self.label_3 = QLabel(SWImages)
+        self.picture_all_caption_label = QLabel(self.pictures_card)
+        self.picture_all_caption_label.setObjectName(u"picture_all_caption_label")
+        font1 = QFont()
+        font1.setPointSize(10)
+        self.picture_all_caption_label.setFont(font1)
+        self.picture_all_caption_label.setWordWrap(True)
+        self.picture_all_caption_label.setProperty(u"variant", u"help")
+
+        self.picture_all_layout.addWidget(self.picture_all_caption_label)
+
+
+        self.pictures_layout.addLayout(self.picture_all_layout)
+
+        self.picture_mean_layout = QVBoxLayout()
+        self.picture_mean_layout.setSpacing(4)
+        self.picture_mean_layout.setObjectName(u"picture_mean_layout")
+        self.label_3 = QLabel(self.pictures_card)
         self.label_3.setObjectName(u"label_3")
         self.label_3.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.horizontalLayout.addWidget(self.label_3)
+        self.picture_mean_layout.addWidget(self.label_3)
+
+        self.picture_mean_caption_label = QLabel(self.pictures_card)
+        self.picture_mean_caption_label.setObjectName(u"picture_mean_caption_label")
+        self.picture_mean_caption_label.setFont(font1)
+        self.picture_mean_caption_label.setWordWrap(True)
+        self.picture_mean_caption_label.setProperty(u"variant", u"help")
+
+        self.picture_mean_layout.addWidget(self.picture_mean_caption_label)
 
 
-        self.verticalLayout.addLayout(self.horizontalLayout)
+        self.pictures_layout.addLayout(self.picture_mean_layout)
 
-        self.textEdit = QTextEdit(SWImages)
-        self.textEdit.setObjectName(u"textEdit")
-        self.textEdit.setMaximumSize(QSize(16777215, 16777215))
-        self.textEdit.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
-        self.textEdit.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.textEdit.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
-        self.textEdit.setReadOnly(True)
+        self.pictures_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.verticalLayout.addWidget(self.textEdit)
+        self.pictures_layout.addItem(self.pictures_spacer)
 
 
-        self.verticalLayout_2.addLayout(self.verticalLayout)
+        self.pictures_card_layout.addLayout(self.pictures_layout)
+
+
+        self.content_layout.addWidget(self.pictures_card)
+
+        self.before_info = QFrame(self.content_widget)
+        self.before_info.setObjectName(u"before_info")
+        self.before_info.setFrameShape(QFrame.Shape.NoFrame)
+        self.before_info.setProperty(u"variant", u"info")
+        self.before_info_layout = QHBoxLayout(self.before_info)
+        self.before_info_layout.setObjectName(u"before_info_layout")
+        self.before_info_layout.setContentsMargins(14, 10, 14, 10)
+        self.before_info_label = QLabel(self.before_info)
+        self.before_info_label.setObjectName(u"before_info_label")
+        self.before_info_label.setTextFormat(Qt.TextFormat.RichText)
+        self.before_info_label.setWordWrap(True)
+
+        self.before_info_layout.addWidget(self.before_info_label)
+
+
+        self.content_layout.addWidget(self.before_info)
+
+        self.steps_section_layout = QVBoxLayout()
+        self.steps_section_layout.setSpacing(8)
+        self.steps_section_layout.setObjectName(u"steps_section_layout")
+        self.steps_title_label = QLabel(self.content_widget)
+        self.steps_title_label.setObjectName(u"steps_title_label")
+        font2 = QFont()
+        font2.setPointSize(15)
+        font2.setBold(True)
+        self.steps_title_label.setFont(font2)
+
+        self.steps_section_layout.addWidget(self.steps_title_label)
+
+        self.steps_card = QFrame(self.content_widget)
+        self.steps_card.setObjectName(u"steps_card")
+        self.steps_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.steps_card.setFrameShadow(QFrame.Shadow.Raised)
+        self.steps_card_layout = QVBoxLayout(self.steps_card)
+        self.steps_card_layout.setSpacing(10)
+        self.steps_card_layout.setObjectName(u"steps_card_layout")
+        self.steps_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.steps_grid = QGridLayout()
+        self.steps_grid.setObjectName(u"steps_grid")
+        self.steps_grid.setHorizontalSpacing(12)
+        self.steps_grid.setVerticalSpacing(10)
+        self.step_1_number_label = QLabel(self.steps_card)
+        self.step_1_number_label.setObjectName(u"step_1_number_label")
+        self.step_1_number_label.setFont(font1)
+        self.step_1_number_label.setProperty(u"variant", u"step_number")
+        self.step_1_number_label.setMinimumSize(QSize(24, 24))
+        self.step_1_number_label.setMaximumSize(QSize(24, 24))
+        self.step_1_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.steps_grid.addWidget(self.step_1_number_label, 0, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
+
+        self.step_1_name_label = QLabel(self.steps_card)
+        self.step_1_name_label.setObjectName(u"step_1_name_label")
+        font3 = QFont()
+        font3.setBold(True)
+        self.step_1_name_label.setFont(font3)
+        self.step_1_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_1_name_label, 0, 1, 1, 1)
+
+        self.steps_gap = QSpacerItem(16, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+
+        self.steps_grid.addItem(self.steps_gap, 0, 2, 1, 1)
+
+        self.step_1_label = QLabel(self.steps_card)
+        self.step_1_label.setObjectName(u"step_1_label")
+        self.step_1_label.setWordWrap(True)
+        self.step_1_label.setProperty(u"variant", u"help")
+        self.step_1_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_1_label, 0, 3, 1, 1)
+
+        self.step_line_2 = QFrame(self.steps_card)
+        self.step_line_2.setObjectName(u"step_line_2")
+        self.step_line_2.setFrameShape(QFrame.Shape.HLine)
+        self.step_line_2.setFrameShadow(QFrame.Shadow.Plain)
+
+        self.steps_grid.addWidget(self.step_line_2, 1, 0, 1, 4)
+
+        self.step_2_number_label = QLabel(self.steps_card)
+        self.step_2_number_label.setObjectName(u"step_2_number_label")
+        self.step_2_number_label.setFont(font1)
+        self.step_2_number_label.setProperty(u"variant", u"step_number")
+        self.step_2_number_label.setMinimumSize(QSize(24, 24))
+        self.step_2_number_label.setMaximumSize(QSize(24, 24))
+        self.step_2_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.steps_grid.addWidget(self.step_2_number_label, 2, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
+
+        self.step_2_name_label = QLabel(self.steps_card)
+        self.step_2_name_label.setObjectName(u"step_2_name_label")
+        self.step_2_name_label.setFont(font3)
+        self.step_2_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_2_name_label, 2, 1, 1, 1)
+
+        self.step_2_label = QLabel(self.steps_card)
+        self.step_2_label.setObjectName(u"step_2_label")
+        self.step_2_label.setWordWrap(True)
+        self.step_2_label.setProperty(u"variant", u"help")
+        self.step_2_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_2_label, 2, 3, 1, 1)
+
+        self.step_line_3 = QFrame(self.steps_card)
+        self.step_line_3.setObjectName(u"step_line_3")
+        self.step_line_3.setFrameShape(QFrame.Shape.HLine)
+        self.step_line_3.setFrameShadow(QFrame.Shadow.Plain)
+
+        self.steps_grid.addWidget(self.step_line_3, 3, 0, 1, 4)
+
+        self.step_3_number_label = QLabel(self.steps_card)
+        self.step_3_number_label.setObjectName(u"step_3_number_label")
+        self.step_3_number_label.setFont(font1)
+        self.step_3_number_label.setProperty(u"variant", u"step_number")
+        self.step_3_number_label.setMinimumSize(QSize(24, 24))
+        self.step_3_number_label.setMaximumSize(QSize(24, 24))
+        self.step_3_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.steps_grid.addWidget(self.step_3_number_label, 4, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
+
+        self.step_3_name_label = QLabel(self.steps_card)
+        self.step_3_name_label.setObjectName(u"step_3_name_label")
+        self.step_3_name_label.setFont(font3)
+        self.step_3_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_3_name_label, 4, 1, 1, 1)
+
+        self.step_3_label = QLabel(self.steps_card)
+        self.step_3_label.setObjectName(u"step_3_label")
+        self.step_3_label.setWordWrap(True)
+        self.step_3_label.setProperty(u"variant", u"help")
+        self.step_3_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_3_label, 4, 3, 1, 1)
+
+        self.step_line_4 = QFrame(self.steps_card)
+        self.step_line_4.setObjectName(u"step_line_4")
+        self.step_line_4.setFrameShape(QFrame.Shape.HLine)
+        self.step_line_4.setFrameShadow(QFrame.Shadow.Plain)
+
+        self.steps_grid.addWidget(self.step_line_4, 5, 0, 1, 4)
+
+        self.step_4_number_label = QLabel(self.steps_card)
+        self.step_4_number_label.setObjectName(u"step_4_number_label")
+        self.step_4_number_label.setFont(font1)
+        self.step_4_number_label.setProperty(u"variant", u"step_number")
+        self.step_4_number_label.setMinimumSize(QSize(24, 24))
+        self.step_4_number_label.setMaximumSize(QSize(24, 24))
+        self.step_4_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.steps_grid.addWidget(self.step_4_number_label, 6, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
+
+        self.step_4_name_label = QLabel(self.steps_card)
+        self.step_4_name_label.setObjectName(u"step_4_name_label")
+        self.step_4_name_label.setFont(font3)
+        self.step_4_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_4_name_label, 6, 1, 1, 1)
+
+        self.step_4_label = QLabel(self.steps_card)
+        self.step_4_label.setObjectName(u"step_4_label")
+        self.step_4_label.setWordWrap(True)
+        self.step_4_label.setProperty(u"variant", u"help")
+        self.step_4_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_4_label, 6, 3, 1, 1)
+
+        self.step_line_5 = QFrame(self.steps_card)
+        self.step_line_5.setObjectName(u"step_line_5")
+        self.step_line_5.setFrameShape(QFrame.Shape.HLine)
+        self.step_line_5.setFrameShadow(QFrame.Shadow.Plain)
+
+        self.steps_grid.addWidget(self.step_line_5, 7, 0, 1, 4)
+
+        self.step_5_number_label = QLabel(self.steps_card)
+        self.step_5_number_label.setObjectName(u"step_5_number_label")
+        self.step_5_number_label.setFont(font1)
+        self.step_5_number_label.setProperty(u"variant", u"step_number")
+        self.step_5_number_label.setMinimumSize(QSize(24, 24))
+        self.step_5_number_label.setMaximumSize(QSize(24, 24))
+        self.step_5_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.steps_grid.addWidget(self.step_5_number_label, 8, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
+
+        self.step_5_name_label = QLabel(self.steps_card)
+        self.step_5_name_label.setObjectName(u"step_5_name_label")
+        self.step_5_name_label.setFont(font3)
+        self.step_5_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_5_name_label, 8, 1, 1, 1)
+
+        self.step_5_label = QLabel(self.steps_card)
+        self.step_5_label.setObjectName(u"step_5_label")
+        self.step_5_label.setWordWrap(True)
+        self.step_5_label.setProperty(u"variant", u"help")
+        self.step_5_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_5_label, 8, 3, 1, 1)
+
+        self.step_line_6 = QFrame(self.steps_card)
+        self.step_line_6.setObjectName(u"step_line_6")
+        self.step_line_6.setFrameShape(QFrame.Shape.HLine)
+        self.step_line_6.setFrameShadow(QFrame.Shadow.Plain)
+
+        self.steps_grid.addWidget(self.step_line_6, 9, 0, 1, 4)
+
+        self.step_6_number_label = QLabel(self.steps_card)
+        self.step_6_number_label.setObjectName(u"step_6_number_label")
+        self.step_6_number_label.setFont(font1)
+        self.step_6_number_label.setProperty(u"variant", u"step_number")
+        self.step_6_number_label.setMinimumSize(QSize(24, 24))
+        self.step_6_number_label.setMaximumSize(QSize(24, 24))
+        self.step_6_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.steps_grid.addWidget(self.step_6_number_label, 10, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
+
+        self.step_6_name_label = QLabel(self.steps_card)
+        self.step_6_name_label.setObjectName(u"step_6_name_label")
+        self.step_6_name_label.setFont(font3)
+        self.step_6_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_6_name_label, 10, 1, 1, 1)
+
+        self.step_6_label = QLabel(self.steps_card)
+        self.step_6_label.setObjectName(u"step_6_label")
+        self.step_6_label.setWordWrap(True)
+        self.step_6_label.setProperty(u"variant", u"help")
+        self.step_6_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.steps_grid.addWidget(self.step_6_label, 10, 3, 1, 1)
+
+        self.steps_grid.setColumnStretch(3, 1)
+
+        self.steps_card_layout.addLayout(self.steps_grid)
+
+
+        self.steps_section_layout.addWidget(self.steps_card)
+
+
+        self.content_layout.addLayout(self.steps_section_layout)
+
+        self.files_section_layout = QVBoxLayout()
+        self.files_section_layout.setSpacing(8)
+        self.files_section_layout.setObjectName(u"files_section_layout")
+        self.files_title_label = QLabel(self.content_widget)
+        self.files_title_label.setObjectName(u"files_title_label")
+        self.files_title_label.setFont(font2)
+
+        self.files_section_layout.addWidget(self.files_title_label)
+
+        self.files_card = QFrame(self.content_widget)
+        self.files_card.setObjectName(u"files_card")
+        self.files_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.files_card.setFrameShadow(QFrame.Shadow.Raised)
+        self.files_card_layout = QVBoxLayout(self.files_card)
+        self.files_card_layout.setSpacing(10)
+        self.files_card_layout.setObjectName(u"files_card_layout")
+        self.files_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.files_grid = QGridLayout()
+        self.files_grid.setObjectName(u"files_grid")
+        self.files_grid.setHorizontalSpacing(32)
+        self.files_grid.setVerticalSpacing(6)
+        self.file_1_name_label = QLabel(self.files_card)
+        self.file_1_name_label.setObjectName(u"file_1_name_label")
+        self.file_1_name_label.setFont(font3)
+        self.file_1_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.files_grid.addWidget(self.file_1_name_label, 0, 0, 1, 1)
+
+        self.file_1_label = QLabel(self.files_card)
+        self.file_1_label.setObjectName(u"file_1_label")
+        self.file_1_label.setWordWrap(True)
+
+        self.files_grid.addWidget(self.file_1_label, 0, 1, 1, 1)
+
+        self.file_2_name_label = QLabel(self.files_card)
+        self.file_2_name_label.setObjectName(u"file_2_name_label")
+        self.file_2_name_label.setFont(font3)
+        self.file_2_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.files_grid.addWidget(self.file_2_name_label, 1, 0, 1, 1)
+
+        self.file_2_label = QLabel(self.files_card)
+        self.file_2_label.setObjectName(u"file_2_label")
+        self.file_2_label.setWordWrap(True)
+
+        self.files_grid.addWidget(self.file_2_label, 1, 1, 1, 1)
+
+        self.file_3_name_label = QLabel(self.files_card)
+        self.file_3_name_label.setObjectName(u"file_3_name_label")
+        self.file_3_name_label.setFont(font3)
+        self.file_3_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.files_grid.addWidget(self.file_3_name_label, 2, 0, 1, 1)
+
+        self.file_3_label = QLabel(self.files_card)
+        self.file_3_label.setObjectName(u"file_3_label")
+        self.file_3_label.setTextFormat(Qt.TextFormat.RichText)
+        self.file_3_label.setWordWrap(True)
+
+        self.files_grid.addWidget(self.file_3_label, 2, 1, 1, 1)
+
+        self.file_4_name_label = QLabel(self.files_card)
+        self.file_4_name_label.setObjectName(u"file_4_name_label")
+        self.file_4_name_label.setFont(font3)
+        self.file_4_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.files_grid.addWidget(self.file_4_name_label, 3, 0, 1, 1)
+
+        self.file_4_label = QLabel(self.files_card)
+        self.file_4_label.setObjectName(u"file_4_label")
+        self.file_4_label.setWordWrap(True)
+
+        self.files_grid.addWidget(self.file_4_label, 3, 1, 1, 1)
+
+        self.files_grid.setColumnStretch(1, 1)
+
+        self.files_card_layout.addLayout(self.files_grid)
+
+
+        self.files_section_layout.addWidget(self.files_card)
+
+
+        self.content_layout.addLayout(self.files_section_layout)
+
+
+        self.content_row.addWidget(self.content_widget)
+
+        self.content_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.content_row.addItem(self.content_spacer)
+
+        self.content_row.setStretch(0, 1)
+
+        self.verticalLayout.addLayout(self.content_row)
+
+        self.verticalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout.addItem(self.verticalSpacer)
 
 
         self.retranslateUi(SWImages)
@@ -66,79 +472,40 @@ class Ui_SWImages(object):
 
     def retranslateUi(self, SWImages):
         SWImages.setWindowTitle("")
+        self.title_label.setText(QCoreApplication.translate("SWImages", u"Visualize Slow Waves", None))
+        self.subtitle_label.setText(QCoreApplication.translate("SWImages", u"Generates pictures of the slow wave (SW) signal curves, for each subject or for the cohort.", None))
         self.label.setText("")
+        self.picture_all_caption_label.setText(QCoreApplication.translate("SWImages", u"All the slow waves of a channel, in two categories.", None))
         self.label_3.setText("")
-        self.textEdit.setHtml(QCoreApplication.translate("SWImages", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"hr { height: 1px; border-width: 0; }\n"
-"li.unchecked::marker { content: \"\\2610\"; }\n"
-"li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-size:12pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-weight:600;\">Visualize Slow Waves</span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">This tool allows to generate images of slow wave (SW) signal curves.  </p>\n"
-""
-                        "<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" text-decoration: underline;\">1 - Input Files :</span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; text-decoration: underline;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Add the PSG files to analyze.</p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\"\">    - European Data Format (EDF) : The .edf and .tsv files must have the exact same filename and be stored in the same directory.</span></p>\n"
-"<p style=\" margin-top:0px; margin"
-                        "-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\"\">    - Stellate : The .sig and .sts files must have the exact same filename and be stored in the same directory.</span></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\"\">    - NATUS (</span><span style=\" font-style:italic;\">for CEAMS users</span><span style=\"\">) : </span><span style=\"\"> The entire NATUS subject folder is required.</span></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Define the montage and channels for each open file you want to run the tool on.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; "
-                        "text-indent:0px;\">Make sure the SW have been already detected in the selected channels and the annotations have been saved in the accessory file.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" text-decoration: underline;\">2 - Group Definition :</span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; text-decoration: underline;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Assign a condition group to each PSG file.  Any condition group label is accepted.  <br />The number of condition groups is unlimited.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px;"
-                        " margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" text-decoration: underline;\">3 - SW Characteristics : </span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; text-decoration: underline;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Choose the folder to load the Slow Wave Characteristics files (generated by the &quot;Detect Slow Waves&quot; tool, from the &quot;Processing&quot; menu).</p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">The characteristics are used as references to properly align the superimposed signals of slow waves.</p>\n"
-"<p sty"
-                        "le=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">If the slow wave category is included in the files, the information can be used to group slow wave signals in the generated pictures.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" text-decoration: underline;\">4 - SW Annotation :</span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; text-decoration: underline;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-le"
-                        "ft:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Select the slow wave annotation for each PSG file.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" text-decoration: underline;\">5 - ROIs :</span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; text-decoration: underline;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Add Regions of Interest (ROIs) and label them. <br />You can create ROIs to group channels with similar labels (e.g., C3-A2, C3-M2, C3) together.  <br />Select the channel or ROI you are interested in. <br />You can choose to analyze eith"
-                        "er channels or ROIs, or both.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" text-decoration: underline;\">6 - Output Files :</span></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; text-decoration: underline;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Define the parameters for generating the slow-wave images. </p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-b"
-                        "lock-indent:0; text-indent:0px;\">Images can be generated at the <span style=\" font-weight:700;\">subject level</span>, the <span style=\" font-weight:700;\">cohort level</span>, or both. </p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-weight:700;\">Subject level:</span></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">You can generate individual images for each channel/ROI to examine the set of slow-wave events, or combine all channels/ROIs into a single image showing the averaged slow-wave curve.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style"
-                        "=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-weight:700;\">Cohort level:</span></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Start by selecting a display option\u2014for example, plotting the mean with or without the standard deviation (STD), or plotting all subjects within each group.<br />You can generate a single image for the entire cohort, where curves are averaged across all selected channels/ROIs, or generate one image per channel/ROI.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">If the &quot;Classify Slow Waves&quot; tool has been run on the data, slow-wave categories can be visualized in the "
-                        "images.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Specify axis options, such as setting axis limits or displaying negative values upward.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">For additional customization, refer to the <span style=\" font-weight:700;\">Colors</span> and <span style=\" font-weight:700;\">Slow Wave Alignment</span> settings in the left panel.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-""
-                        "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Finally, select the output folder where the images will be saved.</p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p>\n"
-"<p style=\"-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><br /></p></body></html>", None))
+        self.picture_mean_caption_label.setText(QCoreApplication.translate("SWImages", u"The mean and standard deviation (STD) of each category.", None))
+        self.before_info_label.setText(QCoreApplication.translate("SWImages", u"<b>Before you start</b><br/>Detect the slow waves in the selected channels with \"Detect Slow Waves\", with \"Characteristics of each slow wave\" checked in its step \"Output Files\". This tool needs the slow wave annotations saved in the accessory files and the characteristics files.", None))
+        self.steps_title_label.setText(QCoreApplication.translate("SWImages", u"What you will do", None))
+        self.step_1_number_label.setText(QCoreApplication.translate("SWImages", u"1", None))
+        self.step_1_name_label.setText(QCoreApplication.translate("SWImages", u"Input Files", None))
+        self.step_1_label.setText(QCoreApplication.translate("SWImages", u"Add the PSG files, then select the montage and the channels of each file.", None))
+        self.step_2_number_label.setText(QCoreApplication.translate("SWImages", u"2", None))
+        self.step_2_name_label.setText(QCoreApplication.translate("SWImages", u"Group Definition", None))
+        self.step_2_label.setText(QCoreApplication.translate("SWImages", u"Assign a group to each PSG file.", None))
+        self.step_3_number_label.setText(QCoreApplication.translate("SWImages", u"3", None))
+        self.step_3_name_label.setText(QCoreApplication.translate("SWImages", u"SW Characteristics", None))
+        self.step_3_label.setText(QCoreApplication.translate("SWImages", u"Choose the folder of the slow wave characteristics files.", None))
+        self.step_4_number_label.setText(QCoreApplication.translate("SWImages", u"4", None))
+        self.step_4_name_label.setText(QCoreApplication.translate("SWImages", u"SW Annotation", None))
+        self.step_4_label.setText(QCoreApplication.translate("SWImages", u"Select the slow wave annotation of each PSG file.", None))
+        self.step_5_number_label.setText(QCoreApplication.translate("SWImages", u"5", None))
+        self.step_5_name_label.setText(QCoreApplication.translate("SWImages", u"ROIs", None))
+        self.step_5_label.setText(QCoreApplication.translate("SWImages", u"Add regions of interest (ROIs) and select the channels or ROIs to display.", None))
+        self.step_6_number_label.setText(QCoreApplication.translate("SWImages", u"6", None))
+        self.step_6_name_label.setText(QCoreApplication.translate("SWImages", u"Output Files", None))
+        self.step_6_label.setText(QCoreApplication.translate("SWImages", u"Choose the pictures to generate, the display and axes options, then the output folder.", None))
+        self.files_title_label.setText(QCoreApplication.translate("SWImages", u"Accepted files", None))
+        self.file_1_name_label.setText(QCoreApplication.translate("SWImages", u"EDF", None))
+        self.file_1_label.setText(QCoreApplication.translate("SWImages", u"The .edf and .tsv files have the same filename and are in the same directory.", None))
+        self.file_2_name_label.setText(QCoreApplication.translate("SWImages", u"Stellate", None))
+        self.file_2_label.setText(QCoreApplication.translate("SWImages", u"The .sig and .sts files have the same filename and are in the same directory.", None))
+        self.file_3_name_label.setText(QCoreApplication.translate("SWImages", u"NATUS", None))
+        self.file_3_label.setText(QCoreApplication.translate("SWImages", u"The entire NATUS subject folder is required <i>(for CEAMS users)</i>.", None))
+        self.file_4_name_label.setText(QCoreApplication.translate("SWImages", u"Slow wave characteristics", None))
+        self.file_4_label.setText(QCoreApplication.translate("SWImages", u"The files written by \"Detect Slow Waves\" (.tsv), one per PSG file.", None))
     # retranslateUi
 

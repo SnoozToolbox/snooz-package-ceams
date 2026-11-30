@@ -7,14 +7,13 @@ See the file LICENCE for full license details.
     Read the UI to send messages to the node of the slow wave pics generator plugin.
     Rezd a saved pipeline tp update the UI.
 """
-import base64
-from qtpy.QtGui import QPixmap
 from qtpy import QtWidgets
 
 from commons.BaseStepView import BaseStepView
 from widgets.WarningDialog import WarningDialog
 
 from CEAMSTools.SlowWaveImages.OutputFiles.Ui_OutputFiles import Ui_OutputFiles
+from CEAMSTools.SlowWaveImages.svg_picture import SvgPicture, picture_path
 
 class OutputFiles(BaseStepView, Ui_OutputFiles, QtWidgets.QWidget):
     """
@@ -27,7 +26,12 @@ class OutputFiles(BaseStepView, Ui_OutputFiles, QtWidgets.QWidget):
 
         # init UI
         self.setupUi(self)
-        self._load_embedded_image()
+        # The example pictures: vector pictures of outputs of the tool, in the colors of the theme
+        self._pictures = [
+            SvgPicture(self.label_subject_pic_mean, picture_path(__file__, "example_subject_mean_std.svg")),
+            SvgPicture(self.label_subject_pic_all, picture_path(__file__, "example_subject_all.svg")),
+            SvgPicture(self.label_cohort_pic_shade, picture_path(__file__, "example_cohort_mean_std.svg")),
+            SvgPicture(self.label_cohort_pic_all, picture_path(__file__, "example_cohort_all.svg"))]
 
         self._sw_wave_pics_node = "34950575-1519-44e1-852d-a7720eead65f" # identifier for slow wave pics generator
         # Subscribe to the proper topics to send/get data from the node
@@ -46,37 +50,6 @@ class OutputFiles(BaseStepView, Ui_OutputFiles, QtWidgets.QWidget):
             'force_axis': False, # False or [xmin, xmax, ymin, ymax]
             'output_folder': ''
         }
-
-    def _load_embedded_image(self):
-        """Load the embedded base64 image data into the different QLabel."""
-        from .sw_example_data import \
-            SW_SUBJECT_AVG_STD_IMAGE_BASE64, SW_SUBJECT_ALL_IMAGE_BASE64, \
-            SW_COHORT_AVG_IMAGE_BASE64, SW_COHORT_ALL_IMAGE_BASE64
-        
-        image_bytes = base64.b64decode(SW_SUBJECT_AVG_STD_IMAGE_BASE64)
-        pixmap = QPixmap()
-        pixmap.loadFromData(image_bytes)
-        self.label_subject_pic_mean.setPixmap(pixmap)
-
-        image_bytes = base64.b64decode(SW_SUBJECT_ALL_IMAGE_BASE64)
-        pixmap = QPixmap()  
-        pixmap.loadFromData(image_bytes)
-        self.label_subject_pic_all.setPixmap(pixmap)
-
-        image_bytes = base64.b64decode(SW_COHORT_AVG_IMAGE_BASE64)
-        pixmap = QPixmap()
-        pixmap.loadFromData(image_bytes)
-        self.label_cohort_pic_shade.setPixmap(pixmap)
-
-        image_bytes = base64.b64decode(SW_COHORT_ALL_IMAGE_BASE64)
-        pixmap = QPixmap()
-        pixmap.loadFromData(image_bytes)
-        self.label_cohort_pic_all.setPixmap(pixmap)
-
-        # # Force scroll area to recalculate its content size
-        # self.scrollAreaWidgetContents.adjustSize()
-        # self.scrollArea.updateGeometry()
-
 
     def load_settings(self):
         # Load settings is called after the constructor of all steps has been executed.

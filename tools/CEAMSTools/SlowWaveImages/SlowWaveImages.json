@@ -6,7 +6,7 @@
     "item_author": "Karine Lacourse",
     "item_description": "",
     "tool_params": {
-        "tool_version": "2.5.0",
+        "tool_version": "2.5.1",
         "tool_label": "Visualize Slow Waves",
         "tool_category": "3-Postprocessing",
         "asset_directory": "",
@@ -20,37 +20,37 @@
             },
             {
                 "name": "Input Files",
-                "description": "<div>Add the PSG files you want to perform the analysis on.<br><br>The PSG file and the accessory file must share the same filename and folder.<br><br>Open your files:<br> <strong>.edf</strong> : .tsv file is mandatory.<br> <strong>.sts</strong> : .sig file is mandatory.<br> <strong>.eeg</strong> for CEAMS user : NATUS subject folder is mandatory.</div>",
+                "description": "Add the PSG files, then select the montage and the channels of each file.",
                 "custom_step_name": "InputFilesStep",
                 "show_index": true
             },
             {
                 "name": "Group Definition",
-                "description": "Assign a group to each PSG file.\n\nAny group label is accepted.\n\nThe number of groups is unlimited.",
+                "description": "Assign a group to each PSG file. Any group label is accepted, and the number of groups is unlimited.",
                 "custom_step_name": "GroupDefinition",
                 "show_index": true
             },
             {
                 "name": "SW Characteristics",
-                "description": "Choose the folder to load the Slow Wave Characteristics files.",
+                "description": "Choose the folder of the slow wave characteristics files written by \"Detect Slow Waves\".",
                 "custom_step_name": "SlowWaveCharacteristics",
                 "show_index": true
             },
             {
                 "name": "SW Annotation",
-                "description": "Select the slow wave annotation for each PSG file.\n\nStart by selecting one PSG or multiple files (with the ctrl key pressed), then select an event group or name.\n\nBe aware that the files must still be highlighted in the GUI to apply the 'Select All' option.\n\nThe labels selected are used to extract the slow wave characteristics.",
+                "description": "Select the slow wave annotation of each PSG file. The events selected are used to extract the slow wave characteristics.",
                 "custom_step_name": "AnnotationsSelection",
                 "show_index": true
             },
             {
                 "name": "ROIs",
-                "description": "Regions Of Interest\n\nAdd ROIs and label them.\n\nUncheck channels if you want to analyze only the ROIs.",
+                "description": "Add regions of interest (ROIs) and label them. Uncheck the channels to display only the ROIs.",
                 "custom_step_name": "ROIStep",
                 "show_index": true
             },
             {
                 "name": "Output Files",
-                "description": "Define the parameters to generate the pictures.",
+                "description": "Define the pictures to generate and the output folder. Optionally, change the colors and the alignment of the curves.",
                 "custom_step_name": "OutputFiles",
                 "show_index": true,
                 "configs": {
@@ -58,12 +58,12 @@
                     "list": [
                         {
                             "name": "Colors",
-                            "description": "Define the colors desired.",
+                            "description": "Define the colors of the pictures.",
                             "custom_step_name": "DisplaySettings"
                         },
                         {
                             "name": "Slow Wave Alignment",
-                            "description": "Define the alignment of the slow waves to display.",
+                            "description": "Choose the point used to align the slow wave curves.",
                             "custom_step_name": "SlowWaveAlignment"
                         }
                     ]
