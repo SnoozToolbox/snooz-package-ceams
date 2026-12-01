@@ -154,11 +154,31 @@ class ArtifactDetailsTests(unittest.TestCase):
         self.assertTrue(details.empty)
         self.assertEqual(details.columns.tolist(), [
             'filename', 'id1', 'id2', 'group', 'name', 'channel', 'start_sec',
-            'duration_sec', 'amp_pkpk_uV', 'amp_rms_uV', 'rms_dur_uVsec',
+            'duration_sec', 'stage', 'cycle', 'amp_pkpk_uV', 'amp_rms_uV', 'rms_dur_uVsec',
         ])
         self.assertEqual(cohort['total_artifact_percent'].tolist(), [0, 0])
         _, details = self.compile(detections=events(('art', 'global', 0, 1, '')))
         self.assertEqual(details['channel'].tolist(), ['C3', 'C4'])
+
+    def test_event_labels_use_onset_without_splitting(self):
+        stages = events(
+            ('stage', '2', 0, 10, ''), ('stage', '3', 10, 10, ''),
+            ('stage', '5', 25, 10, ''),
+            ('cycle', 'cycle', 30, 10, ''), ('cycle', 'cycle', 5, 10, ''),
+            ('cycle', 'cycle', 15, 15, ''),
+        )
+        starts = [0, 5, 10, 19, 20, 25, 30, 35]
+        detections = events(*(('art', 'noise', start, 2, 'C3') for start in starts))
+        cohort, details = self.compile(
+            signals=[signal('C3', [1] * 40, fs=1)], detections=detections,
+            stages_cycles=stages, periods=events(('stage', 'run_det', 0, 40, '')),
+            report_constants={'N_CYCLES': 1, 'N_HOURS': 1},
+        )
+        self.assertEqual(details['start_sec'].tolist(), starts)
+        self.assertEqual(details['duration_sec'].tolist(), [2] * len(starts))
+        self.assertEqual(details['stage'].fillna('').tolist(), ['2', '2', '3', '3', '', '5', '5', ''])
+        self.assertEqual(details['cycle'].fillna(0).tolist(), [0, 1, 1, 2, 2, 2, 3, 3])
+        self.assertEqual(cohort.loc[0, 'mean_duration_sec'], 2)
 
     def test_quality_intersections_exclusions_and_split_invariance(self):
         signals = [signal('C3', [1] * 90, fs=1), signal('C4', [1] * 90, fs=1)]
@@ -291,8 +311,11 @@ class ArtifactDetailsTests(unittest.TestCase):
             kwargs = dict(
                 recording_path=recording, subject_info=self.subject, signals=self.signals,
                 artifact_events=self.events, sleep_cycle_param=CYCLES,
-                stages_cycles=self.stages_cycles, detection_periods=self.periods,
-                excluded_events=events(), excluded_groups='', excluded_names='',
+                stages_cycles=events(
+                    ('stage', '2', 0, 1, ''), ('stage', '3', 1, 1, ''),
+                    ('cycle', 'cycle', 0, 1, ''), ('cycle', 'cycle', 1, 1, ''),
+                ), detection_periods=self.periods,
+                events=events(), excluded_groups='', excluded_names='',
                 report_constants=self.report_constants,
                 artifact_parameters={'selection_stages': '1,2,3'},
                 cohort_filename=str(cohort_file), export_artifacts='True',
@@ -307,6 +330,9 @@ class ArtifactDetailsTests(unittest.TestCase):
             self.assertEqual(text.count('filename\tid1\tid2'), 1)
             detailed = path / 'artifacts_characteristics' / 'recording_artifacts.tsv'
             self.assertEqual(len(pd.read_csv(detailed, sep='\t')), 2)
+            exported = pd.read_csv(detailed, sep='\t', dtype=str, keep_default_na=False)
+            self.assertEqual(exported['stage'].tolist(), ['2', '3'])
+            self.assertEqual(exported['cycle'].tolist(), ['1', '2'])
             self.assertTrue((path / 'cohort_info.tsv').exists())
             self.assertTrue(detailed.with_name('recording_artifacts_info.tsv').exists())
             cohort_info = pd.read_csv(path / 'cohort_info.tsv', sep='\t')
@@ -331,6 +357,8 @@ class ArtifactDetailsTests(unittest.TestCase):
             )
             self.assertEqual(detailed_info.set_index('column').loc['group', 'description'], 'Artifact event group.')
             self.assertEqual(detailed_info.set_index('column').loc['name', 'description'], 'Artifact event name.')
+            self.assertIn('at the start', detailed_info.set_index('column').loc['stage', 'description'])
+            self.assertIn('at the start', detailed_info.set_index('column').loc['cycle', 'description'])
             self.node.compute(**{**kwargs, 'artifact_events': events()})
             self.assertTrue(pd.read_csv(detailed, sep='\t').empty)
             before = cohort_file.read_bytes()
@@ -369,6 +397,10 @@ class GraphIntegrationTests(unittest.TestCase):
         result = delimiter.compute(stages, delimiter.inputs['parameters'].value, 'synthetic')
         self.assertEqual(result['parameters_cycle']['defined_option'], 'Aeschbach 1993')
         node = next(node for node in graph.nodes if node.identifier == DETAILS_ID)
+        self.assertIn('events', node.inputs)
+        self.assertNotIn('excluded_events', node.inputs)
+        self.assertEqual(NODES[DETAILS_ID]['inputs']['events']['connections'],
+                         {'64feff16-15d2-4acf-b2e5-195412e476ba': 'events'})
         cohort, _ = node.compile_reports(
             {'filename': 'synthetic', 'id1': '', 'id2': ''},
             [signal('C3', [1] * 4)], events(),
@@ -619,7 +651,7 @@ class OutputFilesTests(unittest.TestCase):
                 signals=[signal('C3', [1] * 8)], artifact_events=events(),
                 stages_cycles=events(('stage', '2', 0, 2, '')),
                 detection_periods=events(('stage', 'run_det', 0, 2, '')),
-                excluded_events=events(), excluded_groups='', excluded_names='',
+                events=events(), excluded_groups='', excluded_names='',
                 report_constants={'N_CYCLES': 6, 'N_HOURS': 9},
                 sleep_cycle_param=CYCLES, artifact_parameters=params,
                 cohort_filename=str(path), export_artifacts=False,

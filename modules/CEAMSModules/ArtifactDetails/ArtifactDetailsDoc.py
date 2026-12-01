@@ -14,6 +14,8 @@ EVENT_DESCRIPTIONS = {
     'channel': 'EEG channel characterized by this row.',
     'start_sec': 'Event start in seconds from the recording start.',
     'duration_sec': 'Event duration in seconds.',
+    'stage': 'Sleep stage at the start of the exported event segment (0=W, 1=N1, 2=N2, 3=N3, 5=REM, 9=unscored); empty when no stage covers the start.',
+    'cycle': 'Sleep cycle number at the start of the exported event segment, numbered chronologically from 1; empty outside a cycle.',
     'amp_pkpk_uV': 'Maximum minus minimum filtered EEG amplitude in uV.',
     'amp_rms_uV': 'Root mean square of the filtered EEG samples in uV.',
     'rms_dur_uVsec': 'Event RMS amplitude multiplied by its duration in uV s.',

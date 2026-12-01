@@ -13,6 +13,7 @@ from commons.NodeInputException import NodeInputException
 from commons.NodeRuntimeException import NodeRuntimeException
 from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import EVENT_DESCRIPTIONS, write_info_file
 from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import compute_quality_stats
+from CEAMSModules.PSGReader import commons
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 from CEAMSModules.SleepReport import SleepReport
 
@@ -24,7 +25,7 @@ class ArtifactDetails(SciNode):
         super().__init__(**kwargs)
         for name in (
             'recording_path', 'subject_info', 'signals', 'artifact_events',
-            'stages_cycles', 'detection_periods', 'excluded_events',
+            'stages_cycles', 'detection_periods', 'events',
             'excluded_groups', 'excluded_names', 'report_constants',
             'sleep_cycle_param', 'artifact_parameters', 'cohort_filename',
             'export_artifacts',
@@ -46,9 +47,9 @@ class ArtifactDetails(SciNode):
         return value
 
     def compile_reports(self, subject_info, signals, artifact_events, stages_cycles,
-                        detection_periods, excluded_events, excluded_groups, excluded_names,
+                        detection_periods, events, excluded_groups, excluded_names,
                         report_constants, sleep_cycle_param, artifact_parameters):
-        """Calculate event measures once, then aggregate those same events."""
+        """Calculate event measures; select exclusions from recording events."""
         if not isinstance(subject_info, dict) or not all(
             key in subject_info for key in ('filename', 'id1', 'id2')
         ):
@@ -59,7 +60,7 @@ class ArtifactDetails(SciNode):
         if not isinstance(artifact_events, pd.DataFrame) or not required.issubset(artifact_events.columns):
             self._input_error('artifact_events', "Artifact events must contain group, name, channels, start_sec and duration_sec.")
         for plug, value in (('stages_cycles', stages_cycles), ('detection_periods', detection_periods),
-                            ('excluded_events', excluded_events)):
+                            ('events', events)):
             if not isinstance(value, pd.DataFrame) or not required.issubset(value.columns):
                 self._input_error(plug, f"{plug} must contain group, name, channels, start_sec and duration_sec.")
         if excluded_groups is None:
@@ -106,6 +107,17 @@ class ArtifactDetails(SciNode):
             if len(rates) != 1 or not np.isfinite(segments[0].sample_rate) or segments[0].sample_rate <= 0:
                 self._input_error('signals', f"Invalid or inconsistent sample rate for {channel}.")
 
+        stages = stages_cycles[stages_cycles['group'] == commons.sleep_stages_group]
+        cycles = stages_cycles[stages_cycles['group'] == commons.sleep_cycle_group].sort_values('start_sec')
+        try:
+            stage_starts = stages['start_sec'].to_numpy(dtype=float)
+            stage_ends = stage_starts + stages['duration_sec'].to_numpy(dtype=float)
+            cycle_starts = cycles['start_sec'].to_numpy(dtype=float)
+            cycle_ends = cycle_starts + cycles['duration_sec'].to_numpy(dtype=float)
+        except (TypeError, ValueError) as error:
+            self._input_error('stages_cycles', f"Cannot determine event stage or cycle: {error}")
+        stage_names = stages['name'].to_numpy()
+
         rows = []
         for event in artifact_events.itertuples(index=False):
             try:
@@ -115,6 +127,10 @@ class ArtifactDetails(SciNode):
                 self._input_error('artifact_events', f"Invalid event time: {error}")
             if not np.isfinite(start) or not np.isfinite(duration) or duration <= 0:
                 self._input_error('artifact_events', "Event starts must be finite and durations must be positive and finite.")
+            stage_matches = np.flatnonzero((stage_starts <= start) & (start < stage_ends))
+            cycle_matches = np.flatnonzero((cycle_starts <= start) & (start < cycle_ends))
+            stage = stage_names[stage_matches[0]] if len(stage_matches) else None
+            cycle = int(cycle_matches[0]) + 1 if len(cycle_matches) else None
             if isinstance(event.channels, str):
                 event_channels = [channel.strip() for channel in event.channels.split(',') if channel.strip()]
             elif isinstance(event.channels, (list, tuple)):
@@ -131,23 +147,25 @@ class ArtifactDetails(SciNode):
                 rows.append({
                     **subject, 'group': event.group, 'name': event.name,
                     'channel': channel, 'start_sec': start, 'duration_sec': duration,
+                    'stage': stage, 'cycle': cycle,
                     'amp_pkpk_uV': float(np.ptp(samples)), 'amp_rms_uV': rms,
                     'rms_dur_uVsec': rms * duration,
                 })
         details = pd.DataFrame(rows, columns=list(EVENT_DESCRIPTIONS)).sort_values(
             ['start_sec', 'channel'], ignore_index=True,
         )
+        details['cycle'] = pd.array(details['cycle'], dtype='Int64')
         general = {
             **subject, 'selected_channels': ', '.join(channels),
             **cycle_info, **artifact_parameters,
         }
         cohort_rows = []
         for channel in channels:
-            events = details.loc[details['channel'] == channel]
+            channel_events = details.loc[details['channel'] == channel]
             try:
                 quality = compute_quality_stats(
-                    stages_cycles, detection_periods, excluded_events, excluded_groups,
-                    excluded_names, channel_signals[channel], events, max_cycles, max_hours,
+                    stages_cycles, detection_periods, events, excluded_groups,
+                    excluded_names, channel_signals[channel], channel_events, max_cycles, max_hours,
                 )
             except (TypeError, ValueError) as error:
                 self._input_error('stages_cycles', f"Cannot compute artifact quality statistics: {error}")
@@ -155,10 +173,10 @@ class ArtifactDetails(SciNode):
                 **general, 'chan_label': channel,
                 'chan_fs': channel_signals[channel][0].sample_rate,
                 **quality,
-                'mean_duration_sec': events['duration_sec'].mean(),
-                'mean_amp_pkpk_uV': events['amp_pkpk_uV'].mean(),
-                'mean_amp_rms_uV': events['amp_rms_uV'].mean(),
-                'sum_rms_dur_uVsec': events['rms_dur_uVsec'].sum(),
+                'mean_duration_sec': channel_events['duration_sec'].mean(),
+                'mean_amp_pkpk_uV': channel_events['amp_pkpk_uV'].mean(),
+                'mean_amp_rms_uV': channel_events['amp_rms_uV'].mean(),
+                'sum_rms_dur_uVsec': channel_events['rms_dur_uVsec'].sum(),
             })
         return pd.DataFrame(cohort_rows), details
 
@@ -187,7 +205,7 @@ class ArtifactDetails(SciNode):
         return samples
 
     def compute(self, recording_path, subject_info, signals, artifact_events,
-                stages_cycles, detection_periods, excluded_events, excluded_groups,
+                stages_cycles, detection_periods, events, excluded_groups,
                 excluded_names, report_constants, sleep_cycle_param, artifact_parameters,
                 cohort_filename, export_artifacts):
         if isinstance(export_artifacts, str) and export_artifacts in ('True', 'False'):
@@ -200,7 +218,7 @@ class ArtifactDetails(SciNode):
             self._input_error('recording_path', "The recording path is required for per-recording exports.")
         cohort, details = self.compile_reports(
             subject_info, signals, artifact_events, stages_cycles, detection_periods,
-            excluded_events, excluded_groups, excluded_names, report_constants,
+            events, excluded_groups, excluded_names, report_constants,
             sleep_cycle_param, artifact_parameters,
         )
         try:

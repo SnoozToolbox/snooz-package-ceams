@@ -20,7 +20,7 @@
             "artifact_events": {"name": "artifact_events", "value": "", "connections": {}, "sub_plugs": {}},
             "stages_cycles": {"name": "stages_cycles", "value": "", "connections": {}, "sub_plugs": {}},
             "detection_periods": {"name": "detection_periods", "value": "", "connections": {}, "sub_plugs": {}},
-            "excluded_events": {"name": "excluded_events", "value": "", "connections": {}, "sub_plugs": {}},
+            "events": {"name": "events", "value": "", "connections": {}, "sub_plugs": {}},
             "excluded_groups": {"name": "excluded_groups", "value": "", "connections": {}, "sub_plugs": {}},
             "excluded_names": {"name": "excluded_names", "value": "", "connections": {}, "sub_plugs": {}},
             "report_constants": {"name": "report_constants", "value": "{'N_CYCLES': 6, 'N_HOURS': 9}", "connections": {}, "sub_plugs": {}},
