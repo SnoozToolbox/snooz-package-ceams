@@ -19,10 +19,74 @@ from CEAMSModules.SleepReport import SleepReport
 
 
 class ArtifactDetails(SciNode):
-    """Export one cohort row per EEG channel and optional per-recording events."""
+    """
+    Compute artifact characteristics from filtered EEG and export reports.
+
+    Event DataFrames use the columns group, name, start_sec, duration_sec and
+    channels. Starts are in seconds from the recording start; durations are
+    in seconds.
+
+    Inputs:
+        "recording_path": str
+            Path of the recording. Required when exporting individual artifacts.
+        "subject_info": dict
+            Recording metadata containing filename (without path or extension),
+            id1 and id2.
+        "signals": list of SignalModel
+            Filtered EEG before artifact masking. Each signal supplies samples,
+            sample_rate, channel and start_time. Segments for the same channel
+            must have the same sampling rate and cover each event without gaps,
+            overlaps or non-finite samples.
+        "artifact_events": pandas DataFrame
+            Detected artifact events to characterize, each associated with one
+            channel. Events on channels outside the selected EEG are ignored.
+        "stages_cycles": pandas DataFrame
+            Sleep stages (group="stage"; name= 0,1,2,3,4,5,9) and cycles (group="cycle"; name="cycle").
+        "detection_periods": pandas DataFrame
+            Periods selected for artifact detection. Their intersection with
+            scored stages and signal coverage defines the analyzed time, before
+            subtracting previously excluded events.
+        "events": pandas DataFrame
+            Recording events.
+        "excluded_groups", "excluded_names": str or None
+            Comma-separated groups and names selecting previously excluded
+            events. When both are provided, they form corresponding group/name
+            pairs and must have the same length. When only one is provided, it
+            selects all matching groups or names. Exclusions apply to the
+            matching channel; empty values select no exclusions.
+        "report_constants": dict or str
+            Dictionary, or its Python literal representation, containing positive
+            integer N_CYCLES and N_HOURS. These limit the detailed cycle and
+            clock-hour columns, not the overall totals.
+        "sleep_cycle_param": dict or str
+            Sleep cycle delimiter parameters, as a dictionary or its Python
+            literal representation, included in the cohort report.
+        "artifact_parameters": dict or str
+            Artifact detector and selection parameters, as a dictionary or its
+            Python literal representation, included in the cohort report.
+        "cohort_filename": str
+            Path of the cohort TSV file. An empty value disables this export.
+            An existing file must have the same columns as the new report.
+        "export_artifacts": bool or str
+            Whether to export one TSV of individual artifact characteristics
+            per recording. String values "True" and "False" are also accepted.
+            At least one of the cohort and individual exports must be enabled.
+
+    Outputs:
+        No output plugs. The cohort TSV contains one row per selected EEG
+        channel, with analyzed and artifact durations and percentages by stage,
+        cycle and clock hour, plus event-level summary measures. Overlapping
+        artifact time is counted once in the duration and percentage statistics.
+        Individual TSV files contain one row per artifact segment and channel,
+        including duration, peak-to-peak amplitude, RMS amplitude and RMS times
+        duration. Each exported TSV has a companion _info.tsv file describing
+        its columns.
+    """
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
+        # Input plugs of the module
         for name in (
             'recording_path', 'subject_info', 'signals', 'artifact_events',
             'stages_cycles', 'detection_periods', 'events',
@@ -48,8 +112,146 @@ class ArtifactDetails(SciNode):
 
     def compile_reports(self, subject_info, signals, artifact_events, stages_cycles,
                         detection_periods, events, excluded_groups, excluded_names,
-                        report_constants, sleep_cycle_param, artifact_parameters):
+                        max_cycles, max_hours, cycle_info, artifact_parameters):
+
         """Calculate event measures; select exclusions from recording events."""
+
+        subject = {
+            key: ensure_utf8_string(subject_info[key]) if subject_info[key] is not None else ''
+            for key in ('filename', 'id1', 'id2')
+        }
+        channels = list(dict.fromkeys(signal.channel for signal in signals))
+        channel_signals = {
+            channel: sorted(
+                (signal for signal in signals if signal.channel == channel),
+                key=lambda signal: signal.start_time,
+            )
+            for channel in channels
+        }
+        for channel, segments in channel_signals.items():
+            rates = {segment.sample_rate for segment in segments}
+            if len(rates) != 1 or not np.isfinite(segments[0].sample_rate) or segments[0].sample_rate <= 0:
+                self._input_error('signals', f"Invalid or inconsistent sample rate for {channel}.")
+
+        #-----------------------------------------------------------------------------------
+        # Extract sleep stages and cycles from stages_cycles DataFrame
+        #-----------------------------------------------------------------------------------
+        stages = stages_cycles[stages_cycles['group'] == commons.sleep_stages_group]
+        cycles = stages_cycles[stages_cycles['group'] == commons.sleep_cycle_group].sort_values('start_sec')
+        try:
+            stage_starts = stages['start_sec'].to_numpy(dtype=float)
+            stage_ends = stage_starts + stages['duration_sec'].to_numpy(dtype=float)
+            cycle_starts = cycles['start_sec'].to_numpy(dtype=float)
+            cycle_ends = cycle_starts + cycles['duration_sec'].to_numpy(dtype=float)
+        except (TypeError, ValueError) as error:
+            self._input_error('stages_cycles', f"Cannot determine event stage or cycle: {error}")
+        stage_names = stages['name'].to_numpy()
+
+        #-----------------------------------------------------------------------------------
+        # Process artifact events and associate with sleep stages and cycles
+        #-----------------------------------------------------------------------------------
+        rows = []
+        for event in artifact_events.itertuples(index=False):
+            try:
+                start = float(event.start_sec)
+                duration = float(event.duration_sec)
+            except (TypeError, ValueError) as error:
+                self._input_error('artifact_events', f"Invalid event time: {error}")
+            if not np.isfinite(start) or not np.isfinite(duration) or duration <= 0:
+                self._input_error('artifact_events', "Event starts must be finite and durations must be positive and finite.")
+            stage_matches = np.flatnonzero((stage_starts <= start) & (start < stage_ends))
+            cycle_matches = np.flatnonzero((cycle_starts <= start) & (start < cycle_ends))
+            stage = stage_names[stage_matches[0]] if len(stage_matches) else None
+            cycle = int(cycle_matches[0]) + 1 if len(cycle_matches) else None
+            channel = event.channels.strip()
+            if channel not in channel_signals:
+                continue
+            #---------------------------------------------------------------
+            # Extract event samples and compute amplitude statistics
+            #---------------------------------------------------------------
+            samples = self._event_samples(channel_signals[channel], start, duration)
+            rms = float(np.sqrt(np.mean(np.square(samples))))
+            rows.append({
+                **subject, 'group': event.group, 'name': event.name,
+                'channel': channel, 'start_sec': start, 'duration_sec': duration,
+                'stage': stage, 'cycle': cycle,
+                'amp_pkpk_uV': float(np.ptp(samples)), 'amp_rms_uV': rms,
+                'rms_dur_uVsec': rms * duration,
+            })
+        details = pd.DataFrame(rows, columns=list(EVENT_DESCRIPTIONS)).sort_values(
+            ['start_sec', 'channel'], ignore_index=True,
+        )
+        details['cycle'] = pd.array(details['cycle'], dtype='Int64')
+        general = {
+            **subject, 'selected_channels': ', '.join(channels),
+            **cycle_info, **artifact_parameters,
+        }
+        cohort_rows = []
+        for channel in channels:
+            channel_events = details.loc[details['channel'] == channel]
+            try:
+                #---------------------------------------------------------------
+                # Sleep stages and cyles extraction
+                # Extract artifact group and name from events
+                # Compute statistics for each period and sleep stage
+                #---------------------------------------------------------------
+                quality = compute_quality_stats(
+                    stages_cycles, detection_periods, events, excluded_groups,
+                    excluded_names, channel_signals[channel], channel_events, max_cycles, max_hours,
+                )
+            except (TypeError, ValueError) as error:
+                self._input_error('stages_cycles', f"Cannot compute artifact quality statistics: {error}")
+            cohort_rows.append({
+                **general, 'chan_label': channel,
+                'chan_fs': channel_signals[channel][0].sample_rate,
+                **quality,
+                'mean_duration_sec': channel_events['duration_sec'].mean(),
+                'mean_amp_pkpk_uV': channel_events['amp_pkpk_uV'].mean(),
+                'mean_amp_rms_uV': channel_events['amp_rms_uV'].mean(),
+                'sum_rms_dur_uVsec': channel_events['rms_dur_uVsec'].sum(),
+            })
+        return pd.DataFrame(cohort_rows), details
+
+
+    def _event_samples(self, segments, start, duration):
+        """Extract finite EEG samples for an event across contiguous signal segments."""
+        fs = segments[0].sample_rate
+        event_start = int(round(start * fs))
+        event_stop = event_start + int(round(duration * fs))
+        cursor = event_start
+        parts = []
+        for segment in segments:
+            signal_start = int(round(segment.start_time * fs))
+            signal_stop = signal_start + len(segment.samples)
+            left = max(event_start, signal_start)
+            right = min(event_stop, signal_stop)
+            if right <= left:
+                continue
+            if left != cursor:
+                self._input_error('signals', f"Gap or overlap in {segment.channel} during event at {start} s.")
+            parts.append(np.asarray(segment.samples[left - signal_start:right - signal_start], dtype=float))
+            cursor = right
+        if not parts or cursor != event_stop:
+            self._input_error('signals', f"Incomplete EEG coverage for event at {start} s on {segments[0].channel}.")
+        samples = np.concatenate(parts)
+        if not np.all(np.isfinite(samples)):
+            self._input_error('signals', f"Non-finite EEG samples for event at {start} s on {segments[0].channel}. Use filtered EEG before artifact masking.")
+        return samples
+
+    def compute(self, recording_path, subject_info, signals, artifact_events,
+                stages_cycles, detection_periods, events, excluded_groups,
+                excluded_names, report_constants, sleep_cycle_param, artifact_parameters,
+                cohort_filename, export_artifacts):
+
+        if isinstance(export_artifacts, str) and export_artifacts in ('True', 'False'):
+            export_artifacts = export_artifacts == 'True'
+        if not isinstance(export_artifacts, bool):
+            self._input_error('export_artifacts', "export_artifacts must be True or False.")
+        if not cohort_filename and not export_artifacts:
+            self._input_error('cohort_filename', "Select at least one artifact report to export.")
+        if export_artifacts and (not isinstance(recording_path, str) or not recording_path):
+            self._input_error('recording_path', "The recording path is required for per-recording exports.")
+
         if not isinstance(subject_info, dict) or not all(
             key in subject_info for key in ('filename', 'id1', 'id2')
         ):
@@ -59,6 +261,9 @@ class ArtifactDetails(SciNode):
         required = {'group', 'name', 'channels', 'start_sec', 'duration_sec'}
         if not isinstance(artifact_events, pd.DataFrame) or not required.issubset(artifact_events.columns):
             self._input_error('artifact_events', "Artifact events must contain group, name, channels, start_sec and duration_sec.")
+        for channel in artifact_events['channels']:
+            if not isinstance(channel, str) or not channel.strip() or ',' in channel:
+                self._input_error('artifact_events', f"Each artifact must have exactly one channel: {channel!r}.")
         for plug, value in (('stages_cycles', stages_cycles), ('detection_periods', detection_periods),
                             ('events', events)):
             if not isinstance(value, pd.DataFrame) or not required.issubset(value.columns):
@@ -90,136 +295,10 @@ class ArtifactDetails(SciNode):
         except KeyError as error:
             self._input_error('sleep_cycle_param', f"Missing sleep cycle parameter: {error}")
 
-        subject = {
-            key: ensure_utf8_string(subject_info[key]) if subject_info[key] is not None else ''
-            for key in ('filename', 'id1', 'id2')
-        }
-        channels = list(dict.fromkeys(signal.channel for signal in signals))
-        channel_signals = {
-            channel: sorted(
-                (signal for signal in signals if signal.channel == channel),
-                key=lambda signal: signal.start_time,
-            )
-            for channel in channels
-        }
-        for channel, segments in channel_signals.items():
-            rates = {segment.sample_rate for segment in segments}
-            if len(rates) != 1 or not np.isfinite(segments[0].sample_rate) or segments[0].sample_rate <= 0:
-                self._input_error('signals', f"Invalid or inconsistent sample rate for {channel}.")
-
-        stages = stages_cycles[stages_cycles['group'] == commons.sleep_stages_group]
-        cycles = stages_cycles[stages_cycles['group'] == commons.sleep_cycle_group].sort_values('start_sec')
-        try:
-            stage_starts = stages['start_sec'].to_numpy(dtype=float)
-            stage_ends = stage_starts + stages['duration_sec'].to_numpy(dtype=float)
-            cycle_starts = cycles['start_sec'].to_numpy(dtype=float)
-            cycle_ends = cycle_starts + cycles['duration_sec'].to_numpy(dtype=float)
-        except (TypeError, ValueError) as error:
-            self._input_error('stages_cycles', f"Cannot determine event stage or cycle: {error}")
-        stage_names = stages['name'].to_numpy()
-
-        rows = []
-        for event in artifact_events.itertuples(index=False):
-            try:
-                start = float(event.start_sec)
-                duration = float(event.duration_sec)
-            except (TypeError, ValueError) as error:
-                self._input_error('artifact_events', f"Invalid event time: {error}")
-            if not np.isfinite(start) or not np.isfinite(duration) or duration <= 0:
-                self._input_error('artifact_events', "Event starts must be finite and durations must be positive and finite.")
-            stage_matches = np.flatnonzero((stage_starts <= start) & (start < stage_ends))
-            cycle_matches = np.flatnonzero((cycle_starts <= start) & (start < cycle_ends))
-            stage = stage_names[stage_matches[0]] if len(stage_matches) else None
-            cycle = int(cycle_matches[0]) + 1 if len(cycle_matches) else None
-            if isinstance(event.channels, str):
-                event_channels = [channel.strip() for channel in event.channels.split(',') if channel.strip()]
-            elif isinstance(event.channels, (list, tuple)):
-                event_channels = list(event.channels)
-            elif pd.isna(event.channels):
-                event_channels = []
-            else:
-                self._input_error('artifact_events', f"Invalid event channels: {event.channels!r}")
-            for channel in channels:
-                if event_channels and channel not in event_channels:
-                    continue
-                samples = self._event_samples(channel_signals[channel], start, duration)
-                rms = float(np.sqrt(np.mean(np.square(samples))))
-                rows.append({
-                    **subject, 'group': event.group, 'name': event.name,
-                    'channel': channel, 'start_sec': start, 'duration_sec': duration,
-                    'stage': stage, 'cycle': cycle,
-                    'amp_pkpk_uV': float(np.ptp(samples)), 'amp_rms_uV': rms,
-                    'rms_dur_uVsec': rms * duration,
-                })
-        details = pd.DataFrame(rows, columns=list(EVENT_DESCRIPTIONS)).sort_values(
-            ['start_sec', 'channel'], ignore_index=True,
-        )
-        details['cycle'] = pd.array(details['cycle'], dtype='Int64')
-        general = {
-            **subject, 'selected_channels': ', '.join(channels),
-            **cycle_info, **artifact_parameters,
-        }
-        cohort_rows = []
-        for channel in channels:
-            channel_events = details.loc[details['channel'] == channel]
-            try:
-                quality = compute_quality_stats(
-                    stages_cycles, detection_periods, events, excluded_groups,
-                    excluded_names, channel_signals[channel], channel_events, max_cycles, max_hours,
-                )
-            except (TypeError, ValueError) as error:
-                self._input_error('stages_cycles', f"Cannot compute artifact quality statistics: {error}")
-            cohort_rows.append({
-                **general, 'chan_label': channel,
-                'chan_fs': channel_signals[channel][0].sample_rate,
-                **quality,
-                'mean_duration_sec': channel_events['duration_sec'].mean(),
-                'mean_amp_pkpk_uV': channel_events['amp_pkpk_uV'].mean(),
-                'mean_amp_rms_uV': channel_events['amp_rms_uV'].mean(),
-                'sum_rms_dur_uVsec': channel_events['rms_dur_uVsec'].sum(),
-            })
-        return pd.DataFrame(cohort_rows), details
-
-    def _event_samples(self, segments, start, duration):
-        fs = segments[0].sample_rate
-        event_start = int(round(start * fs))
-        event_stop = event_start + int(round(duration * fs))
-        cursor = event_start
-        parts = []
-        for segment in segments:
-            signal_start = int(round(segment.start_time * fs))
-            signal_stop = signal_start + len(segment.samples)
-            left = max(event_start, signal_start)
-            right = min(event_stop, signal_stop)
-            if right <= left:
-                continue
-            if left != cursor:
-                self._input_error('signals', f"Gap or overlap in {segment.channel} during event at {start} s.")
-            parts.append(np.asarray(segment.samples[left - signal_start:right - signal_start], dtype=float))
-            cursor = right
-        if not parts or cursor != event_stop:
-            self._input_error('signals', f"Incomplete EEG coverage for event at {start} s on {segments[0].channel}.")
-        samples = np.concatenate(parts)
-        if not np.all(np.isfinite(samples)):
-            self._input_error('signals', f"Non-finite EEG samples for event at {start} s on {segments[0].channel}. Use filtered EEG before artifact masking.")
-        return samples
-
-    def compute(self, recording_path, subject_info, signals, artifact_events,
-                stages_cycles, detection_periods, events, excluded_groups,
-                excluded_names, report_constants, sleep_cycle_param, artifact_parameters,
-                cohort_filename, export_artifacts):
-        if isinstance(export_artifacts, str) and export_artifacts in ('True', 'False'):
-            export_artifacts = export_artifacts == 'True'
-        if not isinstance(export_artifacts, bool):
-            self._input_error('export_artifacts', "export_artifacts must be True or False.")
-        if not cohort_filename and not export_artifacts:
-            self._input_error('cohort_filename', "Select at least one artifact report to export.")
-        if export_artifacts and (not isinstance(recording_path, str) or not recording_path):
-            self._input_error('recording_path', "The recording path is required for per-recording exports.")
         cohort, details = self.compile_reports(
             subject_info, signals, artifact_events, stages_cycles, detection_periods,
-            events, excluded_groups, excluded_names, report_constants,
-            sleep_cycle_param, artifact_parameters,
+            events, excluded_groups, excluded_names, max_cycles, max_hours,
+            cycle_info, artifact_parameters,
         )
         try:
             if cohort_filename:

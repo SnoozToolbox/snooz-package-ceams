@@ -64,9 +64,9 @@ def write_info_file(path, columns):
         if prefix != 'muscle':
             descriptions[f'{prefix}_event_name'] = f'{label} event name.'
     stage_descriptions = {
-        'W': 'wake', 'N1': 'N1', 'N2': 'N2', 'N3': 'N3 (original N4 converted to N3 by PSGReader)',
-        'N2N3': 'N2 and N3 (original N4 converted to N3 by PSGReader)',
-        'NREM': 'N1, N2 and N3 (original N4 converted to N3 by PSGReader)',
+        'W': 'wake', 'N1': 'N1', 'N2': 'N2', 'N3': 'N3',
+        'N2N3': 'N2 and N3',
+        'NREM': 'N1, N2 and N3',
         'R': 'REM', 'Unscored': 'unscored',
     }
     for column in columns:

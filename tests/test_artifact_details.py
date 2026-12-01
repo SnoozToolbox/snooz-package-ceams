@@ -51,6 +51,24 @@ def events(*rows):
     return pd.DataFrame(rows, columns=['group', 'name', 'start_sec', 'duration_sec', 'channels'])
 
 
+def compute_reports(node, **kwargs):
+    reports = []
+    compile_reports = node.compile_reports
+
+    def capture(*args):
+        result = compile_reports(*args)
+        reports.append(result)
+        return result
+
+    with tempfile.TemporaryDirectory() as folder:
+        with patch.object(node, 'compile_reports', side_effect=capture):
+            node.compute(
+                recording_path='', cohort_filename=str(Path(folder) / 'cohort.tsv'),
+                export_artifacts=False, **kwargs,
+            )
+    return reports[0]
+
+
 class AliasSignalsTests(unittest.TestCase):
     def test_selects_shared_signals_in_order(self):
         eeg1 = signal('C3', [1, 2])
@@ -107,15 +125,62 @@ class ArtifactDetailsTests(unittest.TestCase):
 
     def compile(self, signals=None, detections=None, stages_cycles=None, periods=None,
                 exclusions=None, groups='', names='', report_constants=None):
-        return self.node.compile_reports(
-            self.subject, self.signals if signals is None else signals,
-            self.events if detections is None else detections,
-            self.stages_cycles if stages_cycles is None else stages_cycles,
-            self.periods if periods is None else periods,
-            events() if exclusions is None else exclusions, groups, names,
-            self.report_constants if report_constants is None else report_constants, CYCLES,
-            {'flatline_threshold_val': 0.1, 'selection_stages': '1,2,3'},
+        return compute_reports(
+            self.node, subject_info=self.subject,
+            signals=self.signals if signals is None else signals,
+            artifact_events=self.events if detections is None else detections,
+            stages_cycles=self.stages_cycles if stages_cycles is None else stages_cycles,
+            detection_periods=self.periods if periods is None else periods,
+            events=events() if exclusions is None else exclusions,
+            excluded_groups=groups, excluded_names=names,
+            report_constants=self.report_constants if report_constants is None else report_constants,
+            sleep_cycle_param=CYCLES,
+            artifact_parameters={'flatline_threshold_val': 0.1, 'selection_stages': '1,2,3'},
         )
+
+    def test_compute_rejects_invalid_inputs_before_compiling(self):
+        kwargs = dict(
+            recording_path='', subject_info=self.subject, signals=self.signals,
+            artifact_events=self.events, stages_cycles=self.stages_cycles,
+            detection_periods=self.periods, events=events(),
+            excluded_groups='', excluded_names='', report_constants=self.report_constants,
+            sleep_cycle_param=CYCLES, artifact_parameters={},
+            cohort_filename='cohort.tsv', export_artifacts=False,
+        )
+        cases = (
+            ('subject_info', {}, 'subject_info'),
+            ('signals', [], 'signals'),
+            ('artifact_events', pd.DataFrame(), 'artifact_events'),
+            ('stages_cycles', pd.DataFrame(), 'stages_cycles'),
+            ('detection_periods', pd.DataFrame(), 'detection_periods'),
+            ('events', pd.DataFrame(), 'events'),
+            ('excluded_names', [], 'excluded_groups'),
+            ('report_constants', {'N_CYCLES': 0, 'N_HOURS': 9}, 'report_constants'),
+            ('report_constants', 'not a dictionary', 'report_constants'),
+            ('sleep_cycle_param', {}, 'sleep_cycle_param'),
+            ('artifact_parameters', '[]', 'artifact_parameters'),
+        )
+        with patch.object(self.node, 'compile_reports') as compile_reports:
+            for name, value, plug in cases:
+                with self.subTest(name=name, value=value):
+                    with self.assertRaises(NodeInputException) as error:
+                        self.node.compute(**{**kwargs, name: value})
+                    self.assertEqual(error.exception.param_name, plug)
+            compile_reports.assert_not_called()
+
+    def test_compute_accepts_literal_parameter_dictionaries(self):
+        cohort, _ = compute_reports(
+            self.node, subject_info=self.subject, signals=self.signals,
+            artifact_events=self.events, stages_cycles=self.stages_cycles,
+            detection_periods=self.periods, events=events(),
+            excluded_groups=None, excluded_names=None,
+            report_constants="{'N_CYCLES': '2', 'N_HOURS': 1}",
+            sleep_cycle_param=repr(CYCLES), artifact_parameters="{'custom': 'value'}",
+        )
+        self.assertIn('cyc2_analyzed_sec', cohort.columns)
+        self.assertNotIn('cyc3_analyzed_sec', cohort.columns)
+        self.assertNotIn('clock_h2_analyzed_sec', cohort.columns)
+        self.assertEqual(cohort.loc[0, 'custom'], 'value')
 
     def test_exact_characteristics_and_one_row_per_selected_channel(self):
         cohort, details = self.compile()
@@ -139,19 +204,22 @@ class ArtifactDetailsTests(unittest.TestCase):
         self.assertFalse(any('freq' in column for column in details))
         self.assertEqual(cohort.iloc[0]['flatline_threshold_val'], 0.1)
 
-    def test_long_multichannel_event_and_nonzero_segment_offsets(self):
-        # A long event spans two contiguous signal blocks and two channel tags.
+    def test_channel_events_and_nonzero_segment_offsets(self):
+        # A long event spans two contiguous signal blocks.
         signals = [
             signal('C3', [2] * 40, start=10),
             signal('C3', [-2] * 40, start=20),
             signal('C4', [4] * 80, start=10),
         ]
-        cohort, details = self.compile(signals, events(('art', 'long', 10, 20, 'C3, C4')))
+        cohort, details = self.compile(signals, events(
+            ('art', 'long', 10, 20, 'C3'), ('art', 'long', 10, 20, 'C4'),
+            ('art', 'long', 10, 20, 'Cz'),
+        ))
         self.assertEqual(details['amp_rms_uV'].tolist(), [2, 4])
         self.assertEqual(details['amp_pkpk_uV'].tolist(), [4, 0])
         self.assertEqual(cohort['sum_rms_dur_uVsec'].tolist(), [40, 80])
 
-    def test_empty_events_and_global_event(self):
+    def test_empty_events(self):
         cohort, details = self.compile(detections=events())
         self.assertTrue(details.empty)
         self.assertEqual(details.columns.tolist(), [
@@ -159,8 +227,16 @@ class ArtifactDetailsTests(unittest.TestCase):
             'duration_sec', 'stage', 'cycle', 'amp_pkpk_uV', 'amp_rms_uV', 'rms_dur_uVsec',
         ])
         self.assertEqual(cohort['total_artifact_percent'].tolist(), [0, 0])
-        _, details = self.compile(detections=events(('art', 'global', 0, 1, '')))
-        self.assertEqual(details['channel'].tolist(), ['C3', 'C4'])
+
+    def test_artifacts_require_one_channel(self):
+        for channel in ('', ' ', None, np.nan, 'C3, C4', ['C3', 'C4']):
+            with self.subTest(channel=channel):
+                with self.assertRaises(NodeInputException) as error:
+                    self.compile(detections=events(('art', 'noise', 0, 1, channel)))
+                self.assertEqual(error.exception.param_name, 'artifact_events')
+
+        _, details = self.compile(detections=events(('art', 'noise', 0, 1, ' C3 ')))
+        self.assertEqual(details['channel'].tolist(), ['C3'])
 
     def test_event_labels_use_onset_without_splitting(self):
         stages = events(
@@ -403,12 +479,14 @@ class GraphIntegrationTests(unittest.TestCase):
         self.assertNotIn('excluded_events', node.inputs)
         self.assertEqual(NODES[DETAILS_ID]['inputs']['events']['connections'],
                          {'64feff16-15d2-4acf-b2e5-195412e476ba': 'events'})
-        cohort, _ = node.compile_reports(
-            {'filename': 'synthetic', 'id1': '', 'id2': ''},
-            [signal('C3', [1] * 4)], events(),
-            result['events_out'], events(('stage', 'run_det', 0, 1500, '')),
-            events(), '', '', {'N_CYCLES': 6, 'N_HOURS': 9},
-            result['parameters_cycle'], {},
+        cohort, _ = compute_reports(
+            node, subject_info={'filename': 'synthetic', 'id1': '', 'id2': ''},
+            signals=[signal('C3', [1] * 4)], artifact_events=events(),
+            stages_cycles=result['events_out'],
+            detection_periods=events(('stage', 'run_det', 0, 1500, '')),
+            events=events(), excluded_groups='', excluded_names='',
+            report_constants={'N_CYCLES': 6, 'N_HOURS': 9},
+            sleep_cycle_param=result['parameters_cycle'], artifact_parameters={},
         )
         self.assertEqual(cohort.iloc[0]['cyc_def_option'], 'Aeschbach 1993')
 

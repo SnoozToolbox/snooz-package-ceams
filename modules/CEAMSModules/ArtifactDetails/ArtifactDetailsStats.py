@@ -91,9 +91,13 @@ def _selected_exclusions(events, groups, names, channel):
     return _intervals(selected)
 
 
-def compute_quality_stats(stages_cycles, detection_periods, exclusions, exclusion_groups,
+def compute_quality_stats(stages_cycles, detection_periods, events, exclusion_groups,
                           exclusion_names, signals, detections, max_cycles, max_hours):
     """Intersect detection periods, signal coverage, stages, cycles and artifacts."""
+
+    #-----------------------------------------------------------------------------------
+    # Sleep stages and cyles extraction
+    #-----------------------------------------------------------------------------------  
     stages = stages_cycles[stages_cycles['group'] == commons.sleep_stages_group].copy()
     cycles = stages_cycles[stages_cycles['group'] == commons.sleep_cycle_group].sort_values('start_sec')
     cycle_intervals = [(float(row.start_sec), float(row.start_sec) + float(row.duration_sec))
@@ -108,23 +112,48 @@ def compute_quality_stats(stages_cycles, detection_periods, exclusions, exclusio
     for stage in stages['name'].unique():
         stage_intervals[stage] = _intervals(stages[stages['name'] == stage])
     all_stages = _intervals(stages)
+
+    # Detection periods intersected with scored sleep stages.
+    # Sleep stages selected by the user to detect artifacts within.
     detection_domain = _intersect(_intervals(detection_periods), all_stages)
+
+    # Time intervals covered by the current channel's signal segments.
+    #   tuple list of (start_time, end_time) for each signal segment
     coverage = _union([(float(signal.start_time),
                         float(signal.start_time) + len(signal.samples) / signal.sample_rate)
                        for signal in signals])
+    
+    # Analyzable detection time with signal coverage, before removing exclusions.
+    #   Union between signals and stages
+    #   tuple list of (start_time, end_time) for each analyzable detection period
     domain = _intersect(detection_domain, coverage)
+
+    #-----------------------------------------------------------------------------------
+    # Extract artifact group and name from events
+    #-----------------------------------------------------------------------------------
     channel = signals[0].channel
-    excluded = _selected_exclusions(exclusions, exclusion_groups, exclusion_names, channel)
+    excluded = _selected_exclusions(events, exclusion_groups, exclusion_names, channel)
     domain = _subtract(domain, excluded)
     artifacts = _intersect(domain, _intervals(detections))
 
+    #-----------------------------------------------------------------------------------
+    # Compute statistics for each period and sleep stage
+    #-----------------------------------------------------------------------------------
     first_cycle_stage = _intersect(all_stages, cycle_intervals[:1]) if cycle_intervals else []
     clock_start = first_cycle_stage[0][0] if first_cycle_stage else (all_stages[0][0] if all_stages else None)
+
+    # Total
     periods = [('total', None)]
+
+    # Cycles
     periods += [(f'cyc{i + 1}', [cycle_intervals[i]] if i < len(cycle_intervals) else [])
                 for i in range(max_cycles)]
+    
+    # Clock hours
     periods += [(f'clock_h{i + 1}', [(clock_start + i * 3600, clock_start + (i + 1) * 3600)]
                  if clock_start is not None else []) for i in range(max_hours)]
+
+    # Accumulate statistics for each period and sleep stage
     stats = {'sleep_cycle_count': len(cycle_intervals)}
     for label, period in periods:
         for stage, names in [('', None), *STAGES.items()]:
