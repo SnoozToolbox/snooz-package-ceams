@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>StatisticalComplexitySettingsView</class>
+ <widget class="QWidget" name="StatisticalComplexitySettingsView">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>711</width>
+    <height>333</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <layout class="QHBoxLayout" name="recording_path_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="recording_path_label">
+       <property name="text">
+        <string>recording_path</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="recording_path_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="subject_info_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="subject_info_label">
+       <property name="text">
+        <string>subject_info</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="subject_info_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="epochs_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="epochs_label">
+       <property name="text">
+        <string>epochs</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="epochs_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="events_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="events_label">
+       <property name="text">
+        <string>events</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="events_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="embedding_dimension_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="embedding_dimension_label">
+       <property name="text">
+        <string>embedding_dimension</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="embedding_dimension_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="embedding_delay_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="embedding_delay_label">
+       <property name="text">
+        <string>embedding_delay</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="embedding_delay_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="cohort_filename_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="cohort_filename_label">
+       <property name="text">
+        <string>cohort_filename</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="cohort_filename_lineedit"/>
+     </item>
+    </layout>
+   </item><item>
+    <layout class="QHBoxLayout" name="export_details_horizontalLayout">
+     <item>
+      <widget class="QLabel" name="export_details_label">
+       <property name="text">
+        <string>export_details</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="export_details_lineedit"/>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources>
+  <include location="../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
+ </resources>
+ <connections/>
+ </ui>

@@ -16,7 +16,10 @@ Scientific provenance
     ("Consciousness is supported by near-critical slow cortical electrodynamics").
   Modes matching Toker:
     - 'univariate': LZC per channel (array); median across channels is
-      also reported as Toker's univariate summary
+      also reported as Toker's univariate summary. A channel that is flat
+      (constant) during the window is NaN : its binary string only depends
+      on the rounding errors of the detrending, it is left out of the median
+      and of the channel average.
     - 'joint': Zozor joint LZC (all channels together)
     - 'concat': Schartner concatenation into one string
 * Surrogate generators (FT and others):
@@ -63,6 +66,9 @@ import ctypes
 import os
 import platform
 import struct
+import warnings
+
+from CEAMSModules.LempZivComplexity.complexity_utils import average_per_channel
 
 
     
@@ -429,7 +435,7 @@ def _call_complexity_joint(lib, bin_data):
     return out.value
 
 
-def FJZC(signal, info, mode='joint'):
+def FJZC(signal, info, mode='joint', flat_channels=None):
     """
     Normalized Lempel-Ziv complexity for one window (Toker-style).
 
@@ -443,6 +449,10 @@ def FJZC(signal, info, mode='joint'):
         'joint'      - Zozor joint LZC across channels (default).
         'concat'     - Schartner concatenation into one binary string.
         'univariate' - LZC per channel (one value per channel).
+    flat_channels : ndarray of bool, shape (n_channels,), optional
+        'univariate' only : the channels that are flat during the window
+        (complexity_utils.flat_channel_mask), they are not computed (NaN).
+        None : the channels that are exactly constant.
 
     Returns
     -------
@@ -451,7 +461,8 @@ def FJZC(signal, info, mode='joint'):
             norm_LZC = LZC(data) / LZC(FT surrogate).
     ndarray, shape (n_channels,)
         For 'univariate':
-            per-channel norm_LZC_ch = LZC_ch / LZC_ch_surrogate.
+            per-channel norm_LZC_ch = LZC_ch / LZC_ch_surrogate, NaN for a
+            channel that is flat (constant) during the window.
             Toker's paper summary is median(this array); that median is
             computed in FJZC_parallel (and can be recomputed by the caller).
 
@@ -494,8 +505,13 @@ def FJZC(signal, info, mode='joint'):
     if mode == 'univariate':
         # One normalized LZC per channel (kept for Snooz / topography).
         # Each channel is a 1 x nt series -> C complexity() with nc=1.
-        channel_norm_LZC = np.empty(num_channels, dtype=np.float64)
+        channel_norm_LZC = np.full(num_channels, np.nan, dtype=np.float64)
+        if flat_channels is None:
+            flat_channels = np.ptp(signal, axis=1) == 0
         for ch in range(num_channels):
+            # A flat channel holds no information, it is not computed.
+            if flat_channels[ch]:
+                continue
             ch_data = np.ascontiguousarray(bin_data[ch:ch + 1, :], dtype=np.float64)
             ch_rand = np.ascontiguousarray(
                 bin_rand_data[ch:ch + 1, :], dtype=np.float64
@@ -528,7 +544,7 @@ def FJZC(signal, info, mode='joint'):
     return LZC / rand_LZC
 
 
-def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1):
+def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1, flat_mask=None):
     """
     Apply FJZC to each window (joblib-parallel) and summarize.
 
@@ -541,6 +557,9 @@ def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1):
     info, mode : same as FJZC()
     n_jobs : int, default -1
         Parallel workers (-1 = all cores).
+    flat_mask : ndarray of bool, shape (n_windows, n_channels), optional
+        'univariate' only : the channels that are flat during each window,
+        see FJZC().
 
     Returns
     -------
@@ -549,20 +568,24 @@ def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1):
             'per_epoch_lzc' : ndarray
                 For joint/concat: shape (n_windows,).
                 For univariate: shape (n_windows,) = median across channels
-                (Toker's univariate summary per window).
+                (Toker's univariate summary per window), the flat channels
+                (NaN) are left out.
             'average_lzc' : float
                 Mean of 'per_epoch_lzc' over windows.
             'mode' : str
         Univariate-only keys:
             'per_epoch_per_channel_lzc' : ndarray, shape (n_windows, n_channels)
             'average_per_channel_lzc' : ndarray, shape (n_channels,)
-                Mean over windows of each channel's norm LZC.
+                Mean over windows of each channel's norm LZC, the windows
+                where the channel is flat (NaN) are left out.
         For joint/concat those two keys are None.
     """
     num_windows = windowed_signal.shape[0]
 
     def process_window(win_i):
-        return FJZC(windowed_signal[win_i, :, :], info, mode=mode)
+        flat_channels = None if flat_mask is None else flat_mask[win_i]
+        return FJZC(windowed_signal[win_i, :, :], info, mode=mode,
+                    flat_channels=flat_channels)
 
     effective_n_jobs = normalize_n_jobs(n_jobs, num_windows)
 
@@ -580,14 +603,18 @@ def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1):
     if mode == 'univariate':
         # results[i] is (n_channels,)
         per_epoch_per_channel = np.stack(results, axis=0)
-        # Toker univariate summary for each window
-        per_epoch_lzc = np.median(per_epoch_per_channel, axis=1)
-        average_per_channel = np.mean(per_epoch_per_channel, axis=0)
+        # Toker univariate summary for each window, without the flat
+        # channels (NaN). A window where all the channels are flat is NaN,
+        # the LempZivComplexity module rejects those windows beforehand.
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', RuntimeWarning)
+            per_epoch_lzc = np.nanmedian(per_epoch_per_channel, axis=1)
+            average_lzc = float(np.nanmean(per_epoch_lzc))
         return {
             'per_epoch_lzc': per_epoch_lzc,
-            'average_lzc': float(np.mean(per_epoch_lzc)),
+            'average_lzc': average_lzc,
             'per_epoch_per_channel_lzc': per_epoch_per_channel,
-            'average_per_channel_lzc': average_per_channel,
+            'average_per_channel_lzc': average_per_channel(per_epoch_per_channel),
             'mode': mode,
         }
 

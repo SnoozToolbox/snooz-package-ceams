@@ -56,6 +56,13 @@ class LempZivComplexityResultsView(Ui_LempZivComplexityResultsView, QtWidgets.QW
         ]
         if cache.get('warning'):
             lines.append(str(cache.get('warning')))
+        flat_counts = cache.get('n_epochs_flat_per_channel') or []
+        flat_channels = [
+            f"{name} ({count})" for name, count
+            in zip(cache.get('channel_names') or [], flat_counts) if count]
+        if flat_channels:
+            lines.append(
+                'flat channels, epochs excluded for the channel: ' + ', '.join(flat_channels))
         if cache.get('cohort_filename'):
             lines.append(f"cohort report: {cache.get('cohort_filename')}")
         export_files = cache.get('export_files') or []

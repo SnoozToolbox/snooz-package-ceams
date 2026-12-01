@@ -1,0 +1,71 @@
+{   
+    "item_name": "StatisticalComplexity",
+    "item_type": "module",
+    "item_api_version": "3.0.0",
+    "dependencies": [
+    ],
+    "module_params":{
+        "cls":"StatisticalComplexity",
+        "name":"StatisticalComplexity",
+        "metadata":{},
+        "file_location":null,
+        "module":"CEAMSModules.StatisticalComplexity",
+        "module_label": "Statistical Complexity",
+        "module_category":"Complexity Analysis",
+        "module_author":"",
+        "module_url":"",
+        "module_description":"Permutation entropy and statistical complexity (Bandt-Pompe ordinal patterns, Rosso et al. 2007) of each channel, computed with ordpy.",
+        "module_options":{},
+        "inputs": {
+            "recording_path": {
+                "name": "recording_path",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },"subject_info": {
+                "name": "subject_info",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },"epochs": {
+                "name": "epochs",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },"events": {
+                "name": "events",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },"embedding_dimension": {
+                "name": "embedding_dimension",
+                "value": "5",
+                "connections": {},
+                "sub_plugs": {}
+            },"embedding_delay": {
+                "name": "embedding_delay",
+                "value": "1",
+                "connections": {},
+                "sub_plugs": {}
+            },"cohort_filename": {
+                "name": "cohort_filename",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },"export_details": {
+                "name": "export_details",
+                "value": "True",
+                "connections": {},
+                "sub_plugs": {}
+            }
+        },
+        "outputs": {
+            "sc_results": {
+                "name": "sc_results",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            }
+        }
+    }
+}

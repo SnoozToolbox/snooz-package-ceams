@@ -54,9 +54,14 @@ def _get_doc():
         'sample_rate' : 'The sampling rate (Hz) of the channels.',
         'epoch_length_sec' : 'The length in sec of the epochs on which the complexity is computed.',
         'n_epochs_total' : 'The number of epochs extracted from the selected sleep stages or annotations.',
-        'n_epochs_kept' : 'The number of epochs analysed (epochs without artefact).',
-        'n_epochs_rejected' : 'The number of epochs rejected because they contain an artefact '\
-            '(excluded event) or a flat signal on at least one channel.',
+        'n_epochs_kept' : 'The number of epochs analysed (for this channel in the univariate mode) : '\
+            'n_epochs_total - n_epochs_rejected - n_epochs_flat.',
+        'n_epochs_rejected' : 'The number of epochs rejected for all the channels because they contain '\
+            'an artefact (excluded event) or a flat signal on all the channels. In the joint and concat '\
+            'modes, an epoch is also rejected when one channel is flat (constant).',
+        'n_epochs_flat' : 'Univariate mode : the number of epochs excluded for this channel only because '\
+            'the channel is flat (constant) during the epoch, ex. disconnected electrode. '\
+            'Always 0 in the joint and concat modes (see n_epochs_rejected).',
         'average_lzc' : 'The mean of the normalized Lempel-Ziv complexity over the analysed epochs.',
         'std_lzc' : 'The standard deviation of the normalized Lempel-Ziv complexity over the analysed epochs.',
         'median_lzc' : 'The median of the normalized Lempel-Ziv complexity over the analysed epochs.',
