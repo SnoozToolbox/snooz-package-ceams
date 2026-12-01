@@ -23,11 +23,6 @@ DETECTORS = {
     'muscle_eeg': '77e5dad4-f76e-46a0-bf68-6f0d3c677318',
     'muscle_eeg_alone': '060cb108-2c37-4fc9-9e89-83b777133d01',
 }
-DETECTOR_FIELDS = (
-    'event_group', 'event_name', 'threshold_val', 'threshold_unit',
-    'threshold_behavior', 'low_freq', 'high_freq', 'rel_freq',
-    'bsl_low_freq', 'bsl_high_freq', 'baseline_win_len',
-)
 EVENT_OUTPUTS = {
     'high_freq_output': '7ce07ce2-8bf7-4f06-90e7-8ae711a95b17',
     'persistent_noise_output': '2ef4219f-6bac-434c-8f1b-4e5663a31caf',
@@ -49,10 +44,45 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
         layout.addWidget(self._view)
         self._parameter_topics = {}
         self._parameters = {}
-        for prefix, identifier in DETECTORS.items():
-            self._add_parameters(prefix, identifier, DETECTOR_FIELDS)
-        for prefix, identifier in EVENT_OUTPUTS.items():
-            self._add_parameters(prefix, identifier, ('new_event_group', 'new_event_name', 'behavior'))
+        detector_topics = {
+            'flatline_activation': (DETECTORS['flatline'], 'get_activation_state'),
+            'flatline_event_group': (DETECTORS['flatline'], 'event_group'),
+            'flatline_event_name': (DETECTORS['flatline'], 'event_name'),
+            'flatline_threshold_val': (DETECTORS['flatline'], 'threshold_val'),
+            'high_freq_burst_activation': (DETECTORS['high_freq_absolute'], 'get_activation_state'),
+            'high_freq_burst_event_group': (EVENT_OUTPUTS['high_freq_output'], 'new_event_group'),
+            'high_freq_burst_event_name': (EVENT_OUTPUTS['high_freq_output'], 'new_event_name'),
+            'high_freq_burst_thresholdA': (DETECTORS['high_freq_absolute'], 'threshold_val'),
+            'high_freq_burst_thresholdB': (DETECTORS['high_freq_relative'], 'threshold_val'),
+            'high_freq_burst_thresholdC': (DETECTORS['high_freq_ratio'], 'threshold_val'),
+            'persistent_noise_activation': (DETECTORS['persistent_noise'], 'get_activation_state'),
+            'persistent_noise_event_group': (EVENT_OUTPUTS['persistent_noise_output'], 'new_event_group'),
+            'persistent_noise_event_name': (EVENT_OUTPUTS['persistent_noise_output'], 'new_event_name'),
+            'persistent_noise_thresholdA': (DETECTORS['persistent_noise'], 'threshold_val'),
+            'persistent_noise_thresholdB': (DETECTORS['persistent_noise_ratio'], 'threshold_val'),
+            'power_line_activation': (DETECTORS['power_line_relative'], 'get_activation_state'),
+            'power_line_event_group': (EVENT_OUTPUTS['power_line_output'], 'new_event_group'),
+            'power_line_event_name': (EVENT_OUTPUTS['power_line_output'], 'new_event_name'),
+            'power_line_thresholdA': (DETECTORS['power_line_absolute'], 'threshold_val'),
+            'power_line_thresholdB': (DETECTORS['power_line_relative'], 'threshold_val'),
+            'power_line_frequency': (DETECTORS['power_line_relative'], 'low_freq'),
+            'baseline_variation_activation': (DETECTORS['baseline_variation'], 'get_activation_state'),
+            'baseline_variation_event_group': (DETECTORS['baseline_variation'], 'event_group'),
+            'baseline_variation_event_name': (DETECTORS['baseline_variation'], 'event_name'),
+            'baseline_variation_threshold_val': (DETECTORS['baseline_variation'], 'threshold_val'),
+            'muscle_activation': (DETECTORS['muscle_eeg_alone'], 'get_activation_state'),
+            'muscle_event_group': (DETECTORS['muscle_eeg_alone'], 'event_group'),
+            'muscle_event_name_eeg': (DETECTORS['muscle_eeg_alone'], 'event_name'),
+            'muscle_event_name_eeg_emg': (EVENT_OUTPUTS['muscle_output'], 'new_event_name'),
+            'muscle_thresholdA': (DETECTORS['muscle_eeg_alone'], 'threshold_val'),
+            'muscle_thresholdB': (DETECTORS['muscle_emg'], 'threshold_val'),
+            'muscle_thresholdC': (DETECTORS['muscle_eeg'], 'threshold_val'),
+        }
+        for column, (identifier, field) in detector_topics.items():
+            self._parameter_topics[f'{identifier}.{field}'] = column
+        artifact_output = EVENT_OUTPUTS['artifact_output']
+        for field in ('new_event_group', 'new_event_name'):
+            self._parameter_topics[f'{artifact_output}.{field}'] = f'artifact_output_{field}'
         self._add_parameters('bandpass', 'e5120882-ba1a-48c6-8414-a51b2286ce65', ('type', 'cutoff'))
         self._add_parameters('notch', 'd5bec732-c479-4928-aea5-75484116f972', ('type', 'cutoff'))
         stages_id = 'd7196198-e2f9-432c-9134-c825e7a19193'
@@ -69,7 +99,16 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
 
     def on_topic_response(self, topic, message, sender):
         if topic in self._parameter_topics:
-            self._parameters[self._parameter_topics[topic]] = message
+            column = self._parameter_topics[topic]
+            if column == 'power_line_frequency':
+                try:
+                    low_freq = float(message)
+                except (TypeError, ValueError) as error:
+                    raise RuntimeError(f"Invalid power line detector frequency: {message!r}") from error
+                if low_freq not in (49, 59):
+                    raise RuntimeError(f"Invalid power line detector frequency: {message!r}")
+                message = int(low_freq + 1)
+            self._parameters[column] = message
 
     def on_validate_settings(self):
         return self._view.on_validate_settings()

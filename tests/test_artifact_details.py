@@ -22,7 +22,7 @@ from CEAMSModules.PSGReader.SignalModel import SignalModel
 from CEAMSModules.Resample import Resample
 from CEAMSModules.ResetSignalArtefact import ResetSignalArtefact
 from CEAMSTools.DetectArtifacts.OutputFilesStep.OutputFilesStep import (
-    OutputFilesStep, DETAILS_ID, CYCLES_ID, DETECTORS, DETECTOR_FIELDS,
+    OutputFilesStep, DETAILS_ID, CYCLES_ID, DETECTORS, EVENT_OUTPUTS,
 )
 
 
@@ -525,14 +525,7 @@ class OutputFilesTests(unittest.TestCase):
         self.assertEqual(inputs['cohort_filename']['value'], 'cohort.tsv')
         params = ast.literal_eval(inputs['artifact_parameters']['value'])
         self.assertEqual(params['flatline_threshold_val'], '0.123')
-        self.assertEqual(params['power_line_relative_activation_state'], 'bypass')
-        for prefix in DETECTORS:
-            for field in DETECTOR_FIELDS:
-                self.assertIn(f'{prefix}_{field}', params)
-        self.assertEqual(
-            set(DETECTORS.values()),
-            {identifier for identifier, node in NODES.items() if node['cls'] == 'SpectralDetector'},
-        )
+        self.assertEqual(params['power_line_activation'], 'bypass')
         self.assertEqual(self.bus.nodes[CYCLES_ID]['activation_state'], 'activated')
         self.step._view.checkBox_cohort_file.setChecked(False)
         self.step.on_apply_settings()
@@ -548,6 +541,99 @@ class OutputFilesTests(unittest.TestCase):
         self.step._view.cohort_lineedit.clear()
         self.step.load_settings()
         self.assertEqual(self.step._view.cohort_lineedit.text(), 'restored.tsv')
+
+    def test_detector_report_uses_ui_thresholds_and_event_labels(self):
+        self.step._view.checkBox_cohort_file.setChecked(True)
+        self.step._view.cohort_lineedit.setText('cohort')
+        thresholds = {
+            'flatline': ('flatline_threshold_val', '0.21'),
+            'high_freq_absolute': ('high_freq_burst_thresholdA', '1'),
+            'high_freq_relative': ('high_freq_burst_thresholdB', '2'),
+            'high_freq_ratio': ('high_freq_burst_thresholdC', '3'),
+            'persistent_noise': ('persistent_noise_thresholdA', '4'),
+            'persistent_noise_ratio': ('persistent_noise_thresholdB', '5'),
+            'power_line_absolute': ('power_line_thresholdA', '6'),
+            'power_line_relative': ('power_line_thresholdB', '7'),
+            'baseline_variation': ('baseline_variation_threshold_val', '8'),
+            'muscle_eeg_alone': ('muscle_thresholdA', '9'),
+            'muscle_emg': ('muscle_thresholdB', '10'),
+            'muscle_eeg': ('muscle_thresholdC', '11'),
+        }
+        expected = {}
+        for detector, (column, value) in thresholds.items():
+            self.bus.nodes[DETECTORS[detector]]['inputs']['threshold_val']['value'] = value
+            expected[column] = value
+        labels = (
+            ('flatline', DETECTORS['flatline'], 'event_group', 'event_name'),
+            ('high_freq_burst', EVENT_OUTPUTS['high_freq_output'], 'new_event_group', 'new_event_name'),
+            ('persistent_noise', EVENT_OUTPUTS['persistent_noise_output'], 'new_event_group', 'new_event_name'),
+            ('power_line', EVENT_OUTPUTS['power_line_output'], 'new_event_group', 'new_event_name'),
+            ('baseline_variation', DETECTORS['baseline_variation'], 'event_group', 'event_name'),
+        )
+        for prefix, identifier, group_field, name_field in labels:
+            inputs = self.bus.nodes[identifier]['inputs']
+            inputs[group_field]['value'] = f'{prefix}_group'
+            inputs[name_field]['value'] = f'{prefix}_name'
+            expected[f'{prefix}_event_group'] = f'{prefix}_group'
+            expected[f'{prefix}_event_name'] = f'{prefix}_name'
+        muscle = self.bus.nodes[DETECTORS['muscle_eeg_alone']]['inputs']
+        muscle['event_group']['value'] = 'muscle_group'
+        muscle['event_name']['value'] = 'muscle_eeg_name'
+        self.bus.nodes[EVENT_OUTPUTS['muscle_output']]['inputs']['new_event_name']['value'] = 'muscle_combined_name'
+        expected.update({
+            'muscle_event_group': 'muscle_group',
+            'muscle_event_name_eeg': 'muscle_eeg_name',
+            'muscle_event_name_eeg_emg': 'muscle_combined_name',
+        })
+        for prefix, detector in (
+            ('flatline', 'flatline'), ('high_freq_burst', 'high_freq_absolute'),
+            ('persistent_noise', 'persistent_noise'), ('power_line', 'power_line_relative'),
+            ('baseline_variation', 'baseline_variation'), ('muscle', 'muscle_eeg_alone'),
+        ):
+            self.bus.nodes[DETECTORS[detector]]['activation_state'] = 'bypass'
+            expected[f'{prefix}_activation'] = 'bypass'
+        self.bus.nodes[DETECTORS['power_line_relative']]['inputs']['low_freq']['value'] = '49'
+        expected['power_line_frequency'] = 50
+
+        self.step.on_apply_settings()
+        params = ast.literal_eval(self.bus.nodes[DETAILS_ID]['inputs']['artifact_parameters']['value'])
+        other_columns = {
+            'artifact_output_new_event_group', 'artifact_output_new_event_name',
+            'bandpass_activation_state', 'bandpass_type', 'bandpass_cutoff',
+            'notch_activation_state', 'notch_type', 'notch_cutoff',
+            'selection_stages', 'selection_in_cycle', 'selection_exclude_nremp', 'selection_exclude_remp',
+        }
+        self.assertEqual(set(params), set(expected) | other_columns)
+        self.assertEqual({key: params[key] for key in expected}, expected)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            node = ArtifactDetails(graph=None)
+            node._log_manager = Mock()
+            node.compute(
+                recording_path='', subject_info={'filename': 'sample', 'id1': '', 'id2': ''},
+                signals=[signal('C3', [1] * 8)], artifact_events=events(),
+                stages_cycles=events(('stage', '2', 0, 2, '')),
+                detection_periods=events(('stage', 'run_det', 0, 2, '')),
+                excluded_events=events(), excluded_groups='', excluded_names='',
+                report_constants={'N_CYCLES': 6, 'N_HOURS': 9},
+                sleep_cycle_param=CYCLES, artifact_parameters=params,
+                cohort_filename=str(path), export_artifacts=False,
+            )
+            cohort = pd.read_csv(path, sep='\t', dtype=str, keep_default_na=False)
+            self.assertEqual({key: cohort.loc[0, key] for key in expected},
+                             {key: str(value) for key, value in expected.items()})
+            info = pd.read_csv(path.with_name('cohort_info.tsv'), sep='\t').set_index('column')
+            for column in expected:
+                self.assertNotEqual(info.loc[column, 'description'], column.replace('_', ' '))
+            self.assertIn('25-64 Hz', info.loc['high_freq_burst_thresholdC', 'description'])
+
+        self.bus.nodes[DETECTORS['power_line_relative']]['inputs']['low_freq']['value'] = '59'
+        self.step.on_apply_settings()
+        params = ast.literal_eval(self.bus.nodes[DETAILS_ID]['inputs']['artifact_parameters']['value'])
+        self.assertEqual(params['power_line_frequency'], 60)
+        self.bus.nodes[DETECTORS['power_line_relative']]['inputs']['low_freq']['value'] = 'invalid'
+        with self.assertRaisesRegex(RuntimeError, 'Invalid power line detector frequency'):
+            self.step.on_apply_settings()
 
     def test_missing_cohort_path_is_rejected(self):
         self.step._view.checkBox_cohort_file.setChecked(True)

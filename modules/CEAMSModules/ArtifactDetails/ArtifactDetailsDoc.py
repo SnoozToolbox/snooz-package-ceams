@@ -24,7 +24,36 @@ def write_info_file(path, columns):
         'mean_amp_pkpk_uV': 'Arithmetic mean event peak-to-peak amplitude in uV. Empty when no events.',
         'mean_amp_rms_uV': 'Arithmetic mean event RMS amplitude in uV. Empty when no events.',
         'sum_rms_dur_uVsec': 'Sum of event RMS amplitude times duration in uV s. Zero when no events.',
+        'flatline_threshold_val': 'Flatline power threshold in uV squared.',
+        'high_freq_burst_thresholdA': 'High frequency burst fixed threshold: multiple of the standard deviation of log10 power.',
+        'high_freq_burst_thresholdB': 'High frequency burst adaptive threshold: multiple of the baseline median power.',
+        'high_freq_burst_thresholdC': 'High frequency burst ratio of 25-64 Hz power to 8-64 Hz power.',
+        'persistent_noise_thresholdA': 'Persistent noise fixed threshold: multiple of the standard deviation of log10 power.',
+        'persistent_noise_thresholdB': 'Persistent noise ratio of 25-64 Hz power to 1-64 Hz power.',
+        'power_line_thresholdA': 'Power line fixed threshold: multiple of the standard deviation of log10 power.',
+        'power_line_thresholdB': 'Power line power ratio threshold.',
+        'power_line_frequency': 'Power line frequency in Hz, as last applied in detector settings (50 or 60).',
+        'baseline_variation_threshold_val': 'Baseline variation fixed threshold: multiple of the standard deviation of log10 power.',
+        'muscle_event_name_eeg': 'Event name for muscle artifacts detected using EEG alone.',
+        'muscle_event_name_eeg_emg': 'Event name for muscle artifacts detected using EEG and EMG.',
+        'muscle_thresholdA': 'Muscle artifact high EEG threshold: multiple of the baseline median power.',
+        'muscle_thresholdB': 'Muscle artifact EMG threshold: multiple of the baseline median power.',
+        'muscle_thresholdC': 'Muscle artifact low EEG threshold: multiple of the baseline median power.',
+        'artifact_output_new_event_group': 'Common output event group; empty when detector-specific labels are used.',
+        'artifact_output_new_event_name': 'Common output event name; empty when detector-specific labels are used.',
     }
+    for prefix, label in (
+        ('flatline', 'Flatline'),
+        ('high_freq_burst', 'High frequency burst'),
+        ('persistent_noise', 'Persistent noise'),
+        ('power_line', 'Power line contamination'),
+        ('baseline_variation', 'Baseline variation'),
+        ('muscle', 'Muscle artifact'),
+    ):
+        descriptions[f'{prefix}_activation'] = f'{label} detector activation state.'
+        descriptions[f'{prefix}_event_group'] = f'{label} event group.'
+        if prefix != 'muscle':
+            descriptions[f'{prefix}_event_name'] = f'{label} event name.'
     stage_descriptions = {
         'W': 'wake', 'N1': 'N1', 'N2': 'N2', 'N3': 'N3 (original N4 converted to N3 by PSGReader)',
         'N2N3': 'N2 and N3 (original N4 converted to N3 by PSGReader)',
