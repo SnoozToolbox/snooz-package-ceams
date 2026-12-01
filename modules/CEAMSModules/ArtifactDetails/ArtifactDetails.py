@@ -12,6 +12,7 @@ from flowpipe import SciNode, InputPlug
 from commons.NodeInputException import NodeInputException
 from commons.NodeRuntimeException import NodeRuntimeException
 from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import write_info_file
+from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import compute_quality_stats
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 from CEAMSModules.SleepReport import SleepReport
 
@@ -28,6 +29,8 @@ class ArtifactDetails(SciNode):
         super().__init__(**kwargs)
         for name in (
             'recording_path', 'subject_info', 'signals', 'artifact_events',
+            'stages_cycles', 'detection_periods', 'excluded_events',
+            'excluded_groups', 'excluded_names', 'report_constants',
             'sleep_cycle_param', 'artifact_parameters', 'cohort_filename',
             'export_artifacts',
         ):
@@ -47,8 +50,9 @@ class ArtifactDetails(SciNode):
             self._input_error(plug, f"{plug} must be a dictionary.")
         return value
 
-    def compile_reports(self, subject_info, signals, artifact_events,
-                        sleep_cycle_param, artifact_parameters):
+    def compile_reports(self, subject_info, signals, artifact_events, stages_cycles,
+                        detection_periods, excluded_events, excluded_groups, excluded_names,
+                        report_constants, sleep_cycle_param, artifact_parameters):
         """Calculate event measures once, then aggregate those same events."""
         if not isinstance(subject_info, dict) or not all(
             key in subject_info for key in ('filename', 'id1', 'id2')
@@ -59,7 +63,29 @@ class ArtifactDetails(SciNode):
         required = {'group', 'name', 'channels', 'start_sec', 'duration_sec'}
         if not isinstance(artifact_events, pd.DataFrame) or not required.issubset(artifact_events.columns):
             self._input_error('artifact_events', "Artifact events must contain group, name, channels, start_sec and duration_sec.")
+        for plug, value in (('stages_cycles', stages_cycles), ('detection_periods', detection_periods),
+                            ('excluded_events', excluded_events)):
+            if not isinstance(value, pd.DataFrame) or not required.issubset(value.columns):
+                self._input_error(plug, f"{plug} must contain group, name, channels, start_sec and duration_sec.")
+        if excluded_groups is None:
+            excluded_groups = ''
+        if excluded_names is None:
+            excluded_names = ''
+        if not isinstance(excluded_groups, str) or not isinstance(excluded_names, str):
+            self._input_error('excluded_groups', "Excluded event groups and names must be strings.")
 
+        report_constants = self._parameters(report_constants, 'report_constants')
+        try:
+            cycle_value = float(report_constants['N_CYCLES'])
+            hour_value = float(report_constants['N_HOURS'])
+            if (not np.isfinite(cycle_value) or not np.isfinite(hour_value)
+                    or not cycle_value.is_integer() or not hour_value.is_integer()
+                    or cycle_value < 1 or hour_value < 1):
+                raise ValueError('N_CYCLES and N_HOURS must be positive integers.')
+            max_cycles = int(cycle_value)
+            max_hours = int(hour_value)
+        except (KeyError, TypeError, ValueError) as error:
+            self._input_error('report_constants', f"Invalid report constants: {error}")
         sleep_cycle_param = self._parameters(sleep_cycle_param, 'sleep_cycle_param')
         artifact_parameters = self._parameters(artifact_parameters, 'artifact_parameters')
         try:
@@ -123,10 +149,17 @@ class ArtifactDetails(SciNode):
         cohort_rows = []
         for channel in channels:
             events = details.loc[details['channel'] == channel]
+            try:
+                quality = compute_quality_stats(
+                    stages_cycles, detection_periods, excluded_events, excluded_groups,
+                    excluded_names, channel_signals[channel], events, max_cycles, max_hours,
+                )
+            except (TypeError, ValueError) as error:
+                self._input_error('stages_cycles', f"Cannot compute artifact quality statistics: {error}")
             cohort_rows.append({
                 **general, 'chan_label': channel,
                 'chan_fs': channel_signals[channel][0].sample_rate,
-                'event_count': len(events),
+                **quality,
                 'mean_duration_sec': events['duration_sec'].mean(),
                 'mean_amp_pkpk_uV': events['amp_pkpk_uV'].mean(),
                 'mean_amp_rms_uV': events['amp_rms_uV'].mean(),
@@ -159,7 +192,9 @@ class ArtifactDetails(SciNode):
         return samples
 
     def compute(self, recording_path, subject_info, signals, artifact_events,
-                sleep_cycle_param, artifact_parameters, cohort_filename, export_artifacts):
+                stages_cycles, detection_periods, excluded_events, excluded_groups,
+                excluded_names, report_constants, sleep_cycle_param, artifact_parameters,
+                cohort_filename, export_artifacts):
         if isinstance(export_artifacts, str) and export_artifacts in ('True', 'False'):
             export_artifacts = export_artifacts == 'True'
         if not isinstance(export_artifacts, bool):
@@ -169,7 +204,9 @@ class ArtifactDetails(SciNode):
         if export_artifacts and (not isinstance(recording_path, str) or not recording_path):
             self._input_error('recording_path', "The recording path is required for per-recording exports.")
         cohort, details = self.compile_reports(
-            subject_info, signals, artifact_events, sleep_cycle_param, artifact_parameters,
+            subject_info, signals, artifact_events, stages_cycles, detection_periods,
+            excluded_events, excluded_groups, excluded_names, report_constants,
+            sleep_cycle_param, artifact_parameters,
         )
         try:
             if cohort_filename:

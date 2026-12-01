@@ -9,7 +9,6 @@ See the file LICENCE for full license details.
     The signal is masked with NaN or forced to zero with a Turkey window (alpha=0.1) to smooth the edge.
     Smoothing the edges avoids additional glitch on the signal when forced directly to zero.
 """
-import copy
 import numpy as np
 import pandas as pd
 from scipy import signal as sci
@@ -43,14 +42,13 @@ class ResetSignalArtefact(SciNode):
             Signal values during artefact.
             0 : replace the artefacted signal values with zeros (with turkey mindow)
             NaN : replace the artefacted signal values with NaNs
-        signal_copy : Boolean
-        
     Returns
     -----------
         signals : a list of SignalModel
             signal.samples : The actual signal data as numpy list
             signal.sample_rate : the original  sampling rate of the signal
             signal.channel : current channel label
+            Modified signals have independent samples; unchanged signals are shared.
         
     """
     def __init__(self, **kwargs):
@@ -117,8 +115,8 @@ class ResetSignalArtefact(SciNode):
             raise NodeInputException(self.identifier, "events", \
                 f"ResetSignalArtefact input of wrong type. Expected: <class 'pd.DataFrame'> received: {type(events)}")            
 
-        #signals_out = copy.deepcopy(signals)
         signals_out = signals
+        copied_indices = set()
 
         # It is possible to bypass the "ResetSignalArtefact" by passing the input signals directly
         # to the output signals without any modification
@@ -187,6 +185,11 @@ class ResetSignalArtefact(SciNode):
                             # Look for the Right windows time
                             if (signals_out[sel].start_time<=(evt_start+evt_dur)) and\
                                 ((signals_out[sel].start_time+signals_out[sel].duration)>=evt_start):
+                                if signal_values in ('0', 'NaN') and sel not in copied_indices:
+                                    if signals_out is signals:
+                                        signals_out = signals.copy()
+                                    signals_out[sel] = signals[sel].clone(clone_samples=True)
+                                    copied_indices.add(sel)
                                 start_i = int(round((evt_start - signals_out[sel].start_time) * signals_out[sel].sample_rate))
                                 # stop_i<0: artefact ends after the signal
                                 # stop_i>0: artefact ends before the signal

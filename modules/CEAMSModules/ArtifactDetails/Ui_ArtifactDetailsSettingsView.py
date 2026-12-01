@@ -154,6 +154,6 @@ class Ui_ArtifactDetailsSettingsView(object):
         self.pushButton_cohort.setText(QCoreApplication.translate("ArtifactDetailsSettingsView", u"Browse...", None))
         self.checkBox_artifact_file.setText(QCoreApplication.translate("ArtifactDetailsSettingsView", u"Export artifact characteristics", None))
         self.events_help.setText(QCoreApplication.translate("ArtifactDetailsSettingsView", u"One TSV file per recording. Files are saved in artifacts_characteristics beside the cohort report, or beside the recording when no cohort report is selected.", None))
-        self.measures_help.setText(QCoreApplication.translate("ArtifactDetailsSettingsView", u"Characteristics use the filtered EEG before artifact masking. Reports include duration, peak-to-peak amplitude, RMS amplitude and RMS amplitude times duration. Event annotations are still saved when both exports are disabled.", None))
+        self.measures_help.setText(QCoreApplication.translate("ArtifactDetailsSettingsView", u"Characteristics use the filtered EEG before artifact masking. The cohort report includes analyzed and artifact durations and percentages by stage, cycle and clock hour, excluding previously selected invalid events. Event annotations are still saved when both exports are disabled.", None))
     # retranslateUi
 

@@ -15,9 +15,11 @@ import pandas as pd
 from qtpy import QtWidgets
 
 from commons.NodeInputException import NodeInputException
-from CEAMSModules.ArtifactDetails import ArtifactDetails, ArtifactDetailsSettingsView
 from CEAMSModules.AliasSignals import AliasSignals
+from CEAMSModules.ArtifactDetails import ArtifactDetails, ArtifactDetailsSettingsView
+from CEAMSModules.FilterSignal import FilterSignal
 from CEAMSModules.PSGReader.SignalModel import SignalModel
+from CEAMSModules.Resample import Resample
 from CEAMSModules.ResetSignalArtefact import ResetSignalArtefact
 from CEAMSTools.DetectArtifacts.OutputFilesStep.OutputFilesStep import (
     OutputFilesStep, DETAILS_ID, CYCLES_ID, DETECTORS, DETECTOR_FIELDS,
@@ -47,6 +49,49 @@ def events(*rows):
     return pd.DataFrame(rows, columns=['group', 'name', 'start_sec', 'duration_sec', 'channels'])
 
 
+class AliasSignalsTests(unittest.TestCase):
+    def test_selects_shared_signals_in_order(self):
+        eeg1 = signal('C3', [1, 2])
+        emg = signal('EMG', [3, 4])
+        emg.alias = 'EMG'
+        eeg2 = signal('C4', [5, 6])
+        inputs = [eeg1, emg, eeg2]
+
+        result = AliasSignals(graph=None).compute(inputs, 'EEG')
+
+        self.assertIsNot(result['signals'], inputs)
+        self.assertEqual(result['channels_name'], ['C3', 'C4'])
+        self.assertIs(result['signals'][0], eeg1)
+        self.assertIs(result['signals'][1], eeg2)
+        self.assertEqual(AliasSignals(graph=None).compute(inputs, 'EOG')['signals'], [])
+
+    def test_shared_source_is_protected_when_detection_masks_it(self):
+        original = signal('C3', [1] * 8)
+        selected = AliasSignals(graph=None).compute([original], 'EEG')['signals']
+        filt = FilterSignal(graph=None)
+        filt.activation_state = 'bypass'
+        filt._cache_manager = Mock()
+        filt._log_manager = Mock()
+        unfiltered = filt.compute(selected, '', '', '', '', '', '')['signals']
+        resample = Resample(graph=None)
+        resample.activation_state = 'activated'
+        resample._cache_manager = Mock()
+        resample._log_manager = Mock()
+        unresampled = resample.compute(unfiltered, 4, False)['signals']
+        self.assertIs(unresampled[0], original)
+
+        reset = ResetSignalArtefact(graph=None)
+        reset.activation_state = 'activated'
+        reset._cache_manager = Mock()
+        reset._log_manager = Mock()
+        masked = reset.compute(
+            unresampled, events(('art', 'noise', 0, 1, 'C3')), 'art', 'noise', 'NaN',
+        )['signals']
+
+        self.assertTrue(np.isnan(masked[0].samples[:4]).all())
+        np.testing.assert_array_equal(original.samples, np.ones(8))
+
+
 class ArtifactDetailsTests(unittest.TestCase):
     def setUp(self):
         self.node = ArtifactDetails(graph=None)
@@ -54,11 +99,19 @@ class ArtifactDetailsTests(unittest.TestCase):
         self.subject = {'filename': 'recording', 'id1': '001', 'id2': '002'}
         self.signals = [signal('C3', [-2, 2, -2, 2, -4, 4, -4, 4]), signal('C4', [1] * 8)]
         self.events = events(('art', 'noise', 0, 1, 'C3'), ('art', 'noise', 1, 1, 'C3'))
+        self.stages_cycles = events(('stage', '2', 0, 100, ''))
+        self.periods = events(('stage', 'run_det', 0, 100, ''))
+        self.report_constants = {'N_CYCLES': 6, 'N_HOURS': 9}
 
-    def compile(self, signals=None, detections=None):
+    def compile(self, signals=None, detections=None, stages_cycles=None, periods=None,
+                exclusions=None, groups='', names='', report_constants=None):
         return self.node.compile_reports(
             self.subject, self.signals if signals is None else signals,
-            self.events if detections is None else detections, CYCLES,
+            self.events if detections is None else detections,
+            self.stages_cycles if stages_cycles is None else stages_cycles,
+            self.periods if periods is None else periods,
+            events() if exclusions is None else exclusions, groups, names,
+            self.report_constants if report_constants is None else report_constants, CYCLES,
             {'flatline_threshold_val': 0.1, 'selection_stages': '1,2,3'},
         )
 
@@ -72,7 +125,7 @@ class ArtifactDetailsTests(unittest.TestCase):
         self.assertEqual(details['amp_pkpk_uV'].tolist(), [4, 8])
         self.assertEqual(details['amp_rms_uV'].tolist(), [2, 4])
         self.assertEqual(details['rms_dur_uVsec'].tolist(), [2, 4])
-        self.assertEqual(cohort['event_count'].tolist(), [2, 0])
+        self.assertEqual(cohort['total_artifact_percent'].tolist(), [100, 0])
         self.assertEqual(cohort.iloc[0]['mean_duration_sec'], 1)
         self.assertEqual(cohort.iloc[0]['mean_amp_pkpk_uV'], 6)
         self.assertEqual(cohort.iloc[0]['mean_amp_rms_uV'], 3)
@@ -100,9 +153,121 @@ class ArtifactDetailsTests(unittest.TestCase):
         cohort, details = self.compile(detections=events())
         self.assertTrue(details.empty)
         self.assertEqual(details.columns.tolist(), ArtifactDetails.EVENT_COLUMNS)
-        self.assertEqual(cohort['event_count'].tolist(), [0, 0])
+        self.assertEqual(cohort['total_artifact_percent'].tolist(), [0, 0])
         _, details = self.compile(detections=events(('art', 'global', 0, 1, '')))
         self.assertEqual(details['channel'].tolist(), ['C3', 'C4'])
+
+    def test_quality_intersections_exclusions_and_split_invariance(self):
+        signals = [signal('C3', [1] * 90, fs=1), signal('C4', [1] * 90, fs=1)]
+        stages = events(
+            ('stage', '2', 0, 30, ''), ('stage', '3', 30, 30, ''),
+            ('stage', '5', 60, 30, ''), ('cycle', 'cycle', 0, 45, ''),
+            ('cycle', 'cycle', 45, 45, ''),
+        )
+        exclusions = events(
+            ('bad', 'epoch', 25, 10, 'C3'), ('bad', 'epoch', 28, 4, 'C3'),
+            ('other', 'epoch', 0, 10, 'C3'),
+        )
+        kwargs = dict(
+            signals=signals, stages_cycles=stages,
+            periods=events(('stage', 'run_det', 0, 90, '')),
+            exclusions=exclusions, groups='bad', names='epoch',
+        )
+        unsplit, _ = self.compile(detections=events(('art', 'noise', 20, 50, 'C3')), **kwargs)
+        split, _ = self.compile(detections=events(
+            ('art', 'noise', 20, 10, 'C3'), ('art', 'noise', 30, 30, 'C3'),
+            ('art', 'noise', 60, 10, 'C3'),
+        ), **kwargs)
+        row = split.iloc[0]
+        self.assertEqual((row['total_analyzed_sec'], row['total_artifact_sec'], row['total_artifact_percent']),
+                         (80, 40, 50))
+        self.assertEqual((row['total_N2_analyzed_sec'], row['total_N2_artifact_sec']), (25, 5))
+        self.assertEqual((row['total_N3_analyzed_sec'], row['total_N3_artifact_sec']), (25, 25))
+        self.assertEqual((row['total_R_analyzed_sec'], row['total_R_artifact_sec']), (30, 10))
+        self.assertEqual((row['cyc1_analyzed_sec'], row['cyc1_artifact_sec']), (35, 15))
+        self.assertEqual((row['cyc2_analyzed_sec'], row['cyc2_artifact_sec']), (45, 25))
+        self.assertTrue(pd.isna(row['total_N1_artifact_percent']))
+        self.assertTrue(pd.isna(row['cyc3_artifact_percent']))
+        self.assertEqual(split.iloc[1]['total_analyzed_sec'], 90)
+        self.assertEqual(split.iloc[1]['total_artifact_percent'], 0)
+        quality_columns = [column for column in split if column.endswith(('_analyzed_sec', '_artifact_sec', '_artifact_percent'))]
+        pd.testing.assert_frame_equal(split[quality_columns], unsplit[quality_columns])
+
+    def test_clock_hour_intersects_boundary_and_respects_detection_periods(self):
+        signals = [signal('C3', [1] * 7200, fs=1)]
+        stages = events(
+            ('stage', '2', 0, 3600, ''), ('stage', '3', 3600, 3600, ''),
+            ('cycle', 'cycle', 0, 7200, ''),
+        )
+        cohort, _ = self.compile(
+            signals=signals, stages_cycles=stages,
+            periods=events(('stage', 'run_det', 0, 3650, '')),
+            detections=events(('art', 'noise', 3590, 20, 'C3')),
+        )
+        row = cohort.iloc[0]
+        self.assertEqual((row['clock_h1_analyzed_sec'], row['clock_h1_artifact_sec']), (3600, 10))
+        self.assertEqual((row['clock_h2_analyzed_sec'], row['clock_h2_artifact_sec']), (50, 10))
+        self.assertEqual((row['clock_h2_N3_analyzed_sec'], row['clock_h2_N3_artifact_percent']), (50, 20))
+        self.assertTrue(pd.isna(row['clock_h3_artifact_percent']))
+
+    def test_unconverted_n4_is_not_in_n3_groupings(self):
+        cohort, _ = self.compile(
+            signals=[signal('C3', [1, 1], fs=1)],
+            stages_cycles=events(('stage', '3', 0, 1, ''), ('stage', '4', 1, 1, '')),
+            periods=events(('stage', 'run_det', 0, 2, '')),
+            detections=events(('art', 'noise', 0, 2, 'C3')),
+        )
+        row = cohort.iloc[0]
+        self.assertEqual(row['total_artifact_sec'], 2)
+        for stage in ('N3', 'N2N3', 'NREM'):
+            self.assertEqual(row[f'total_{stage}_artifact_sec'], 1)
+
+    def test_extra_cycles_remain_in_total_without_extra_columns(self):
+        stages = events(
+            ('stage', '2', 0, 2, ''), ('cycle', 'cycle', 0, 1, ''),
+            ('cycle', 'cycle', 1, 1, ''),
+        )
+        cohort, _ = self.compile(
+            signals=[signal('C3', [1] * 8)], stages_cycles=stages,
+            detections=events(('art', 'noise', 1, 1, 'C3')),
+            report_constants={'N_CYCLES': 1, 'N_HOURS': 9},
+        )
+        row = cohort.iloc[0]
+        self.assertEqual(row['sleep_cycle_count'], 2)
+        self.assertEqual((row['cyc1_analyzed_sec'], row['cyc1_artifact_sec']), (1, 0))
+        self.assertNotIn('cyc2_analyzed_sec', cohort.columns)
+        self.assertEqual((row['total_analyzed_sec'], row['total_artifact_sec'], row['total_artifact_percent']),
+                         (2, 1, 50))
+
+    def test_discontinuous_signal_and_group_only_exclusion(self):
+        signals = [signal('C3', [1] * 4, fs=1), signal('C3', [1] * 4, fs=1, start=6)]
+        cohort, _ = self.compile(
+            signals=signals, detections=events(('art', 'noise', 0, 4, 'C3')),
+            stages_cycles=events(('stage', '2', 0, 10, '')),
+            periods=events(('stage', 'run_det', 0, 10, '')),
+            exclusions=events(('bad', 'epoch', 2, 6, 'C3')), groups='bad',
+        )
+        self.assertEqual(cohort.iloc[0]['total_analyzed_sec'], 4)
+        self.assertEqual(cohort.iloc[0]['total_artifact_sec'], 2)
+        self.assertEqual(cohort.iloc[0]['total_artifact_percent'], 50)
+
+    def test_missing_exclusion_dictionary_entries_mean_no_exclusion(self):
+        cohort, _ = self.compile(groups=None, names=None)
+        self.assertEqual(cohort['total_artifact_percent'].tolist(), [100, 0])
+
+    def test_extra_clock_hours_remain_in_total_without_extra_columns(self):
+        cohort, _ = self.compile(
+            signals=[signal('C3', [1] * 3602, fs=1)],
+            detections=events(('art', 'noise', 3599, 3, 'C3')),
+            stages_cycles=events(('stage', '2', 0, 3602, '')),
+            periods=events(('stage', 'run_det', 0, 3602, '')),
+            report_constants={'N_CYCLES': 6, 'N_HOURS': 1},
+        )
+        row = cohort.iloc[0]
+        self.assertEqual((row['clock_h1_analyzed_sec'], row['clock_h1_artifact_sec']), (3600, 1))
+        self.assertNotIn('clock_h2_analyzed_sec', cohort.columns)
+        self.assertEqual((row['total_analyzed_sec'], row['total_artifact_sec']), (3602, 3))
+        self.assertAlmostEqual(row['total_artifact_percent'], 300 / 3602)
 
     def test_bad_signal_coverage_or_samples_are_explicit_errors(self):
         for signals in (
@@ -123,6 +288,9 @@ class ArtifactDetailsTests(unittest.TestCase):
             kwargs = dict(
                 recording_path=recording, subject_info=self.subject, signals=self.signals,
                 artifact_events=self.events, sleep_cycle_param=CYCLES,
+                stages_cycles=self.stages_cycles, detection_periods=self.periods,
+                excluded_events=events(), excluded_groups='', excluded_names='',
+                report_constants=self.report_constants,
                 artifact_parameters={'selection_stages': '1,2,3'},
                 cohort_filename=str(cohort_file), export_artifacts='True',
             )
@@ -152,7 +320,7 @@ class ArtifactDetailsTests(unittest.TestCase):
                 self.assertEqual(recording_descriptions['filename'], 'Recording filename without path and extension.')
                 self.assertEqual(recording_descriptions['id1'], 'First subject identifier.')
                 self.assertEqual(recording_descriptions['id2'], 'Second subject identifier.')
-            self.assertEqual(descriptions['event_count'], 'Number of final detected events on this channel.')
+            self.assertIn('Percentage of analyzed time', descriptions['total_artifact_percent'])
             self.assertEqual(descriptions['selection_stages'], 'selection stages')
             self.assertEqual(
                 detailed_info.set_index('column').loc['amp_rms_uV', 'description'],
@@ -199,12 +367,14 @@ class GraphIntegrationTests(unittest.TestCase):
         cohort, _ = node.compile_reports(
             {'filename': 'synthetic', 'id1': '', 'id2': ''},
             [signal('C3', [1] * 4)], events(),
+            result['events_out'], events(('stage', 'run_det', 0, 1500, '')),
+            events(), '', '', {'N_CYCLES': 6, 'N_HOURS': 9},
             result['parameters_cycle'], {},
         )
         self.assertEqual(cohort.iloc[0]['cyc_def_option'], 'Aeschbach 1993')
 
     def test_new_graph_edges_are_reciprocal_and_writer_still_receives_same_events(self):
-        new_ids = {DETAILS_ID, CYCLES_ID, 'a1e45d38-7bb0-4011-8bee-48bc27326634'}
+        new_ids = {DETAILS_ID, CYCLES_ID, 'e58f1d51-195c-40a7-93bc-549321ecf3fd'}
         for source in NODES.values():
             for output, plug in source['outputs'].items():
                 for target, inputs in plug['connections'].items():
@@ -220,20 +390,83 @@ class GraphIntegrationTests(unittest.TestCase):
         writer = next(node for node in NODES.values() if node['cls'] == 'PSGWriter')
         self.assertEqual(writer['inputs']['new_events']['connections'], NODES[DETAILS_ID]['inputs']['artifact_events']['connections'])
 
-    def test_detection_copy_preserves_unmasked_filtered_eeg(self):
-        original = signal('C3', [1, -1, 2, -2, 3, -3, 4, -4])
-        copy_id = next(iter(NODES['e58f1d51-195c-40a7-93bc-549321ecf3fd']['inputs']['signals']['connections']))
-        self.assertEqual(NODES[copy_id]['cls'], 'AliasSignals')
+    def test_reset_preserves_unmasked_filtered_eeg(self):
+        reset_id = 'e58f1d51-195c-40a7-93bc-549321ecf3fd'
         source = NODES[DETAILS_ID]['inputs']['signals']['connections']
-        self.assertEqual(NODES[copy_id]['inputs']['signals']['connections'], source)
-        copied = AliasSignals(graph=None).compute([original], 'EEG')['signals']
+        self.assertEqual(NODES[reset_id]['inputs']['signals']['connections'], source)
+        self.assertNotIn('a1e45d38-7bb0-4011-8bee-48bc27326634', NODES)
         reset = ResetSignalArtefact(graph=None)
         reset.activation_state = 'activated'
         reset._cache_manager = Mock()
         reset._log_manager = Mock()
-        reset.compute(copied, events(('art', 'noise', 0, 1, 'C3')), 'art', 'noise', 'NaN')
-        self.assertTrue(np.isnan(copied[0].samples[:4]).all())
-        np.testing.assert_array_equal(original.samples, [1, -1, 2, -2, 3, -3, 4, -4])
+        for value in ('NaN', '0'):
+            with self.subTest(value=value):
+                original = signal('C3', [1, -1, 2, -2, 3, -3, 4, -4])
+                unaffected = signal('C4', [1] * 8)
+                result = reset.compute(
+                    [original, unaffected],
+                    events(('art', 'noise', 0, 0.5, 'C3'), ('art', 'noise', 1, 1, 'C3')),
+                    'art', 'noise', value,
+                )['signals']
+                self.assertIsNot(result[0], original)
+                self.assertIs(result[1], unaffected)
+                np.testing.assert_array_equal(original.samples, [1, -1, 2, -2, 3, -3, 4, -4])
+                if value == 'NaN':
+                    self.assertTrue(np.isnan(result[0].samples[:2]).all())
+                    self.assertTrue(np.isnan(result[0].samples[4:]).all())
+                else:
+                    self.assertFalse(np.array_equal(result[0].samples, original.samples))
+                np.testing.assert_array_equal(result[0].samples[2:4], original.samples[2:4])
+
+    def test_sequential_resets_preserve_each_input(self):
+        reset = ResetSignalArtefact(graph=None)
+        reset.activation_state = 'activated'
+        reset._cache_manager = Mock()
+        reset._log_manager = Mock()
+        original = [signal('C3', [1] * 8)]
+        first = reset.compute(
+            original, events(('art', 'noise', 0, 0.5, 'C3')), 'art', 'noise', 'NaN',
+        )['signals']
+        second = reset.compute(
+            first, events(('art', 'noise', 1, 1, 'C3')), 'art', 'noise', 'NaN',
+        )['signals']
+        np.testing.assert_array_equal(original[0].samples, np.ones(8))
+        self.assertTrue(np.isnan(first[0].samples[:2]).all())
+        np.testing.assert_array_equal(first[0].samples[2:], np.ones(6))
+        self.assertTrue(np.isnan(second[0].samples[:2]).all())
+        self.assertTrue(np.isnan(second[0].samples[4:]).all())
+
+    def test_full_signal_reset_preserves_input(self):
+        reset = ResetSignalArtefact(graph=None)
+        reset.activation_state = 'activated'
+        reset._cache_manager = Mock()
+        reset._log_manager = Mock()
+        for value in ('0', 'NaN'):
+            with self.subTest(value=value):
+                original = signal('C3', [1] * 8)
+                result = reset.compute(
+                    [original], events(('art', 'noise', 0, 2, 'C3')), 'art', 'noise', value,
+                )['signals'][0]
+                np.testing.assert_array_equal(original.samples, np.ones(8))
+                if value == '0':
+                    np.testing.assert_array_equal(result.samples, np.zeros(8))
+                else:
+                    self.assertTrue(np.isnan(result.samples).all())
+
+    def test_reset_without_modifications_reuses_input(self):
+        reset = ResetSignalArtefact(graph=None)
+        reset._cache_manager = Mock()
+        reset._log_manager = Mock()
+        original = [signal('C3', [1] * 8)]
+        for state, detections in (
+            ('bypass', events(('art', 'noise', 0, 1, 'C3'))),
+            ('activated', events()),
+            ('activated', events(('art', 'noise', 0, 1, 'C4'))),
+        ):
+            with self.subTest(state=state, detections=len(detections)):
+                reset.activation_state = state
+                result = reset.compute(original, detections, 'art', 'noise', 'NaN')
+                self.assertIs(result['signals'], original)
 
 
 class GraphBus:

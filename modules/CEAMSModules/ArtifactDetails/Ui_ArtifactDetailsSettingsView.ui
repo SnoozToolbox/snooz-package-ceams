@@ -92,7 +92,7 @@
         </item>
         <item>
          <widget class="QLabel" name="measures_help">
-          <property name="text"><string>Characteristics use the filtered EEG before artifact masking. Reports include duration, peak-to-peak amplitude, RMS amplitude and RMS amplitude times duration. Event annotations are still saved when both exports are disabled.</string></property>
+          <property name="text"><string>Characteristics use the filtered EEG before artifact masking. The cohort report includes analyzed and artifact durations and percentages by stage, cycle and clock hour, excluding previously selected invalid events. Event annotations are still saved when both exports are disabled.</string></property>
           <property name="wordWrap"><bool>true</bool></property>
           <property name="variant" stdset="0"><string notr="true">help</string></property>
          </widget>
