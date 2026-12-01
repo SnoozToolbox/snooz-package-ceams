@@ -96,7 +96,17 @@
                 "name": "Output Files",
                 "description": "Optionally, export a cohort report and one artifact characteristics file per recording.",
                 "custom_step_name": "OutputFilesStep",
-                "show_index": true
+                "show_index": true,
+                "configs": {
+                    "label": "Optional settings:",
+                    "list": [
+                        {
+                            "name": "Hours and Cycles",
+                            "description": "Define the maximum number of hours and cycles to report.",
+                            "custom_step_name": "HoursCyclesStep"
+                        }
+                    ]
+                }
             }
         ]
     },

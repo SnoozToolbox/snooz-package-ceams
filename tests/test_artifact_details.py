@@ -2,6 +2,7 @@
 
 import ast
 from copy import deepcopy
+import importlib
 import json
 from pathlib import Path
 import sys
@@ -21,6 +22,7 @@ from CEAMSModules.FilterSignal import FilterSignal
 from CEAMSModules.PSGReader.SignalModel import SignalModel
 from CEAMSModules.Resample import Resample
 from CEAMSModules.ResetSignalArtefact import ResetSignalArtefact
+from CEAMSTools.DetectArtifacts.HoursCyclesStep.HoursCyclesStep import HoursCyclesStep
 from CEAMSTools.DetectArtifacts.OutputFilesStep.OutputFilesStep import (
     OutputFilesStep, DETAILS_ID, CYCLES_ID, DETECTORS, EVENT_OUTPUTS,
 )
@@ -525,6 +527,96 @@ class GraphBus:
             sender.on_topic_response(topic, self.nodes[identifier]['inputs'][field]['value'], self)
         else:
             self.nodes[identifier]['inputs'][field]['value'] = message
+
+
+class HoursCyclesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+    def setUp(self):
+        self.bus = GraphBus()
+        self.step = self.make_step()
+
+    def make_step(self):
+        return HoursCyclesStep(
+            parent_node=None, pub_sub_manager=self.bus,
+            context_manager=SimpleNamespace(topic='context'), process_manager=None,
+            asset_manager=None,
+        )
+
+    def tearDown(self):
+        self.step.close()
+
+    def test_output_config_discovers_page_and_loads_defaults(self):
+        output = next(step for step in TOOL['tool_params']['steps'] if step['name'] == 'Output Files')
+        config = next(item for item in output['configs']['list'] if item['name'] == 'Hours and Cycles')
+        name = config['custom_step_name']
+        module = importlib.import_module(f'CEAMSTools.DetectArtifacts.{name}.{name}')
+        self.assertIs(getattr(module, name), HoursCyclesStep)
+        self.step.load_settings()
+        self.assertEqual((self.step.spinBox_cycles.value(), self.step.spinBox_hours.value()), (6, 9))
+
+    def test_applied_limits_reload_and_control_report_columns_not_totals(self):
+        self.step.load_settings()
+        self.step.spinBox_cycles.setValue(2)
+        self.step.spinBox_hours.setValue(3)
+        self.step.on_apply_settings()
+        inputs = self.bus.nodes[DETAILS_ID]['inputs']
+        constants = inputs['report_constants']['value']
+        self.assertEqual(constants, {'N_CYCLES': 2, 'N_HOURS': 3})
+
+        inputs['report_constants']['value'] = json.loads(json.dumps(constants))
+        reloaded = self.make_step()
+        try:
+            reloaded.load_settings()
+            self.assertEqual((reloaded.spinBox_cycles.value(), reloaded.spinBox_hours.value()), (2, 3))
+        finally:
+            reloaded.close()
+
+        node = ArtifactDetails(graph=None)
+        node._log_manager = Mock()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            node.compute(
+                recording_path='', subject_info={'filename': 'recording', 'id1': '', 'id2': ''},
+                signals=[signal('C3', [1] * 10802, fs=1)],
+                artifact_events=events(('art', 'noise', 10800, 2, 'C3')),
+                stages_cycles=events(
+                    ('stage', '2', 0, 10802, ''), ('cycle', 'cycle', 0, 1, ''),
+                    ('cycle', 'cycle', 1, 1, ''), ('cycle', 'cycle', 2, 10800, ''),
+                ),
+                detection_periods=events(('stage', 'run_det', 0, 10802, '')),
+                events=events(), excluded_groups='', excluded_names='',
+                report_constants=inputs['report_constants']['value'], sleep_cycle_param=CYCLES,
+                artifact_parameters={}, cohort_filename=str(path), export_artifacts=False,
+            )
+            cohort = pd.read_csv(path, sep='\t')
+        self.assertIn('cyc2_analyzed_sec', cohort.columns)
+        self.assertNotIn('cyc3_analyzed_sec', cohort.columns)
+        self.assertIn('clock_h3_analyzed_sec', cohort.columns)
+        self.assertNotIn('clock_h4_analyzed_sec', cohort.columns)
+        self.assertEqual((cohort.loc[0, 'total_analyzed_sec'], cohort.loc[0, 'total_artifact_sec']),
+                         (10802, 2))
+
+    def test_existing_large_limits_are_not_silently_clamped(self):
+        inputs = self.bus.nodes[DETAILS_ID]['inputs']
+        inputs['report_constants']['value'] = repr({'N_CYCLES': 13, 'N_HOURS': 49})
+        self.step.load_settings()
+        self.assertEqual((self.step.spinBox_cycles.value(), self.step.spinBox_hours.value()), (13, 49))
+        self.step.on_apply_settings()
+        self.assertEqual(inputs['report_constants']['value'], {'N_CYCLES': 13, 'N_HOURS': 49})
+
+    def test_invalid_saved_limits_are_rejected(self):
+        inputs = self.bus.nodes[DETAILS_ID]['inputs']
+        for constants in (
+            {'N_CYCLES': 6, 'N_HOURS': 0},
+            {'N_CYCLES': 1.5, 'N_HOURS': 9},
+        ):
+            with self.subTest(constants=constants):
+                inputs['report_constants']['value'] = constants
+                with self.assertRaises(ValueError):
+                    self.step.load_settings()
 
 
 class OutputFilesTests(unittest.TestCase):
