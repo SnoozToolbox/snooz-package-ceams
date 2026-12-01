@@ -8,13 +8,13 @@ See the file LICENCE for full license details.
 """
 
 from qtpy import QtWidgets
-from qtpy.QtGui import QPixmap, QImage
+from qtpy.QtGui import QImage
 from qtpy.QtCore import QFile, QTimer, Slot
-import base64
 import re
 
 #from . import SleepCycleDelimiter_rs
 
+from CEAMSModules.SleepCyclesDelimiter.criteria_drawing import CriteriaDrawing
 from CEAMSModules.SleepCyclesDelimiter.Ui_SleepCyclesDelimiterSettingsView import Ui_SleepCyclesDelimiterSettingsView
 from commons.BaseSettingsView import BaseSettingsView
 import config
@@ -37,6 +37,28 @@ def _details_in_snooz_style(html):
     return _LINK.sub(lambda link: _COLOR.sub("", link.group(1)) + _COLOR.sub("", link.group(2)) + link.group(3), html)
 
 
+# The description of each criteria and its reference. The description is in the muted
+# text box of the page (style sheet: variant help); the reference is under it, after a
+# line, in the references label of the form (the format of the references of Snooz, see
+# ui_design_guideline.md of the package: APA style, number in brackets, DOI link). They
+# are shown from the criteria chosen, so the settings saved before show them this way too.
+_FIRST = '<p style="margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px;">'
+_NEXT = '<p style="margin-top:8px; margin-bottom:0px; margin-left:0px; margin-right:0px;">'
+_CRITERIA_DETAILS = {
+    "Minimum Criteria": (
+        _FIRST + 'Adjust options based on minimum criteria.<br />These criteria are generally used in the clinic.</p>',
+        None),
+    "Aeschbach 1993": (
+        _FIRST + 'Adjust options based on [1].</p>'
+        + _NEXT + 'NREM-REMS cycles were defined [...] by the succession of a NREMS episode of at least 15 min duration and a REMS episode of at least 5 min duration. No minimal duration of the REMS episode was required for the completion of the first and last cycle. NREMS episodes were defined as the time interval between the first occurrence of stage 2 and the first occurrence of REMS within a cycle. Consequently REMS episodes were defined as the time intervals between two consecutive NREMS episodes or the time interval between the last NREMS episode and the final awakening. Thus occasional stage 1 epochs between REMS and stage 2 were included in the REMS episode. The reasons for selecting this criterion were the similarity of the EEG in REMS and stage 1, the better delimitation of cycle onset by using stage 2 instead of stage 1, and the fact that the initiation of cycle 1 with stage 2 corresponds to a frequently used criterion of sleep onset.</p>',
+        '[1] Aeschbach, D., &amp; Borbély, A. A. (1993). All-night dynamics of the human sleep EEG. <i>Journal of Sleep Research</i>, <i>2</i>(2), 70–81. <a href="https://doi.org/10.1111/j.1365-2869.1993.tb00065.x">https://doi.org/10.1111/j.1365-2869.1993.tb00065.x</a>'),
+    "Feinberg 1979": (
+        _FIRST + 'Adjust options based on [1].</p>'
+        + _NEXT + '[...] 15-min minimum for NREMPs in order to avoid considering brief stage 2 epochs in REM as separate NREMPs. Since we controlled time in bed, i.e., awoke subjects in the morning, additional criteria were needed. We defined as complete the last NREMP of the night if it was followed by 5 min or more of REM sleep before awakening, which sometimes was experimenter-induced rather than spontaneous. Similarly, the last REMP was considered complete if it was followed by 5 min or longer of NREM sleep. Thus, no sleep period was considered complete if it was interrupted by the final awakening of the night.</p>',
+        '[1] Feinberg, I., &amp; Floyd, T. C. (1979). Systematic trends across the night in human sleep cycles. <i>Psychophysiology</i>, <i>16</i>(3), 283–291. <a href="https://doi.org/10.1111/j.1469-8986.1979.tb02991.x">https://doi.org/10.1111/j.1469-8986.1979.tb02991.x</a>'),
+}
+
+
 class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimiterSettingsView, QtWidgets.QWidget):
     """
         SleepCyclesDelimiterView display the settings for the SleepCyclesDelimiter plugin.
@@ -48,16 +70,16 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
 
         # init UI
         self.setupUi(self)
+        # The description of the criteria starts at the left of the page, like the definitions
+        self.textBrowser.document().setDocumentMargin(0)
+        # The reference of the criteria is shown with the criteria
+        self.references_line.hide()
+        self.references_label.hide()
         # keep the qrc module alive
         #self._SleepCycleDelimiter_ref = SleepCycleDelimiter_rs  # prevent it from being garbage collected
         
-        # Remove the old image paths - we'll use base64 now
-        # self.image_min = "./UI_v5_minimal.png"
-        # self.image_aesch = "./UI_v5_Aeschbach.png"
-        # self.image_floyd = "./UI_v5_Feinberg_floyd.png"
-
-        # flag to make sure we only load once
-        self._image_loaded = False
+        # The illustration of the selected criteria, drawn on the label image (criteria_drawing.py)
+        self._criteria_drawing = CriteriaDrawing(self.image, "aeschbach")
 
         # Dictionary to convert into string
         self.parameters = {}
@@ -75,59 +97,9 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
         self._pub_sub_manager.subscribe(self, self._parameters_topic)
         
 
-    def showEvent(self, event):
-        """
-        Called automatically by Qt when the widget becomes visible.
-        → We load the image here (once) so that it is done *after* the
-          widget has been inserted in the UI and actually displayed.
-        """
-        super().showEvent(event)
-        if not self._image_loaded:
-            self._load_embedded_pixmap('aeschbach')  # Default image
-            self._image_loaded = True
-
-    def _load_embedded_pixmap(self, image_type):
-        """Load the embedded base64 image data into the QLabel."""
-        try:
-            # Import the base64 data from the separate file
-            from .sleep_cycle_image_data import MINIMAL_IMAGE_BASE64, AESCHBACH_IMAGE_BASE64, FEINBERG_FLOYD_IMAGE_BASE64
-            
-            # Select the appropriate image based on type
-            if image_type == 'minimal':
-                image_data = MINIMAL_IMAGE_BASE64
-            elif image_type == 'aeschbach':
-                image_data = AESCHBACH_IMAGE_BASE64
-            elif image_type == 'feinberg_floyd':
-                image_data = FEINBERG_FLOYD_IMAGE_BASE64
-            else:
-                print(f"Unknown image type: {image_type}")
-                return
-            
-            # Decode base64 data to bytes
-            image_bytes = base64.b64decode(image_data)
-            
-            # Create QPixmap from bytes
-            pixmap = QPixmap()
-            if pixmap.loadFromData(image_bytes):
-                self.image.setPixmap(pixmap)
-            else:
-                print(f"Failed to load {image_type} image from base64 data")
-        except ImportError:
-            print("Could not import sleep cycle image data - make sure sleep_cycle_image_data.py exists")
-        except Exception as e:
-            print(f"Error loading embedded image: {e}")
-
-    # Replace the old _load_pixmap method
-    def _load_pixmap(self, image_path: str):
-        """Legacy method - now routes to embedded images."""
-        if "minimal" in image_path:
-            self._load_embedded_pixmap('minimal')
-        elif "Aeschbach" in image_path:
-            self._load_embedded_pixmap('aeschbach')
-        elif "floyd" in image_path or "Feinberg" in image_path:
-            self._load_embedded_pixmap('feinberg_floyd')
-        else:
-            print(f"Unknown image path: {image_path}")
+    def _show_criteria_drawing(self, criteria):
+        """ Show the illustration of the criteria: 'minimal', 'aeschbach' or 'feinberg_floyd'. """
+        self._criteria_drawing.set_criteria(criteria)
 
     # Called when the settingsView is opened by the user
     # The node asks to the publisher the settings
@@ -186,15 +158,15 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
             # based on the dictionary
             if self.parameters['defined_option'] == "Minimum Criteria":
                 self.radioButton_Min.setChecked(True)
-                self._load_embedded_pixmap('minimal')
+                self._show_criteria_drawing('minimal')
                 
             elif self.parameters['defined_option'] == "Aeschbach 1993":
                 self.radioButton_Aesch.setChecked(True)
-                self._load_embedded_pixmap('aeschbach')              
+                self._show_criteria_drawing('aeschbach')              
 
             elif self.parameters['defined_option'] == "Feinberg 1979":
                 self.radioButton_Floyd.setChecked(True)
-                self._load_embedded_pixmap('feinberg_floyd')
+                self._show_criteria_drawing('feinberg_floyd')
             
             # NREM Periods Init
             self.minL_NREM_first = float(self.parameters['NREM_min_len_first'])
@@ -209,10 +181,11 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
             # Sleep Onset
             self.sleep_stages = self.parameters['sleep_stages']
 
-            # Details
-            self.textBrowser.setReadOnly(False)
-            self.textBrowser.setHtml(_details_in_snooz_style(self.parameters['details']))
-            self.textBrowser.setReadOnly(True)
+            # Details: the description of the criteria chosen, the saved details otherwise
+            details = _CRITERIA_DETAILS.get(self.parameters['defined_option'])
+            if details is None:
+                details = (_details_in_snooz_style(self.parameters['details']), None)
+            self._show_details(*details)
 
             # Set if the incomplete cycles should be kept
             self.checkBox_incl_SOREMP.setChecked(int(self.parameters['Include_SOREMP']))
@@ -226,8 +199,8 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
     # only when the user apply settings.
     def on_options_changed(self):
         if self.radioButton_Min.isChecked():
-            self._load_embedded_pixmap('minimal')
-            #QTimer.singleShot(300, lambda: self._load_pixmap(self.image_min))
+            self._show_criteria_drawing('minimal')
+
             # Include incomplete cycle
             self.checkBox_incl_SOREMP.setChecked(1)
             self.checkBox_incl_last.setChecked(1)
@@ -248,12 +221,10 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
             # Sleep Stages
             self.sleep_stages = "N1, N2, N3, N4, R"
             # Details
-            self.textBrowser.setReadOnly(False)
-            self.textBrowser.setHtml("<p>Adjust options based on minimum criteria.<br />These criteria are generally used in the clinic.</p>")
-            self.textBrowser.setReadOnly(True)
+            self._show_details(*_CRITERIA_DETAILS["Minimum Criteria"])
 
         elif self.radioButton_Aesch.isChecked():
-            self._load_embedded_pixmap('aeschbach')
+            self._show_criteria_drawing('aeschbach')
             # Include incomplete cycle
             self.checkBox_incl_SOREMP.setChecked(1)
             self.checkBox_incl_last.setChecked(1)
@@ -274,13 +245,10 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
             # Sleep Stages
             self.sleep_stages = "N2, N3, N4, R"
             # Details
-            self.textBrowser.setReadOnly(False)
-            self.textBrowser.setHtml('<div>Adjust options based on [1].</div><div>&nbsp;</div><div>NREM-REMS cycles were defined [...] by the succession of a NREMS episode of at least 15 min duration and a REMS episode of at least 5 min duration. No minimal duration of the REMS episode was required for the completion of the first and last cycle. NREMS episodes were defined as the time interval between the first occurrence of stage 2 and the first occurrence of REMS within a cycle. Consequently REMS episodes were defined as the time intervals between two consecutive NREMS episodes or the time interval between the last NREMS episode and the final awakening. Thus occasional stage 1 epochs between REMS and stage 2 were included in the REMS episode. The reasons for selecting this criterion were the similarity of the EEG in REMS and stage 1, the better delimitation of cycle onset by using stage 2 instead of stage 1, and the fact that the initiation of cycle 1 with stage 2 corresponds to a frequently used criterion of sleep onset.</div><div>&nbsp;</div>'\
-                + '<div>[1] Aeschbach D, Borbely AA. All-night dynamics of the human sleep EEG. J Sleep Res. 1993 Jun; 2(2):70-81. <a href="https://doi.org/10.1111/j.1365-2869.1993.tb00065.x" aria-label="Digital Object Identifier">https://doi.org/10.1111/j.1365-2869.1993.tb00065.x</a></div>')
-            self.textBrowser.setReadOnly(True)
+            self._show_details(*_CRITERIA_DETAILS["Aeschbach 1993"])
 
         elif self.radioButton_Floyd.isChecked():
-            self._load_embedded_pixmap('feinberg_floyd')
+            self._show_criteria_drawing('feinberg_floyd')
             # Include incomplete cycle
             self.checkBox_incl_SOREMP.setChecked(1)
             self.checkBox_incl_last.setChecked(1)
@@ -301,11 +269,18 @@ class SleepCyclesDelimiterSettingsView( BaseSettingsView,  Ui_SleepCyclesDelimit
             # Sleep Stages
             self.sleep_stages = "N2, N3, N4, R"
             # Details
-            self.textBrowser.setReadOnly(False)
-            self.textBrowser.setHtml('<div>Adjust options based on [1].</div><div>&nbsp;</div><div>[] 15-min minimum for NREMPs in order to avoid considering brief stage 2 epochs in REM as separate NREMPs. Since we controlled time in bed, i.e., awoke subjects in the moming, additional criteria were needed. We defined as complete the last NREMP of the night if it was followed by 5 min or more of REM sleep before awakening, which sometimes was experimenter-induced rather than spontaneous. Similarly, the last REMP was considered complete if it was followed by 5 min or longer of NREM sleep. Thus, no sleep period was considered complete if it was interrupted by the final awakening of the night.</div>'\
-                + '<div>&nbsp;</div><div>[1] Feinberg I, Floyd TC. Systematic trends across the night in human sleep cycles. Psychophysiology. 1979 May; 16(3):283-91. <a href="https://doi.org/10.1111/j.1469-8986.1979.tb02991.x" aria-label="Digital Object Identifier">https://doi.org/10.1111/j.1469-8986.1979.tb02991.x</a></div><div>&nbsp;</div><div>&nbsp;</div>')
-            self.textBrowser.setReadOnly(True)
+            self._show_details(*_CRITERIA_DETAILS["Feinberg 1979"])
      
+
+
+    def _show_details(self, html, reference=None):
+        """ Show the description of the criteria (read only) and its reference, if any. """
+        self.textBrowser.setReadOnly(False)
+        self.textBrowser.setHtml(html)
+        self.textBrowser.setReadOnly(True)
+        self.references_label.setText(reference or "")
+        self.references_line.setVisible(bool(reference))
+        self.references_label.setVisible(bool(reference))
 
 
     # Called when the user check/uncheck the checkbox to include all incomplete cycles.

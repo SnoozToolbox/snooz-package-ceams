@@ -53,7 +53,7 @@
          <property name="font">
           <font>
            <italic>false</italic>
-           <bold>false</bold>
+           <bold>true</bold>
           </font>
          </property>
          <property name="text">
@@ -124,7 +124,7 @@
          <property name="font">
           <font>
            <italic>false</italic>
-           <bold>false</bold>
+           <bold>true</bold>
           </font>
          </property>
          <property name="text">
@@ -204,7 +204,7 @@
            <property name="font">
             <font>
              <italic>false</italic>
-             <bold>false</bold>
+             <bold>true</bold>
             </font>
            </property>
            <property name="text">
@@ -247,7 +247,7 @@
            <item>
             <widget class="QLineEdit" name="montage_search_lineedit">
              <property name="placeholderText">
-              <string>Search Montages</string>
+              <string>Search</string>
              </property>
             </widget>
            </item>
@@ -282,12 +282,15 @@
        </property>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_5">
+         <property name="spacing">
+          <number>16</number>
+         </property>
          <item>
           <widget class="QLabel" name="label_Channels">
            <property name="font">
             <font>
              <italic>false</italic>
-             <bold>false</bold>
+             <bold>true</bold>
             </font>
            </property>
            <property name="text">
@@ -318,7 +321,7 @@
            </property>
            <layout class="QHBoxLayout" name="horizontalLayout_2">
             <property name="spacing">
-             <number>0</number>
+             <number>8</number>
             </property>
             <property name="leftMargin">
              <number>0</number>
@@ -413,6 +416,9 @@
        </item>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_4">
+         <property name="spacing">
+          <number>8</number>
+         </property>
          <item>
           <widget class="QPushButton" name="unselect_all_channels_pushbutton">
            <property name="text">
@@ -433,7 +439,7 @@
             <string/>
            </property>
            <property name="placeholderText">
-            <string>Search Channels</string>
+            <string>Search</string>
            </property>
           </widget>
          </item>

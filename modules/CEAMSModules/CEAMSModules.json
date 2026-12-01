@@ -23,7 +23,7 @@
         {
             "item_name": "PSGReader",
             "item_type": "module",
-            "item_version": "2.5.3",
+            "item_version": "2.5.4",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -121,7 +121,7 @@
         {
             "item_name": "CsvReaderMaster",
             "item_type": "module",
-            "item_version": "2.1.1",
+            "item_version": "2.1.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -289,7 +289,7 @@
         {
             "item_name": "SleepBouts",
             "item_type": "module",
-            "item_version": "2.1.0",
+            "item_version": "2.1.1",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -527,7 +527,7 @@
         {
             "item_name": "SleepCyclesDelimiter",
             "item_type": "module",
-            "item_version": "2.6.2",
+            "item_version": "2.6.3",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -611,7 +611,7 @@
         {
             "item_name": "SlowWaveClassifier",
             "item_type": "module",
-            "item_version": "2.2.2",
+            "item_version": "2.2.3",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -667,7 +667,7 @@
         {
             "item_name": "PSACohortReview",
             "item_type": "module",
-            "item_version": "2.6.1",
+            "item_version": "2.6.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -695,7 +695,7 @@
         {
             "item_name": "DominoConverter",
             "item_type": "module",
-            "item_version": "2.1.1",
+            "item_version": "2.1.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -807,7 +807,7 @@
         {
             "item_name": "DetectionsCohortReview",
             "item_type": "module",
-            "item_version": "2.1.1",
+            "item_version": "2.1.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -849,7 +849,7 @@
         {
             "item_name": "SleepStagesImporter",
             "item_type": "module",
-            "item_version": "2.1.2",
+            "item_version": "2.1.3",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -863,7 +863,7 @@
         {
             "item_name": "EDFAnnotationsReader",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -877,7 +877,7 @@
         {
             "item_name": "RenameFileList",
             "item_type": "module",
-            "item_version": "2.1.1",
+            "item_version": "2.1.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1045,7 +1045,7 @@
         {
             "item_name": "JsonPathEditorMaster",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1073,7 +1073,7 @@
         {
             "item_name": "PSAPicsGenerator",
             "item_type": "module",
-            "item_version": "2.1.1",
+            "item_version": "2.1.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
