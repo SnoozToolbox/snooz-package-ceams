@@ -6,7 +6,7 @@
     "item_author": "",
     "item_description": "Detect artifacts.",
     "tool_params": {
-        "tool_version": "2.8.3",
+        "tool_version": "2.9.0",
         "tool_label": "Detect EEG Artifacts",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -16,7 +16,17 @@
                 "name": "Artifact",
                 "description": "For details on EEG artifact detection, see <strong>Step 5 - Detectors Settings</strong>.",
                 "custom_step_name": "ArtIntroStepPL",
-                "show_index": false
+                "show_index": false,
+                "configs": {
+                    "label": "Common settings:",
+                    "list": [
+                        {
+                            "name": "Sleep Cycles",
+                            "description": "",
+                            "module_id": "f79b13a3-4fe3-4385-bc99-cad844551903"
+                        }
+                    ]
+                }
             },
             {
                 "name": "Input Files",
@@ -81,6 +91,12 @@
                         }
                     ]
                 }
+            },
+            {
+                "name": "Output Files",
+                "description": "Optionally, export a cohort report and one artifact characteristics file per recording.",
+                "custom_step_name": "OutputFilesStep",
+                "show_index": true
             }
         ]
     },
@@ -98,6 +114,123 @@
     "process_params": {
         "subgraph_params": {},
         "nodes": [
+            {
+                "cls": "ArtifactDetails",
+                "name": "ArtifactDetails",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Artifact Details",
+                "module_category": "Events Utilities",
+                "module_options": {},
+                "inputs": {
+                    "recording_path": {
+                        "name": "recording_path", "value": "", "sub_plugs": {},
+                        "connections": {"64feff16-15d2-4acf-b2e5-195412e476ba": "filename"}
+                    },
+                    "subject_info": {
+                        "name": "subject_info", "value": "", "sub_plugs": {},
+                        "connections": {"64feff16-15d2-4acf-b2e5-195412e476ba": "subject_info"}
+                    },
+                    "signals": {
+                        "name": "signals", "value": "", "sub_plugs": {},
+                        "connections": {"d5bec732-c479-4928-aea5-75484116f972": "signals"}
+                    },
+                    "artifact_events": {
+                        "name": "artifact_events", "value": "", "sub_plugs": {},
+                        "connections": {"42772d40-9212-42e0-a80f-d71d6188618d": "splitted_events"}
+                    },
+                    "sleep_cycle_param": {
+                        "name": "sleep_cycle_param", "value": "", "sub_plugs": {},
+                        "connections": {"f79b13a3-4fe3-4385-bc99-cad844551903": "parameters_cycle"}
+                    },
+                    "artifact_parameters": {
+                        "name": "artifact_parameters", "value": "{}", "sub_plugs": {}, "connections": {}
+                    },
+                    "cohort_filename": {
+                        "name": "cohort_filename", "value": "", "sub_plugs": {}, "connections": {}
+                    },
+                    "export_artifacts": {
+                        "name": "export_artifacts", "value": "False", "sub_plugs": {}, "connections": {}
+                    }
+                },
+                "outputs": {},
+                "module": "CEAMSModules.ArtifactDetails",
+                "identifier": "d960b844-0e61-4c0a-a583-65fa1d716377",
+                "activation_state": "deactivated",
+                "package": {"package_name": "CEAMSModules"},
+                "pos_x": 1792.0,
+                "pos_y": 80.0
+            },
+            {
+                "cls": "SleepCyclesDelimiter",
+                "name": "SleepCyclesDelimiter",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Sleep Cycles Delimiter",
+                "module_category": "Hypnogram Analysis",
+                "module_options": {},
+                "inputs": {
+                    "events_in": {
+                        "name": "events_in", "value": "", "sub_plugs": {},
+                        "connections": {"64feff16-15d2-4acf-b2e5-195412e476ba": "sleep_stages"}
+                    },
+                    "parameters": {
+                        "name": "parameters",
+                        "value": "{'defined_option': 'Aeschbach 1993', 'Include_SOREMP': '1', 'Include_last_incompl': '1', 'Include_all_incompl': '1', 'dur_ends_REMP': '15', 'NREM_min_len_first': '15.0', 'NREM_min_len_mid_last': '15.0', 'NREM_min_len_val_last': '5.0', 'REM_min_len_first': '0.5', 'REM_min_len_mid': '5', 'REM_min_len_last': '0.5', 'mv_end_REMP': '1', 'sleep_stages': 'N2, N3, N4, R', 'details': '<p>Adjust options based on Aeschbach and Borbely (1993).</p>'}",
+                        "sub_plugs": {}, "connections": {}
+                    },
+                    "label": {
+                        "name": "label", "value": "", "sub_plugs": {},
+                        "connections": {"64feff16-15d2-4acf-b2e5-195412e476ba": "filename"}
+                    }
+                },
+                "outputs": {
+                    "events_out": {"name": "events_out", "value": "", "sub_plugs": {}, "connections": {}},
+                    "events_cycles": {"name": "events_cycles", "value": "", "sub_plugs": {}, "connections": {}},
+                    "parameters_cycle": {
+                        "name": "parameters_cycle", "value": "", "sub_plugs": {},
+                        "connections": {"d960b844-0e61-4c0a-a583-65fa1d716377": ["sleep_cycle_param"]}
+                    },
+                    "sleep_cycles_epoch": {"name": "sleep_cycles_epoch", "value": "", "sub_plugs": {}, "connections": {}},
+                    "REM_period_epoch": {"name": "REM_period_epoch", "value": "", "sub_plugs": {}, "connections": {}},
+                    "cycle_labelled": {"name": "cycle_labelled", "value": "", "sub_plugs": {}, "connections": {}}
+                },
+                "module": "CEAMSModules.SleepCyclesDelimiter",
+                "identifier": "f79b13a3-4fe3-4385-bc99-cad844551903",
+                "activation_state": "deactivated",
+                "package": {"package_name": "CEAMSModules"},
+                "pos_x": -2400.0,
+                "pos_y": -400.0
+            },
+            {
+                "cls": "AliasSignals",
+                "name": "AliasSignals",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Detection EEG Copy",
+                "module_category": "Signal Processing",
+                "module_options": {},
+                "inputs": {
+                    "signals": {
+                        "name": "signals", "value": "", "sub_plugs": {},
+                        "connections": {"d5bec732-c479-4928-aea5-75484116f972": "signals"}
+                    },
+                    "alias": {"name": "alias", "value": "EEG", "sub_plugs": {}, "connections": {}}
+                },
+                "outputs": {
+                    "signals": {
+                        "name": "signals", "value": "", "sub_plugs": {},
+                        "connections": {"e58f1d51-195c-40a7-93bc-549321ecf3fd": ["signals"]}
+                    },
+                    "channels_name": {"name": "channels_name", "value": "", "sub_plugs": {}, "connections": {}}
+                },
+                "module": "CEAMSModules.AliasSignals",
+                "identifier": "a1e45d38-7bb0-4011-8bee-48bc27326634",
+                "activation_state": "activated",
+                "package": {"package_name": "CEAMSModules"},
+                "pos_x": -1200.0,
+                "pos_y": -150.0
+            },
             {
                 "cls": "Constant",
                 "name": "Constant",
@@ -193,7 +326,7 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "d5bec732-c479-4928-aea5-75484116f972": "signals"
+                            "a1e45d38-7bb0-4011-8bee-48bc27326634": "signals"
                         }
                     },
                     "events": {
@@ -465,6 +598,9 @@
                         "connections": {
                             "11d7f510-1e1b-454b-9634-1b595a591f14": [
                                 "new_events"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "artifact_events"
                             ]
                         }
                     }
@@ -1468,6 +1604,12 @@
                             ],
                             "ad758888-3ded-4fb2-b55f-8b564448fec8": [
                                 "constant"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "recording_path"
+                            ],
+                            "f79b13a3-4fe3-4385-bc99-cad844551903": [
+                                "label"
                             ]
                         }
                     },
@@ -1507,6 +1649,9 @@
                             ],
                             "8b9ceb12-694f-4289-a611-d46e85b57cb5": [
                                 "sleep_stages"
+                            ],
+                            "f79b13a3-4fe3-4385-bc99-cad844551903": [
+                                "events_in"
                             ]
                         }
                     },
@@ -1514,7 +1659,11 @@
                         "name": "subject_info",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {}
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "subject_info"
+                            ]
+                        }
                     }
                 },
                 "module": "CEAMSModules.PSGReader",
@@ -1751,7 +1900,10 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "e58f1d51-195c-40a7-93bc-549321ecf3fd": [
+                            "a1e45d38-7bb0-4011-8bee-48bc27326634": [
+                                "signals"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
                                 "signals"
                             ]
                         }

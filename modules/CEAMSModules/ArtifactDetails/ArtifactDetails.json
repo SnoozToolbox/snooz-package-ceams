@@ -1,0 +1,29 @@
+{
+    "item_name": "ArtifactDetails",
+    "item_type": "module",
+    "item_api_version": "3.0.0",
+    "item_author": "CEAMS",
+    "item_description": "Export artifact characteristics and a cohort report from filtered EEG.",
+    "dependencies": [],
+    "module_params": {
+        "cls": "ArtifactDetails",
+        "name": "ArtifactDetails",
+        "metadata": {},
+        "file_location": "",
+        "module_label": "Artifact Details",
+        "module_category": "Events Utilities",
+        "module_options": {},
+        "inputs": {
+            "recording_path": {"name": "recording_path", "value": "", "connections": {}, "sub_plugs": {}},
+            "subject_info": {"name": "subject_info", "value": "", "connections": {}, "sub_plugs": {}},
+            "signals": {"name": "signals", "value": "", "connections": {}, "sub_plugs": {}},
+            "artifact_events": {"name": "artifact_events", "value": "", "connections": {}, "sub_plugs": {}},
+            "sleep_cycle_param": {"name": "sleep_cycle_param", "value": "", "connections": {}, "sub_plugs": {}},
+            "artifact_parameters": {"name": "artifact_parameters", "value": "{}", "connections": {}, "sub_plugs": {}},
+            "cohort_filename": {"name": "cohort_filename", "value": "", "connections": {}, "sub_plugs": {}},
+            "export_artifacts": {"name": "export_artifacts", "value": "False", "connections": {}, "sub_plugs": {}}
+        },
+        "outputs": {},
+        "module": "CEAMSModules.ArtifactDetails"
+    }
+}
