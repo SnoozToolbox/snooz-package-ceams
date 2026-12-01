@@ -11,6 +11,7 @@ import pandas as pd
 from flowpipe import SciNode, InputPlug
 from commons.NodeInputException import NodeInputException
 from commons.NodeRuntimeException import NodeRuntimeException
+from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import write_info_file
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 from CEAMSModules.SleepReport import SleepReport
 
@@ -123,8 +124,8 @@ class ArtifactDetails(SciNode):
         for channel in channels:
             events = details.loc[details['channel'] == channel]
             cohort_rows.append({
-                **general, 'channel': channel,
-                'channel_sample_rate_Hz': channel_signals[channel][0].sample_rate,
+                **general, 'chan_label': channel,
+                'chan_fs': channel_signals[channel][0].sample_rate,
                 'event_count': len(events),
                 'mean_duration_sec': events['duration_sec'].mean(),
                 'mean_amp_pkpk_uV': events['amp_pkpk_uV'].mean(),
@@ -179,7 +180,7 @@ class ArtifactDetails(SciNode):
                     if columns != cohort.columns.tolist():
                         self._input_error('cohort_filename', "The existing cohort report has different columns. Choose a new TSV file.")
                 cohort.to_csv(path, sep='\t', index=False, mode='a', header=write_header, encoding='utf-8')
-                self._write_info(path, cohort.columns)
+                write_info_file(path, cohort.columns)
                 self._log_manager.log(self.identifier, f"{subject_info['filename']} is added to {path}.")
             if export_artifacts:
                 if cohort_filename:
@@ -189,33 +190,10 @@ class ArtifactDetails(SciNode):
                     folder = Path(recording_path).parent
                 path = folder / f"{Path(recording_path).stem}_artifacts.tsv"
                 details.to_csv(path, sep='\t', index=False, encoding='utf-8')
-                self._write_info(path, details.columns)
+                write_info_file(path, details.columns)
                 self._log_manager.log(self.identifier, f"The file {path} has been created.")
         except (OSError, pd.errors.ParserError, UnicodeError) as error:
             message = f"Cannot write artifact reports. Check the output path and whether the file is open: {error}"
             self._log_manager.log(self.identifier, message)
             raise NodeRuntimeException(self.identifier, 'ArtifactDetails', message) from error
         return {}
-
-    @staticmethod
-    def _write_info(path, columns):
-        descriptions = {
-            'selected_channels': 'Complete list of selected EEG channels for this recording.',
-            'channel': 'EEG channel characterized by this row.',
-            'channel_sample_rate_Hz': 'Sampling rate of the filtered EEG in Hz.',
-            'event_count': 'Number of final detected events on this channel.',
-            'start_sec': 'Event start in seconds from the recording start.',
-            'duration_sec': 'Event duration in seconds.',
-            'amp_pkpk_uV': 'Maximum minus minimum filtered EEG amplitude in uV.',
-            'amp_rms_uV': 'Root mean square of the filtered EEG samples in uV.',
-            'rms_dur_uVsec': 'Event RMS amplitude multiplied by its duration in uV s.',
-            'mean_duration_sec': 'Arithmetic mean event duration in seconds. Empty when no events.',
-            'mean_amp_pkpk_uV': 'Arithmetic mean event peak-to-peak amplitude in uV. Empty when no events.',
-            'mean_amp_rms_uV': 'Arithmetic mean event RMS amplitude in uV. Empty when no events.',
-            'sum_rms_dur_uVsec': 'Sum of event RMS amplitude times duration in uV s. Zero when no events.',
-        }
-        info = pd.DataFrame([
-            {'column': column, 'description': descriptions.get(column, column.replace('_', ' '))}
-            for column in columns
-        ])
-        info.to_csv(path.with_name(path.stem + '_info.tsv'), sep='\t', index=False, encoding='utf-8')

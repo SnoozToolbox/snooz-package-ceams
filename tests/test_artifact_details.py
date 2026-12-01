@@ -64,7 +64,10 @@ class ArtifactDetailsTests(unittest.TestCase):
 
     def test_exact_characteristics_and_one_row_per_selected_channel(self):
         cohort, details = self.compile()
-        self.assertEqual(cohort['channel'].tolist(), ['C3', 'C4'])
+        self.assertEqual(cohort['chan_label'].tolist(), ['C3', 'C4'])
+        self.assertEqual(cohort['chan_fs'].tolist(), [4, 4])
+        self.assertNotIn('channel', cohort.columns)
+        self.assertNotIn('channel_sample_rate_Hz', cohort.columns)
         self.assertEqual(cohort['selected_channels'].tolist(), ['C3, C4'] * 2)
         self.assertEqual(details['amp_pkpk_uV'].tolist(), [4, 8])
         self.assertEqual(details['amp_rms_uV'].tolist(), [2, 4])
@@ -126,12 +129,35 @@ class ArtifactDetailsTests(unittest.TestCase):
             self.node.compute(**kwargs)
             self.node.compute(**kwargs)
             self.assertEqual(len(pd.read_csv(cohort_file, sep='\t')), 4)
+            cohort = pd.read_csv(cohort_file, sep='\t', dtype={'filename': str, 'id1': str, 'id2': str})
+            for key, value in self.subject.items():
+                self.assertEqual(cohort[key].tolist(), [value] * 4)
             text = cohort_file.read_text(encoding='utf-8')
             self.assertEqual(text.count('filename\tid1\tid2'), 1)
             detailed = path / 'artifacts_characteristics' / 'recording_artifacts.tsv'
             self.assertEqual(len(pd.read_csv(detailed, sep='\t')), 2)
             self.assertTrue((path / 'cohort_info.tsv').exists())
             self.assertTrue(detailed.with_name('recording_artifacts_info.tsv').exists())
+            cohort_info = pd.read_csv(path / 'cohort_info.tsv', sep='\t')
+            detailed_info = pd.read_csv(detailed.with_name('recording_artifacts_info.tsv'), sep='\t')
+            self.assertEqual(cohort_info['column'].tolist(), pd.read_csv(cohort_file, sep='\t').columns.tolist())
+            self.assertEqual(detailed_info['column'].tolist(), ArtifactDetails.EVENT_COLUMNS)
+            descriptions = cohort_info.set_index('column')['description']
+            self.assertEqual(cohort['chan_label'].tolist(), ['C3', 'C4', 'C3', 'C4'])
+            self.assertEqual(cohort['chan_fs'].tolist(), [4, 4, 4, 4])
+            self.assertEqual(descriptions['chan_label'], 'The label of the channel.')
+            self.assertEqual(descriptions['chan_fs'], 'The sampling rate (Hz) of the channel.')
+            for info in (cohort_info, detailed_info):
+                recording_descriptions = info.set_index('column')['description']
+                self.assertEqual(recording_descriptions['filename'], 'Recording filename without path and extension.')
+                self.assertEqual(recording_descriptions['id1'], 'First subject identifier.')
+                self.assertEqual(recording_descriptions['id2'], 'Second subject identifier.')
+            self.assertEqual(descriptions['event_count'], 'Number of final detected events on this channel.')
+            self.assertEqual(descriptions['selection_stages'], 'selection stages')
+            self.assertEqual(
+                detailed_info.set_index('column').loc['amp_rms_uV', 'description'],
+                'Root mean square of the filtered EEG samples in uV.',
+            )
             self.node.compute(**{**kwargs, 'artifact_events': events()})
             self.assertTrue(pd.read_csv(detailed, sep='\t').empty)
             before = cohort_file.read_bytes()
