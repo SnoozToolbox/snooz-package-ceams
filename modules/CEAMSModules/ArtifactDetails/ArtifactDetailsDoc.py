@@ -5,21 +5,28 @@ import pandas as pd
 from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import STAGES
 
 
+EVENT_DESCRIPTIONS = {
+    'filename': 'Recording filename without path and extension.',
+    'id1': 'First subject identifier.',
+    'id2': 'Second subject identifier.',
+    'group': 'Artifact event group.',
+    'name': 'Artifact event name.',
+    'channel': 'EEG channel characterized by this row.',
+    'start_sec': 'Event start in seconds from the recording start.',
+    'duration_sec': 'Event duration in seconds.',
+    'amp_pkpk_uV': 'Maximum minus minimum filtered EEG amplitude in uV.',
+    'amp_rms_uV': 'Root mean square of the filtered EEG samples in uV.',
+    'rms_dur_uVsec': 'Event RMS amplitude multiplied by its duration in uV s.',
+}
+
+
 def write_info_file(path, columns):
     descriptions = {
-        'filename': 'Recording filename without path and extension.',
-        'id1': 'First subject identifier.',
-        'id2': 'Second subject identifier.',
+        **EVENT_DESCRIPTIONS,
         'selected_channels': 'Complete list of selected EEG channels for this recording.',
-        'channel': 'EEG channel characterized by this row.',
         'chan_label': 'The label of the channel.',
         'chan_fs': 'The sampling rate (Hz) of the channel.',
         'sleep_cycle_count': 'Total number of sleep cycles, including cycles beyond the configured reporting limit.',
-        'start_sec': 'Event start in seconds from the recording start.',
-        'duration_sec': 'Event duration in seconds.',
-        'amp_pkpk_uV': 'Maximum minus minimum filtered EEG amplitude in uV.',
-        'amp_rms_uV': 'Root mean square of the filtered EEG samples in uV.',
-        'rms_dur_uVsec': 'Event RMS amplitude multiplied by its duration in uV s.',
         'mean_duration_sec': 'Arithmetic mean event duration in seconds. Empty when no events.',
         'mean_amp_pkpk_uV': 'Arithmetic mean event peak-to-peak amplitude in uV. Empty when no events.',
         'mean_amp_rms_uV': 'Arithmetic mean event RMS amplitude in uV. Empty when no events.',

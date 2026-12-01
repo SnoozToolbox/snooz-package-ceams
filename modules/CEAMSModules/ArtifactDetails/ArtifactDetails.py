@@ -11,7 +11,7 @@ import pandas as pd
 from flowpipe import SciNode, InputPlug
 from commons.NodeInputException import NodeInputException
 from commons.NodeRuntimeException import NodeRuntimeException
-from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import write_info_file
+from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import EVENT_DESCRIPTIONS, write_info_file
 from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import compute_quality_stats
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 from CEAMSModules.SleepReport import SleepReport
@@ -19,11 +19,6 @@ from CEAMSModules.SleepReport import SleepReport
 
 class ArtifactDetails(SciNode):
     """Export one cohort row per EEG channel and optional per-recording events."""
-
-    EVENT_COLUMNS = [
-        'filename', 'id1', 'id2', 'group', 'name', 'channel', 'start_sec',
-        'duration_sec', 'amp_pkpk_uV', 'amp_rms_uV', 'rms_dur_uVsec',
-    ]
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -139,7 +134,7 @@ class ArtifactDetails(SciNode):
                     'amp_pkpk_uV': float(np.ptp(samples)), 'amp_rms_uV': rms,
                     'rms_dur_uVsec': rms * duration,
                 })
-        details = pd.DataFrame(rows, columns=self.EVENT_COLUMNS).sort_values(
+        details = pd.DataFrame(rows, columns=list(EVENT_DESCRIPTIONS)).sort_values(
             ['start_sec', 'channel'], ignore_index=True,
         )
         general = {

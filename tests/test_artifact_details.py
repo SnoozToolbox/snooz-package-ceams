@@ -152,7 +152,10 @@ class ArtifactDetailsTests(unittest.TestCase):
     def test_empty_events_and_global_event(self):
         cohort, details = self.compile(detections=events())
         self.assertTrue(details.empty)
-        self.assertEqual(details.columns.tolist(), ArtifactDetails.EVENT_COLUMNS)
+        self.assertEqual(details.columns.tolist(), [
+            'filename', 'id1', 'id2', 'group', 'name', 'channel', 'start_sec',
+            'duration_sec', 'amp_pkpk_uV', 'amp_rms_uV', 'rms_dur_uVsec',
+        ])
         self.assertEqual(cohort['total_artifact_percent'].tolist(), [0, 0])
         _, details = self.compile(detections=events(('art', 'global', 0, 1, '')))
         self.assertEqual(details['channel'].tolist(), ['C3', 'C4'])
@@ -309,7 +312,7 @@ class ArtifactDetailsTests(unittest.TestCase):
             cohort_info = pd.read_csv(path / 'cohort_info.tsv', sep='\t')
             detailed_info = pd.read_csv(detailed.with_name('recording_artifacts_info.tsv'), sep='\t')
             self.assertEqual(cohort_info['column'].tolist(), pd.read_csv(cohort_file, sep='\t').columns.tolist())
-            self.assertEqual(detailed_info['column'].tolist(), ArtifactDetails.EVENT_COLUMNS)
+            self.assertEqual(detailed_info['column'].tolist(), pd.read_csv(detailed, sep='\t').columns.tolist())
             descriptions = cohort_info.set_index('column')['description']
             self.assertEqual(cohort['chan_label'].tolist(), ['C3', 'C4', 'C3', 'C4'])
             self.assertEqual(cohort['chan_fs'].tolist(), [4, 4, 4, 4])
@@ -326,6 +329,8 @@ class ArtifactDetailsTests(unittest.TestCase):
                 detailed_info.set_index('column').loc['amp_rms_uV', 'description'],
                 'Root mean square of the filtered EEG samples in uV.',
             )
+            self.assertEqual(detailed_info.set_index('column').loc['group', 'description'], 'Artifact event group.')
+            self.assertEqual(detailed_info.set_index('column').loc['name', 'description'], 'Artifact event name.')
             self.node.compute(**{**kwargs, 'artifact_events': events()})
             self.assertTrue(pd.read_csv(detailed, sep='\t').empty)
             before = cohort_file.read_bytes()
