@@ -3,6 +3,12 @@
 import numpy as np
 
 from CEAMSModules.PSGReader import commons
+from CEAMSModules.EventReader.manage_events import (
+    event_intervals as _intervals,
+    intersect_intervals as _intersect,
+    subtract_intervals as _subtract,
+    union_intervals as _union,
+)
 
 
 STAGES = {
@@ -10,65 +16,6 @@ STAGES = {
     'N2N3': {'2', '3'}, 'NREM': {'1', '2', '3'},
     'R': {'5'}, 'Unscored': {'9'},
 }
-
-
-def _union(intervals):
-    merged = []
-    for start, end in sorted(intervals):
-        if end <= start:
-            continue
-        if merged and start <= merged[-1][1]:
-            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
-        else:
-            merged.append((start, end))
-    return merged
-
-
-def _intersect(first, second):
-    result = []
-    i = j = 0
-    while i < len(first) and j < len(second):
-        start = max(first[i][0], second[j][0])
-        end = min(first[i][1], second[j][1])
-        if start < end:
-            result.append((start, end))
-        if first[i][1] <= second[j][1]:
-            i += 1
-        else:
-            j += 1
-    return result
-
-
-def _subtract(intervals, excluded):
-    result = []
-    j = 0
-    for start, end in intervals:
-        while j < len(excluded) and excluded[j][1] <= start:
-            j += 1
-        cursor = start
-        k = j
-        while k < len(excluded) and excluded[k][0] < end:
-            left, right = excluded[k]
-            if left > cursor:
-                result.append((cursor, min(left, end)))
-            cursor = max(cursor, right)
-            if cursor >= end:
-                break
-            k += 1
-        if cursor < end:
-            result.append((cursor, end))
-    return result
-
-
-def _intervals(events):
-    result = []
-    for event in events.itertuples(index=False):
-        start = float(event.start_sec)
-        duration = float(event.duration_sec)
-        if not np.isfinite(start) or not np.isfinite(duration) or duration <= 0 or not np.isfinite(start + duration):
-            raise ValueError('Interval starts must be finite and durations must be positive and finite.')
-        result.append((start, start + duration))
-    return _union(result)
 
 
 def _selected_exclusions(events, groups, names, channel):

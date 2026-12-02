@@ -256,8 +256,10 @@ class OxygenDesatDetectorResultsView(Ui_OxygenDesatDetectorResultsView, QtWidget
                             color_rec='blue'
                         elif row['name']=='plateau_SpO2':
                             color_rec='yellow'
-                        elif row['name']=='art_SpO2':
+                        elif row['name'] in ('art_SpO2', 'det_art_SpO2'):
                             color_rec='red' # artifact
+                        else:
+                            color_rec='red'
                         if n_chan>1:
                             ax1[chan_sel].axvspan(event_start_to_plot, event_start_to_plot + event_duration, color=color_rec, alpha=0.3)
                         else:

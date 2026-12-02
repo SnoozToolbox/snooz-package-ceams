@@ -6,6 +6,7 @@ See the file LICENCE for full license details.
 """
 Module to read events extracted with the CEAMS application "Extraction d'evenements".
 The events must be saved in a xml file in the compumedics format.
+Also provides event-table transformations and time-interval operations.
 
 Created on Tue Feb  9 14:09:37 2021
 
@@ -41,6 +42,69 @@ def create_event_dataframe(data, index=None, dtype=None, copy=False):
                         columns=['group','name','start_sec','duration_sec','channels'],
                         dtype=dtype,
                         copy=copy)
+
+
+def union_intervals(intervals):
+    """Merge overlapping or adjacent (start, end) intervals."""
+    merged = []
+    for start, end in sorted(intervals):
+        if end <= start:
+            continue
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def intersect_intervals(first, second):
+    """Intersect two sorted lists of non-overlapping intervals."""
+    result = []
+    i = j = 0
+    while i < len(first) and j < len(second):
+        start = max(first[i][0], second[j][0])
+        end = min(first[i][1], second[j][1])
+        if start < end:
+            result.append((start, end))
+        if first[i][1] <= second[j][1]:
+            i += 1
+        else:
+            j += 1
+    return result
+
+
+def subtract_intervals(intervals, excluded):
+    """Subtract sorted, non-overlapping exclusions from sorted intervals."""
+    result = []
+    j = 0
+    for start, end in intervals:
+        while j < len(excluded) and excluded[j][1] <= start:
+            j += 1
+        cursor = start
+        k = j
+        while k < len(excluded) and excluded[k][0] < end:
+            left, right = excluded[k]
+            if left > cursor:
+                result.append((cursor, min(left, end)))
+            cursor = max(cursor, right)
+            if cursor >= end:
+                break
+            k += 1
+        if cursor < end:
+            result.append((cursor, end))
+    return result
+
+
+def event_intervals(events):
+    """Validate event times and return their union as (start, end) intervals."""
+    result = []
+    for event in events.itertuples(index=False):
+        start = float(event.start_sec)
+        duration = float(event.duration_sec)
+        if not np.isfinite(start) or not np.isfinite(duration) or duration <= 0 or not np.isfinite(start + duration):
+            raise ValueError('Interval starts must be finite and durations must be positive and finite.')
+        result.append((start, start + duration))
+    return union_intervals(result)
 
 
 def convert_event_df_to_single_channel(events1):

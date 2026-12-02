@@ -30,6 +30,9 @@ from CEAMSModules.SleepReport import SleepReport
 
 from CEAMSModules.OxygenDesatDetector.OxygenDesatDetector_doc import write_doc_file
 from CEAMSModules.OxygenDesatDetector.OxygenDesatDetector_doc import _get_doc
+from CEAMSModules.OxygenDesatDetector.OxygenArtifactReports import (
+    compile_artifact_reports, write_artifact_reports,
+)
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 
 DEBUG = False
@@ -105,10 +108,14 @@ class OxygenDesatDetector(SciNode):
         "report_constants": dict
             Constants used in the report (N_HOURS, N_CYCLES)  
         "cohort_filename": String
-            Path and filename to save the oxygen saturation report for the cohort. 
+            Path and filename to save the oxygen saturation report for the cohort.
+            A companion <stem>_artifacts.tsv reports preselected and automatically
+            detected non-interpolated artifacts, without counting overlapping time twice.
         "picture_dir" : String
             Directory path to save the oxygen saturation graph picture.
             One graph per recording (1 picture per discontinuity).
+            Also saves per-recording saturation events and, when present,
+            <filename>_oxygen_saturation_artifacts.tsv with artifact segments.
 
     Outputs:
         desat_events : pandas DataFrame
@@ -129,8 +136,8 @@ class OxygenDesatDetector(SciNode):
         # Input plugs
         InputPlug('artifact_group',self)
         InputPlug('artifact_name',self)
-        InputPlug('arousal_group',self)
-        InputPlug('arousal_name',self)
+        InputPlug('arousal_group',self) # Obsolete
+        InputPlug('arousal_name',self) # Obsolete
         InputPlug('signals',self)
         InputPlug('events',self)
         InputPlug('stages_cycles',self)
@@ -319,7 +326,13 @@ class OxygenDesatDetector(SciNode):
         channel = channels_list[0]
         invalid_events = invalid_events.loc[
             (invalid_events['channels'] == channel) | (invalid_events['channels'] == "")
-        ].copy()
+        ].drop_duplicates(subset=['group', 'name', 'start_sec', 'duration_sec', 'channels']).copy()
+        try:
+            excluded_intervals = manage_events.event_intervals(invalid_events)
+        except (TypeError, ValueError) as error:
+            message = f"Invalid selected artifact annotations: {error}"
+            self._log_manager.log(self.identifier, message)
+            raise NodeInputException(self.identifier, 'events', message) from error
         fs_chan = SignalModel.get_attribute(signals, 'sample_rate', 'channel', channel)[0][0] 
         channel_info_param = {}
         channel_info_param['chan_label']=channel
@@ -336,11 +349,22 @@ class OxygenDesatDetector(SciNode):
         # Detect artifact 
         #   data_clean is the raw signal with short artifacts interpolated and long artifact forced to NaN
         artifact_events = []
-        data_clean, artifact_det_lst, data_gradient = self.detect_artifact_SpO2(data_stats, data_starts, fs_chan)
-        artifact_events += [('SpO2', 'art_SpO2', start_sec, duration_sec, channel)
+        data_clean, artifact_det_lst, data_gradient = self.detect_artifact_SpO2(
+            data_stats, data_starts, fs_chan, excluded_intervals=excluded_intervals,
+        )
+        artifact_events += [('SpO2', 'det_art_SpO2', start_sec, duration_sec, channel)
                          for start_sec, duration_sec in artifact_det_lst]
         # Convert artifact_events to dataframe
         artifact_events_df = manage_events.create_event_dataframe(data=artifact_events)
+        try:
+            artifact_cohort, artifact_details = compile_artifact_reports(
+                subject_info, channel, fs_chan, invalid_events, artifact_events_df, stages_cycles,
+                [(start, start + len(data) / fs_chan) for start, data in zip(data_starts, data_stats)],
+            )
+        except (TypeError, ValueError) as error:
+            message = f"Cannot compile oxygen artifact reports: {error}"
+            self._log_manager.log(self.identifier, message)
+            raise NodeInputException(self.identifier, 'events', message) from error
         # Add artifact events to invalid events
         invalid_events = pd.concat([invalid_events, artifact_events_df], ignore_index=True)
 
@@ -497,6 +521,18 @@ class OxygenDesatDetector(SciNode):
 
         # Log message for the Logs tab
         self._log_manager.log(self.identifier, f"{subject_info['filename']} has been append to {cohort_filename}")
+
+        try:
+            write_artifact_reports(artifact_cohort, artifact_details, cohort_filename, picture_dir)
+        except (OSError, pd.errors.ParserError, UnicodeError) as error:
+            message = f"Cannot write oxygen artifact reports. Check the output path and whether the file is open: {error}"
+            self._log_manager.log(self.identifier, message)
+            raise NodeRuntimeException(self.identifier, 'OxygenDesatDetector', message) from error
+        except ValueError as error:
+            message = str(error)
+            self._log_manager.log(self.identifier, message)
+            raise NodeInputException(self.identifier, 'cohort_filename', message) from error
+        self._log_manager.log(self.identifier, f"Artifact quality reports updated for {subject_info['filename']}.")
         
         return {
             'desat_events' : desat_recovery_df
@@ -1616,7 +1652,7 @@ class OxygenDesatDetector(SciNode):
         return filtered_signal
 
 
-    def detect_artifact_SpO2(self, sraw, data_starts, fs_chan):
+    def detect_artifact_SpO2(self, sraw, data_starts, fs_chan, excluded_intervals=()):
         """
         Detect major artifacts from oxygen saturation signal.
         
@@ -1626,16 +1662,20 @@ class OxygenDesatDetector(SciNode):
         and values <50% and >100% in the SRaw signal are counted as artifacts. 
         Adjacent artifact points are grouped into a single artifact, and artifacts 
         are extended by one second in both directions to add a safety margin. 
-        However, artifacts with a duration of ≤5 s are linearly interpolated.
+        Artifacts lasting at most 5 s are interpolated when valid bounding
+        samples exist and the interpolation slope is not excessive.
         
         Parameters:
         - sraw: Raw signal array (may contain NaNs)
         - data_start: Start time of the signal in seconds
         - fs_chan: Sampling rate in Hz
+        - excluded_intervals: Preselected (start_sec, end_sec) intervals.
+          Their samples remain excluded and do not seed automatic detections.
         
         Returns:
         - cleaned_signal: Signal with short artifacts interpolated
-        - artifact_events: List of (start_sec, duration_sec) tuples for artifacts >5s
+        - artifact_events: All non-interpolated (start_sec, duration_sec) tuples,
+          accumulated across every continuous signal segment.
         """
         # List of constants
         filter_order = 8 # The author uses order 4 with filtfilt but did not divide the order by 2
@@ -1650,7 +1690,15 @@ class OxygenDesatDetector(SciNode):
 
         data_cleaned = []
         data_gradient = []
+        artifact_events = []
         for samples, data_start in zip(sraw, data_starts):
+            excluded_mask = np.zeros(len(samples), dtype=bool)
+            for start, end in excluded_intervals:
+                first = max(0, min(len(samples), int(round((start - data_start) * fs_chan))))
+                last = max(0, min(len(samples), int(round((end - data_start) * fs_chan))))
+                excluded_mask[first:last] = True
+            samples = samples.copy()
+            samples[excluded_mask] = np.nan
             # 1. Identify artifact points directly from raw signal first
             # This avoids filter edge effects
             artifact_mask = np.zeros(len(samples), dtype=bool)
@@ -1666,6 +1714,7 @@ class OxygenDesatDetector(SciNode):
             
             # 4. Add high-frequency artifacts (rapid changes)
             artifact_mask |= (squared_signal > threshold_squared)
+            artifact_mask &= ~excluded_mask
             
             # 5. Group adjacent artifacts and extend by 1 second
             diff = np.diff(np.concatenate([[0], artifact_mask.astype(int), [0]]))
@@ -1691,40 +1740,27 @@ class OxygenDesatDetector(SciNode):
             # 6. Interpolate artifacts with duration ≤ 5 seconds
             cleaned_signal = samples.copy()
             threshold_samples = int(fs_chan * linear_art_sec)
-            artifact_events = []
             
             for start, end in zip(starts, ends):
                 # start is first artifact sample, end is first non-artifact sample
                 duration = end - start
                 
-                if duration <= threshold_samples:
-                    # Linear interpolation for short artifacts
-                    if start > 0 and end < len(samples):
-                        x = [start - 1, end]
-                        y = [samples[start - 1], samples[end]]
-                        
-                        # If the slope of the interpolation is too steep, we can skip the interpolation and keep it as artifact (NaN)
-                        slope = abs((y[1] - y[0]) / ((x[1] - x[0])/fs_chan))  # Slope in % per second
-                        if slope > np.sqrt(threshold_squared):
-                            start_sec = (start / fs_chan) + data_start
-                            duration_sec = duration / fs_chan
-                            artifact_events.append((start_sec, duration_sec))
-                            cleaned_signal[start:end] = np.nan
-                            continue
-                        
+                if (duration <= threshold_samples and start > 0 and end < len(samples)
+                        and np.isfinite(samples[start - 1]) and np.isfinite(samples[end])):
+                    x = [start - 1, end]
+                    y = [samples[start - 1], samples[end]]
+                    slope = abs((y[1] - y[0]) / ((x[1] - x[0]) / fs_chan))
+                    if slope <= np.sqrt(threshold_squared):
                         interpolator = interp1d(x, y, kind='linear')
                         cleaned_signal[start:end] = interpolator(np.arange(start, end))
-                    
-                    # Mark as non-artifact after interpolation
-                    extended_mask[start:end] = False
-                else:
-                    # Keep artifacts longer than 5s
-                    start_sec = (start / fs_chan) + data_start
-                    duration_sec = duration / fs_chan
-                    artifact_events.append((start_sec, duration_sec))
-                    # Mark these samples as NaN in cleaned signal
-                    cleaned_signal[start:end] = np.nan
+                        continue
 
+                start_sec = (start / fs_chan) + data_start
+                duration_sec = duration / fs_chan
+                artifact_events.append((start_sec, duration_sec))
+                cleaned_signal[start:end] = np.nan
+
+            cleaned_signal[excluded_mask] = np.nan
             data_cleaned.append(cleaned_signal)
             data_gradient.append(squared_signal)
         

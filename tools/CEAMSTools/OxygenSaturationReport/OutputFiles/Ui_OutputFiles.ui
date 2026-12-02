@@ -178,7 +178,7 @@
               </font>
              </property>
              <property name="text">
-              <string>One row per recording in a .tsv report. Set the number of sleep cycles in &quot;Hours and Cycles&quot;, under &quot;Optional settings&quot; in the left panel.</string>
+              <string>One row per recording in a .tsv report. A companion artifact quality report is saved in the same folder. Set the number of sleep cycles in &quot;Hours and Cycles&quot;, under &quot;Optional settings&quot; in the left panel.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>
@@ -292,7 +292,7 @@
                   </font>
                  </property>
                  <property name="text">
-                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Desaturations: group &lt;span style=&quot; font-weight:700;&quot;&gt;SpO2&lt;/span&gt;, name &lt;span style=&quot; font-weight:700;&quot;&gt;desat_SpO2&lt;/span&gt;. &lt;br/&gt;Recoveries: group &lt;span style=&quot; font-weight:700;&quot;&gt;SpO2&lt;/span&gt;, name &lt;span style=&quot; font-weight:700;&quot;&gt;recovery_SpO2&lt;/span&gt;. &lt;br/&gt;Artefacts detected: group &lt;span style=&quot; font-weight:700;&quot;&gt;SpO2&lt;/span&gt;, name &lt;span style=&quot; font-weight:700;&quot;&gt;art_SpO2&lt;/span&gt;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  <string>Desaturations use group &lt;b&gt;SpO2&lt;/b&gt; and name &lt;b&gt;desat_SpO2&lt;/b&gt;.&lt;br/&gt;Recoveries use group &lt;b&gt;SpO2&lt;/b&gt; and name &lt;b&gt;recovery_SpO2&lt;/b&gt;.&lt;br/&gt;Detected artefacts use group &lt;b&gt;SpO2&lt;/b&gt; and name &lt;b&gt;det_art_SpO2&lt;/b&gt;.&lt;br/&gt;Preselected exclusions keep their original group and name.</string>
                  </property>
                  <property name="textFormat">
                   <enum>Qt::TextFormat::RichText</enum>
@@ -325,7 +325,7 @@
            <item>
             <widget class="QLabel" name="label_2">
              <property name="toolTip">
-              <string>Output filenames use the PSG filename followed by _oxygen_saturation_events.tsv or _oxygen_saturation_graph and a segment number (.pdf).</string>
+              <string>Output filenames use the PSG filename followed by _oxygen_saturation_events.tsv, _oxygen_saturation_artifacts.tsv or _oxygen_saturation_graph and a segment number (.pdf). The artifact list is saved only when artifacts are present.</string>
              </property>
              <property name="text">
               <string>Per-recording output folder</string>
@@ -370,7 +370,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Optional. Choose a folder to save event characteristics and a saturation graph for each recording.</string>
+              <string>Optional. Save event characteristics, an artifact list when present, and a saturation graph for each recording.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -403,7 +403,7 @@
           <item>
            <widget class="QLabel" name="about_report_label">
             <property name="text">
-             <string>Oxygen saturation is analyzed from the first sleep epoch (N1, N2, N3 or R) through the last sleep epoch before final awakening. Artefacts are detected automatically on the oximeter channel. Those longer than 5 s are excluded from the analysis, and shorter ones are interpolated.</string>
+             <string>Oxygen saturation is analyzed from the first sleep epoch (N1, N2, N3 or R) through the last sleep epoch before final awakening. Short artefacts up to 5 s are interpolated when valid bounding samples and the interpolation slope allow it. Other detected artefacts and preselected invalid sections are excluded.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -478,9 +478,25 @@
            </layout>
           </item>
           <item>
+           <widget class="QLabel" name="artifact_report_label">
+            <property name="text">
+             <string>&lt;b&gt;Artifact quality&lt;/b&gt;&lt;br/&gt;The companion cohort report gives artifact counts, durations and the percentage of corrupted signal time. It combines preselected exclusions and detected non-interpolated artefacts without counting overlapping time twice. The percentage uses signal coverage within the sleep period before exclusions. Signal discontinuities are not counted as artefacts.</string>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::TextFormat::RichText</enum>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+            <property name="variant" stdset="0">
+             <string notr="true">help</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QLabel" name="about_report_end_label">
             <property name="text">
-             <string>&lt;b&gt;Total severity&lt;/b&gt;&lt;br/&gt;Sum of desaturation and recovery areas (%·s) over the valid sleep period (s).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Per-recording outputs&lt;/b&gt;&lt;br/&gt;The event report contains each event's start time (s), duration (s), slope (%/s), depth (%) and area (%·s). The graph shows saturation throughout the recording, with invalid sections highlighted.</string>
+             <string>&lt;b&gt;Total severity&lt;/b&gt;&lt;br/&gt;Sum of desaturation and recovery areas (%·s) over the valid sleep period (s).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Per-recording outputs&lt;/b&gt;&lt;br/&gt;The saturation event report contains each event's start time (s), duration (s), slope (%/s), depth (%) and area (%·s). The artifact list contains group, name, channel, start, duration, stage and cycle. An annotation crossing a signal discontinuity produces separate observed segments. Companion info files describe the artifact report columns. The graph shows saturation throughout the recording, with invalid sections highlighted.</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
