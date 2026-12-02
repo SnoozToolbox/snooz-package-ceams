@@ -16,41 +16,61 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDialog,
-    QDialogButtonBox, QGroupBox, QHBoxLayout, QLabel,
+    QDialogButtonBox, QFrame, QGridLayout, QLabel,
     QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_MontageSelection(object):
     def setupUi(self, MontageSelection):
         if not MontageSelection.objectName():
             MontageSelection.setObjectName(u"MontageSelection")
-        MontageSelection.resize(340, 152)
+        MontageSelection.resize(360, 190)
         self.verticalLayout = QVBoxLayout(MontageSelection)
+        self.verticalLayout.setSpacing(16)
         self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(19, 12, 19, 12)
         self.label = QLabel(MontageSelection)
         self.label.setObjectName(u"label")
+        font = QFont()
+        font.setBold(True)
+        self.label.setFont(font)
 
         self.verticalLayout.addWidget(self.label)
 
-        self.groupBox_3 = QGroupBox(MontageSelection)
-        self.groupBox_3.setObjectName(u"groupBox_3")
-        self.verticalLayout_5 = QVBoxLayout(self.groupBox_3)
-        self.verticalLayout_5.setObjectName(u"verticalLayout_5")
-        self.horizontalLayout = QHBoxLayout()
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.montages_comboBox = QComboBox(self.groupBox_3)
+        self.fields_card = QFrame(MontageSelection)
+        self.fields_card.setObjectName(u"fields_card")
+        self.fields_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.fields_card.setFrameShadow(QFrame.Shadow.Raised)
+        self.fields_card_layout = QVBoxLayout(self.fields_card)
+        self.fields_card_layout.setSpacing(10)
+        self.fields_card_layout.setObjectName(u"fields_card_layout")
+        self.fields_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.fields_layout = QGridLayout()
+        self.fields_layout.setObjectName(u"fields_layout")
+        self.fields_layout.setHorizontalSpacing(12)
+        self.fields_layout.setVerticalSpacing(4)
+        self.montage_label = QLabel(self.fields_card)
+        self.montage_label.setObjectName(u"montage_label")
+
+        self.fields_layout.addWidget(self.montage_label, 0, 0, 1, 1)
+
+        self.montages_comboBox = QComboBox(self.fields_card)
         self.montages_comboBox.setObjectName(u"montages_comboBox")
 
-        self.horizontalLayout.addWidget(self.montages_comboBox)
+        self.fields_layout.addWidget(self.montages_comboBox, 0, 1, 1, 1)
+
+        self.fields_layout_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.fields_layout.addItem(self.fields_layout_spacer, 0, 2, 1, 1)
 
 
-        self.verticalLayout_5.addLayout(self.horizontalLayout)
+        self.fields_card_layout.addLayout(self.fields_layout)
 
 
-        self.verticalLayout.addWidget(self.groupBox_3)
+        self.verticalLayout.addWidget(self.fields_card)
 
-        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.dialog_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.verticalLayout.addItem(self.verticalSpacer)
+        self.verticalLayout.addItem(self.dialog_spacer)
 
         self.buttonBox = QDialogButtonBox(MontageSelection)
         self.buttonBox.setObjectName(u"buttonBox")
@@ -70,6 +90,6 @@ class Ui_MontageSelection(object):
     def retranslateUi(self, MontageSelection):
         MontageSelection.setWindowTitle(QCoreApplication.translate("MontageSelection", u"Montage selection", None))
         self.label.setText(QCoreApplication.translate("MontageSelection", u"Please select the desired montage", None))
-        self.groupBox_3.setTitle(QCoreApplication.translate("MontageSelection", u"Montage", None))
+        self.montage_label.setText(QCoreApplication.translate("MontageSelection", u"Montage", None))
     # retranslateUi
 

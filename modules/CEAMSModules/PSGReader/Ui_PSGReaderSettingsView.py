@@ -45,7 +45,7 @@ class Ui_PSGReaderSettingsView(object):
         self.label_PSG = QLabel(self.frame_files)
         self.label_PSG.setObjectName(u"label_PSG")
         font = QFont()
-        font.setBold(False)
+        font.setBold(True)
         font.setItalic(False)
         self.label_PSG.setFont(font)
 
@@ -175,6 +175,7 @@ class Ui_PSGReaderSettingsView(object):
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayout_5 = QHBoxLayout()
+        self.horizontalLayout_5.setSpacing(16)
         self.horizontalLayout_5.setObjectName(u"horizontalLayout_5")
         self.label_Channels = QLabel(self.frame_channels)
         self.label_Channels.setObjectName(u"label_Channels")
@@ -191,7 +192,7 @@ class Ui_PSGReaderSettingsView(object):
         self.frame.setFrameShape(QFrame.Shape.StyledPanel)
         self.frame.setFrameShadow(QFrame.Shadow.Raised)
         self.horizontalLayout_2 = QHBoxLayout(self.frame)
-        self.horizontalLayout_2.setSpacing(0)
+        self.horizontalLayout_2.setSpacing(8)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
         self.label_selection = QLabel(self.frame)
@@ -234,6 +235,7 @@ class Ui_PSGReaderSettingsView(object):
         self.verticalLayout_2.addWidget(self.channels_tableview)
 
         self.horizontalLayout_4 = QHBoxLayout()
+        self.horizontalLayout_4.setSpacing(8)
         self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
         self.unselect_all_channels_pushbutton = QPushButton(self.frame_channels)
         self.unselect_all_channels_pushbutton.setObjectName(u"unselect_all_channels_pushbutton")
@@ -285,7 +287,7 @@ class Ui_PSGReaderSettingsView(object):
         self.label_Montages.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Montages", None))
         self.unselect_all_montage_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Unselect all", None))
         self.select_all_montage_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Select all", None))
-        self.montage_search_lineedit.setPlaceholderText(QCoreApplication.translate("PSGReaderSettingsView", u"Search Montages", None))
+        self.montage_search_lineedit.setPlaceholderText(QCoreApplication.translate("PSGReaderSettingsView", u"Search", None))
         self.label_Channels.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Channels", None))
         self.label_selection.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Selections", None))
 #if QT_CONFIG(tooltip)
@@ -299,6 +301,6 @@ class Ui_PSGReaderSettingsView(object):
         self.unselect_all_channels_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Unselect all", None))
         self.select_all_channels_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Select all", None))
         self.search_channels_lineedit.setInputMask("")
-        self.search_channels_lineedit.setPlaceholderText(QCoreApplication.translate("PSGReaderSettingsView", u"Search Channels", None))
+        self.search_channels_lineedit.setPlaceholderText(QCoreApplication.translate("PSGReaderSettingsView", u"Search", None))
     # retranslateUi
 

@@ -42,7 +42,8 @@ class OximeterDrawArea(QWidget):
         self._background_brush = QBrush(palette.color(QPalette.Base) if dark else QColor(255, 255, 255))
         self._grid_pen = QPen(QColor(70, 82, 104) if dark else Qt.lightGray)
         self._text_pen = QPen(text_color)
-        self._signal_pen = QPen(QColor(110, 168, 255) if dark else Qt.blue)
+        # The signal in the link color of the theme, as the drawings of the tools
+        self._signal_pen = QPen(palette.color(QPalette.Link))
         discontinuity_color = QColor(255, 255, 255, 70) if dark else QColor(0, 0, 0, 150)
         self._disc_pen = QPen(discontinuity_color)
         self._disc_brush = QBrush(discontinuity_color)

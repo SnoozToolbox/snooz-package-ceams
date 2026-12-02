@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ArtifactDetailsSettingsView</class>
+ <widget class="QWidget" name="ArtifactDetailsSettingsView">
+  <property name="windowTitle"><string>Artifact Details</string></property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin"><number>19</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>19</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="content_row" stretch="1,0">
+     <item>
+      <widget class="QWidget" name="content_widget" native="true">
+       <property name="maximumSize"><size><width>800</width><height>16777215</height></size></property>
+       <layout class="QVBoxLayout" name="content_layout">
+        <property name="spacing"><number>16</number></property>
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QLabel" name="title_label">
+          <property name="font"><font><pointsize>18</pointsize><bold>true</bold></font></property>
+          <property name="text"><string>Output Files</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="subtitle_label">
+          <property name="text"><string>Optionally, export a cohort report and the characteristics of each detected artifact.</string></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="variant" stdset="0"><string notr="true">help</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="cohort_card">
+          <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+          <property name="frameShadow"><enum>QFrame::Raised</enum></property>
+          <layout class="QVBoxLayout" name="cohort_layout">
+           <property name="spacing"><number>10</number></property>
+           <property name="leftMargin"><number>10</number></property>
+           <property name="topMargin"><number>10</number></property>
+           <property name="rightMargin"><number>10</number></property>
+           <property name="bottomMargin"><number>10</number></property>
+           <item>
+            <widget class="QCheckBox" name="checkBox_cohort_file">
+             <property name="font"><font><bold>true</bold></font></property>
+             <property name="text"><string>Export cohort report</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="cohort_help">
+             <property name="text"><string>One row per recording and selected EEG channel. Recordings are appended to the same TSV report.</string></property>
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="variant" stdset="0"><string notr="true">help</string></property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="cohort_path_layout">
+             <item><widget class="QLineEdit" name="cohort_lineedit"><property name="placeholderText"><string>Cohort report (.tsv)</string></property></widget></item>
+             <item><widget class="QPushButton" name="pushButton_cohort"><property name="text"><string>Browse...</string></property></widget></item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="events_card">
+          <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+          <property name="frameShadow"><enum>QFrame::Raised</enum></property>
+          <layout class="QVBoxLayout" name="events_layout">
+           <property name="spacing"><number>10</number></property>
+           <property name="leftMargin"><number>10</number></property>
+           <property name="topMargin"><number>10</number></property>
+           <property name="rightMargin"><number>10</number></property>
+           <property name="bottomMargin"><number>10</number></property>
+           <item>
+            <widget class="QCheckBox" name="checkBox_artifact_file">
+             <property name="font"><font><bold>true</bold></font></property>
+             <property name="text"><string>Export artifact characteristics</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="events_help">
+             <property name="text"><string>One TSV file per recording. Files are saved in artifacts_characteristics beside the cohort report, or beside the recording when no cohort report is selected.</string></property>
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="variant" stdset="0"><string notr="true">help</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="measures_help">
+          <property name="text"><string>Characteristics use the filtered EEG before artifact masking. The cohort report includes analyzed and artifact durations and percentages by stage, cycle and clock hour, excluding previously selected invalid events. Event annotations are still saved when both exports are disabled.</string></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="variant" stdset="0"><string notr="true">help</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item><spacer name="horizontalSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+    </layout>
+   </item>
+   <item><spacer name="verticalSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

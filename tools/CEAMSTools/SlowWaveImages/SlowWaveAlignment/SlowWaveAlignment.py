@@ -7,14 +7,13 @@ See the file LICENCE for full license details.
     Read the UI to send messages to the node of the slow wave pics generator plugin.
     Rezd a saved pipeline tp update the UI.
 """
-import base64
-from qtpy.QtGui import QPixmap
 from qtpy import QtWidgets
 
 from commons.BaseStepView import BaseStepView
 from widgets.WarningDialog import WarningDialog
 
 from CEAMSTools.SlowWaveImages.SlowWaveAlignment.Ui_SlowWaveAlignment import Ui_SlowWaveAlignment
+from CEAMSTools.SlowWaveImages.SlowWaveAlignment.alignment_drawing import AlignmentDrawing
 
 class SlowWaveAlignment(BaseStepView, Ui_SlowWaveAlignment, QtWidgets.QWidget):
     """
@@ -27,7 +26,8 @@ class SlowWaveAlignment(BaseStepView, Ui_SlowWaveAlignment, QtWidgets.QWidget):
 
         # init UI
         self.setupUi(self)
-        self._load_embedded_image()
+        # The slow wave and its reference points: drawn by the code, in the colors of the theme
+        self._alignment_drawing = AlignmentDrawing(self.label_7)
 
         self._sw_wave_pics_node = "34950575-1519-44e1-852d-a7720eead65f" # identifier for slow wave pics generator
         # Subscribe to the proper topics to send/get data from the node
@@ -36,15 +36,6 @@ class SlowWaveAlignment(BaseStepView, Ui_SlowWaveAlignment, QtWidgets.QWidget):
 
         # Dict to group all the parameters ofthe pics generation
         self.alignment_param = 'ZC'
-
-    def _load_embedded_image(self):
-        """Load the embedded base64 image data into label_7."""
-        from .sw_alignment_data import SW_SIGNAL_CURVE_IMAGE_BASE64
-        
-        image_bytes = base64.b64decode(SW_SIGNAL_CURVE_IMAGE_BASE64)
-        pixmap = QPixmap()
-        pixmap.loadFromData(image_bytes)
-        self.label_7.setPixmap(pixmap)
 
     def load_settings(self):
         # Load settings is called after the constructor of all steps has been executed.
