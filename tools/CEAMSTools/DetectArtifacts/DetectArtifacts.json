@@ -275,9 +275,7 @@
                         "name": "label",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {
-                            "64feff16-15d2-4acf-b2e5-195412e476ba": "filename"
-                        }
+                        "connections": {}
                     }
                 },
                 "outputs": {
@@ -1714,9 +1712,6 @@
                             ],
                             "d960b844-0e61-4c0a-a583-65fa1d716377": [
                                 "recording_path"
-                            ],
-                            "f79b13a3-4fe3-4385-bc99-cad844551903": [
-                                "label"
                             ]
                         }
                     },

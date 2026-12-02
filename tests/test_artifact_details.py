@@ -472,7 +472,20 @@ class GraphIntegrationTests(unittest.TestCase):
             'start_sec': np.arange(50) * 30.0,
             'duration_sec': 30.0, 'channels': '',
         })
-        result = delimiter.compute(stages, delimiter.inputs['parameters'].value, 'synthetic')
+        reader = next(
+            node for node in graph.nodes
+            if node.identifier == '64feff16-15d2-4acf-b2e5-195412e476ba'
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            reader.outputs['filename'].value = str(Path(folder) / 'synthetic.edf')
+            result = delimiter.compute(
+                stages, delimiter.inputs['parameters'].value, delimiter.inputs['label'].value,
+            )
+            self.assertEqual(list(Path(folder).iterdir()), [])
+        worker._managers.log_manager.log.assert_any_call(
+            delimiter.identifier, 'WARNING : Sleep-Onset REM Period (SOREMP).',
+        )
+        self.assertTrue(result['sleep_cycles_epoch'])
         self.assertEqual(result['parameters_cycle']['defined_option'], 'Aeschbach 1993')
         node = next(node for node in graph.nodes if node.identifier == DETAILS_ID)
         self.assertIn('events', node.inputs)
