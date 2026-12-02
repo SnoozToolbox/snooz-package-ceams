@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>900</width>
-    <height>700</height>
+    <width>875</width>
+    <height>869</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Choose the file of the report for the cohort and the optional outputs of each recording.</string>
+             <string>Choose the cohort report and optional per-recording outputs.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -178,7 +178,7 @@
               </font>
              </property>
              <property name="text">
-              <string>A .tsv file: one line per recording. The number of sleep cycles reported is set in "Hours and Cycles", under "Optional settings" in the left panel.</string>
+              <string>One row per recording in a .tsv report. Set the number of sleep cycles in &quot;Hours and Cycles&quot;, under &quot;Optional settings&quot; in the left panel.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>
@@ -292,7 +292,7 @@
                   </font>
                  </property>
                  <property name="text">
-                  <string>Desaturations: group &lt;b&gt;SpO2&lt;/b&gt;, name &lt;b&gt;desat_SpO2&lt;/b&gt;. Recoveries: group &lt;b&gt;SpO2&lt;/b&gt;, name &lt;b&gt;recovery_SpO2&lt;/b&gt;. Artefacts detected: group &lt;b&gt;SpO2&lt;/b&gt;, name &lt;b&gt;art_SpO2&lt;/b&gt;.</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Desaturations: group &lt;span style=&quot; font-weight:700;&quot;&gt;SpO2&lt;/span&gt;, name &lt;span style=&quot; font-weight:700;&quot;&gt;desat_SpO2&lt;/span&gt;. &lt;br/&gt;Recoveries: group &lt;span style=&quot; font-weight:700;&quot;&gt;SpO2&lt;/span&gt;, name &lt;span style=&quot; font-weight:700;&quot;&gt;recovery_SpO2&lt;/span&gt;. &lt;br/&gt;Artefacts detected: group &lt;span style=&quot; font-weight:700;&quot;&gt;SpO2&lt;/span&gt;, name &lt;span style=&quot; font-weight:700;&quot;&gt;art_SpO2&lt;/span&gt;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                  <property name="textFormat">
                   <enum>Qt::TextFormat::RichText</enum>
@@ -324,8 +324,11 @@
            </item>
            <item>
             <widget class="QLabel" name="label_2">
+             <property name="toolTip">
+              <string>Output filenames use the PSG filename followed by _oxygen_saturation_events.tsv or _oxygen_saturation_graph and a segment number (.pdf).</string>
+             </property>
              <property name="text">
-              <string>Folder of the files of each recording</string>
+              <string>Per-recording output folder</string>
              </property>
             </widget>
            </item>
@@ -367,7 +370,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Optional: the files are written only when a folder is chosen. For each recording, the characteristics of the events and the graph of the oxygen saturation; their filenames are the PSG filename followed by _oxygen_saturation_events and _oxygen_saturation_graph.</string>
+              <string>Optional. Choose a folder to save event characteristics and a saturation graph for each recording.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -400,7 +403,7 @@
           <item>
            <widget class="QLabel" name="about_report_label">
             <property name="text">
-             <string>The oxygen saturation is analyzed during the sleep period, from the first epoch scored as sleep (N1, N2, N3 or R) to the final awakening (including the last epoch scored as sleep). Automatic artefact detection is applied to the oximeter channel: the artefacts longer than 5 s are excluded from the analysis, the shorter ones are interpolated. The report has three categories of variables:</string>
+             <string>Oxygen saturation is analyzed from the first sleep epoch (N1, N2, N3 or R) through the last sleep epoch before final awakening. Artefacts are detected automatically on the oximeter channel. Those longer than 5 s are excluded from the analysis, and shorter ones are interpolated.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -411,14 +414,14 @@
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="variables_layout" stretch="1,1,1">
+           <layout class="QVBoxLayout" name="variables_layout">
             <property name="spacing">
-             <number>16</number>
+             <number>10</number>
             </property>
             <item>
              <widget class="QLabel" name="saturation_label">
               <property name="text">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Oxygen saturation&lt;/span&gt;&lt;br/&gt;• minimum, maximum, mean and variability (standard deviation)&lt;br/&gt;• percentage of time below 96% to 60%&lt;br/&gt;Metrics are computed for the entire sleep period, and stratified by sleep thirds and halves, the sleep cycles and the sleep stages (W, N1, N2, N3, REM, NREM, N2–N3 and total sleep).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;b&gt;Oxygen saturation&lt;/b&gt;&lt;br/&gt;Minimum, maximum, mean, standard deviation and percentage of time below thresholds from 96% to 60%. Metrics cover the entire sleep period, sleep thirds and halves, sleep cycles and sleep stages (W, N1, N2, N3, REM, NREM, N2–N3 and total sleep).</string>
               </property>
               <property name="textFormat">
                <enum>Qt::TextFormat::RichText</enum>
@@ -437,7 +440,7 @@
             <item>
              <widget class="QLabel" name="desaturation_label">
               <property name="text">
-               <string>&lt;b&gt;Oxygen desaturations&lt;/b&gt;&lt;br/&gt;• number of events&lt;br/&gt;• index (ODI, events per hour)&lt;br/&gt;• severity: sum of the areas of the events (%·s) over the sleep period&lt;br/&gt;• percentage of sleep time in desaturation&lt;br/&gt;• average and median duration (s), area (%·s), slope (%/s) and drop (%)</string>
+               <string>&lt;b&gt;Oxygen desaturations&lt;/b&gt;&lt;br/&gt;Event count, oxygen desaturation index (ODI, events per hour), severity and percentage of sleep time in desaturation. Mean and median duration (s), area (%·s), slope (%/s) and drop (%). Severity is the sum of event areas (%·s) over the sleep period.</string>
               </property>
               <property name="textFormat">
                <enum>Qt::TextFormat::RichText</enum>
@@ -456,7 +459,7 @@
             <item>
              <widget class="QLabel" name="recovery_label">
               <property name="text">
-               <string>&lt;b&gt;Oxygen recoveries&lt;/b&gt;&lt;br/&gt;• number of events&lt;br/&gt;• index (events per hour)&lt;br/&gt;• severity: sum of the areas of the events (%·s) over the sleep period&lt;br/&gt;• percentage of sleep time in recovery&lt;br/&gt;• average and median duration (s), area (%·s), slope (%/s) and amplitude (%)</string>
+               <string>&lt;b&gt;Oxygen recoveries&lt;/b&gt;&lt;br/&gt;Event count, index (events per hour), severity and percentage of sleep time in recovery. Mean and median duration (s), area (%·s), slope (%/s) and amplitude (%). Severity is the sum of event areas (%·s) over the sleep period.</string>
               </property>
               <property name="textFormat">
                <enum>Qt::TextFormat::RichText</enum>
@@ -477,7 +480,10 @@
           <item>
            <widget class="QLabel" name="about_report_end_label">
             <property name="text">
-             <string>The total severity is the sum of the areas of the desaturations and the recoveries (%·s) over the valid sleep period (s). The characteristics of each event (file of each recording) are its start time (s), duration (s), slope (%/s), depth (%) and area (%·s). The graph shows the saturation signal of the whole recording, with the invalid sections highlighted.</string>
+             <string>&lt;b&gt;Total severity&lt;/b&gt;&lt;br/&gt;Sum of desaturation and recovery areas (%·s) over the valid sleep period (s).&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Per-recording outputs&lt;/b&gt;&lt;br/&gt;The event report contains each event's start time (s), duration (s), slope (%/s), depth (%) and area (%·s). The graph shows saturation throughout the recording, with invalid sections highlighted.</string>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::TextFormat::RichText</enum>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
