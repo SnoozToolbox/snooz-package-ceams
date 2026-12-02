@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>700</height>
+    <height>748</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -228,7 +228,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Select "Unscored" when the recordings have no sleep stages. The detection then runs on any EEG recording.</string>
+              <string>Select &quot;Unscored&quot; when the recordings have no sleep stages. The detection then runs on any EEG recording.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -447,11 +447,11 @@
                <property name="textFormat">
                 <enum>Qt::TextFormat::RichText</enum>
                </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
                </property>
               </widget>
              </item>
@@ -463,11 +463,11 @@
                <property name="textFormat">
                 <enum>Qt::TextFormat::RichText</enum>
                </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
                </property>
               </widget>
              </item>
@@ -479,15 +479,15 @@
                <property name="textFormat">
                 <enum>Qt::TextFormat::RichText</enum>
                </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
                <property name="alignment">
                 <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
               </widget>
              </item>
-             <item row="1" column="0" rowspan="1" colspan="3">
+             <item row="1" column="0" colspan="3">
               <widget class="QFrame" name="sets_table_line">
                <property name="frameShape">
                 <enum>QFrame::Shape::HLine</enum>
@@ -502,14 +502,14 @@
                <property name="text">
                 <string>Flatline</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -518,14 +518,14 @@
                <property name="text">
                 <string>0.25 µV²</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -534,14 +534,14 @@
                <property name="text">
                 <string>0.25 µV²</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -550,46 +550,46 @@
                <property name="text">
                 <string>High frequency burst</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="3" column="1">
               <widget class="QLabel" name="sets_table_2_1">
                <property name="text">
-                <string>A 4 × SD, B 8 × median, C 0.1</string>
+                <string>A: 4 × SD; B: 8 × MED; C: 0.1</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="3" column="2">
               <widget class="QLabel" name="sets_table_2_2">
                <property name="text">
-                <string>A 3 × SD, B 6 × median, C 0.1</string>
+                <string>A: 3 × SD; B: 6 × MED; C: 0.1</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -598,46 +598,46 @@
                <property name="text">
                 <string>Persistent noise</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="4" column="1">
               <widget class="QLabel" name="sets_table_3_1">
                <property name="text">
-                <string>A 4 × SD, B 0.1</string>
+                <string>A: 4 × SD; B: 0.1</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="4" column="2">
               <widget class="QLabel" name="sets_table_3_2">
                <property name="text">
-                <string>A 2 × SD, B 0.1</string>
+                <string>A: 2 × SD; B: 0.1</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -646,46 +646,46 @@
                <property name="text">
                 <string>Power line contamination</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="5" column="1">
               <widget class="QLabel" name="sets_table_4_1">
                <property name="text">
-                <string>A 0 × SD, B 0.1</string>
+                <string>A: 0 × SD; B: 0.1</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="5" column="2">
               <widget class="QLabel" name="sets_table_4_2">
                <property name="text">
-                <string>A 0 × SD, B 0.1</string>
+                <string>A: 0 × SD; B: 0.1</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -694,14 +694,14 @@
                <property name="text">
                 <string>Baseline variation</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -710,14 +710,14 @@
                <property name="text">
                 <string>4 × SD</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -726,14 +726,14 @@
                <property name="text">
                 <string>2.5 × SD</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -742,46 +742,46 @@
                <property name="text">
                 <string>Muscle artifact</string>
                </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+               </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="7" column="1">
               <widget class="QLabel" name="sets_table_6_1">
                <property name="text">
-                <string>A 8, B 5, C 5 × median</string>
+                <string>A: 8 × MED; B: 5 × MED; C: 5 × MED</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
              <item row="7" column="2">
               <widget class="QLabel" name="sets_table_6_2">
                <property name="text">
-                <string>A 4, B 3, C 3 × median</string>
+                <string>A: 4 × MED; B: 3 × MED; C: 3 × MED</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
                </property>
                <property name="variant" stdset="0">
                 <string notr="true">help</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                </property>
               </widget>
              </item>
@@ -795,7 +795,25 @@
               </font>
              </property>
              <property name="text">
-              <string>SD is the standard deviation of the main Gaussian component of the power distribution, median the median power of the baseline.</string>
+              <string>SD is the standard deviation of the main Gaussian component of the power distribution.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_2">
+             <property name="font">
+              <font>
+               <pointsize>10</pointsize>
+              </font>
+             </property>
+             <property name="text">
+              <string>MED is the median power of the baseline around the event.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -842,7 +860,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
  <connections>
   <connection>
@@ -979,6 +997,6 @@
   <slot>check_stages_slot()</slot>
  </slots>
  <buttongroups>
-  <buttongroup name="Theshold_sets" />
+  <buttongroup name="Theshold_sets"/>
  </buttongroups>
 </ui>

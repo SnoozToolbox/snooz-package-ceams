@@ -24,7 +24,7 @@ class Ui_ArtIntroStepPL(object):
     def setupUi(self, ArtIntroStepPL):
         if not ArtIntroStepPL.objectName():
             ArtIntroStepPL.setObjectName(u"ArtIntroStepPL")
-        ArtIntroStepPL.resize(900, 700)
+        ArtIntroStepPL.resize(900, 1142)
         self.verticalLayout = QVBoxLayout(ArtIntroStepPL)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -86,13 +86,13 @@ class Ui_ArtIntroStepPL(object):
         self.steps_grid.setVerticalSpacing(10)
         self.step_1_number_label = QLabel(self.steps_card)
         self.step_1_number_label.setObjectName(u"step_1_number_label")
+        self.step_1_number_label.setMinimumSize(QSize(24, 24))
+        self.step_1_number_label.setMaximumSize(QSize(24, 24))
         font2 = QFont()
         font2.setPointSize(10)
         self.step_1_number_label.setFont(font2)
-        self.step_1_number_label.setProperty(u"variant", u"step_number")
-        self.step_1_number_label.setMinimumSize(QSize(24, 24))
-        self.step_1_number_label.setMaximumSize(QSize(24, 24))
         self.step_1_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.step_1_number_label.setProperty(u"variant", u"step_number")
 
         self.steps_grid.addWidget(self.step_1_number_label, 0, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
 
@@ -111,9 +111,9 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_1_label = QLabel(self.steps_card)
         self.step_1_label.setObjectName(u"step_1_label")
+        self.step_1_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.step_1_label.setWordWrap(True)
         self.step_1_label.setProperty(u"variant", u"help")
-        self.step_1_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.steps_grid.addWidget(self.step_1_label, 0, 3, 1, 1)
 
@@ -126,11 +126,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_2_number_label = QLabel(self.steps_card)
         self.step_2_number_label.setObjectName(u"step_2_number_label")
-        self.step_2_number_label.setFont(font2)
-        self.step_2_number_label.setProperty(u"variant", u"step_number")
         self.step_2_number_label.setMinimumSize(QSize(24, 24))
         self.step_2_number_label.setMaximumSize(QSize(24, 24))
+        self.step_2_number_label.setFont(font2)
         self.step_2_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.step_2_number_label.setProperty(u"variant", u"step_number")
 
         self.steps_grid.addWidget(self.step_2_number_label, 2, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
 
@@ -143,9 +143,9 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_2_label = QLabel(self.steps_card)
         self.step_2_label.setObjectName(u"step_2_label")
+        self.step_2_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.step_2_label.setWordWrap(True)
         self.step_2_label.setProperty(u"variant", u"help")
-        self.step_2_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.steps_grid.addWidget(self.step_2_label, 2, 3, 1, 1)
 
@@ -158,11 +158,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_3_number_label = QLabel(self.steps_card)
         self.step_3_number_label.setObjectName(u"step_3_number_label")
-        self.step_3_number_label.setFont(font2)
-        self.step_3_number_label.setProperty(u"variant", u"step_number")
         self.step_3_number_label.setMinimumSize(QSize(24, 24))
         self.step_3_number_label.setMaximumSize(QSize(24, 24))
+        self.step_3_number_label.setFont(font2)
         self.step_3_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.step_3_number_label.setProperty(u"variant", u"step_number")
 
         self.steps_grid.addWidget(self.step_3_number_label, 4, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
 
@@ -175,9 +175,9 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_3_label = QLabel(self.steps_card)
         self.step_3_label.setObjectName(u"step_3_label")
+        self.step_3_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.step_3_label.setWordWrap(True)
         self.step_3_label.setProperty(u"variant", u"help")
-        self.step_3_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.steps_grid.addWidget(self.step_3_label, 4, 3, 1, 1)
 
@@ -190,11 +190,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_4_number_label = QLabel(self.steps_card)
         self.step_4_number_label.setObjectName(u"step_4_number_label")
-        self.step_4_number_label.setFont(font2)
-        self.step_4_number_label.setProperty(u"variant", u"step_number")
         self.step_4_number_label.setMinimumSize(QSize(24, 24))
         self.step_4_number_label.setMaximumSize(QSize(24, 24))
+        self.step_4_number_label.setFont(font2)
         self.step_4_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.step_4_number_label.setProperty(u"variant", u"step_number")
 
         self.steps_grid.addWidget(self.step_4_number_label, 6, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
 
@@ -207,9 +207,9 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_4_label = QLabel(self.steps_card)
         self.step_4_label.setObjectName(u"step_4_label")
+        self.step_4_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.step_4_label.setWordWrap(True)
         self.step_4_label.setProperty(u"variant", u"help")
-        self.step_4_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.steps_grid.addWidget(self.step_4_label, 6, 3, 1, 1)
 
@@ -222,11 +222,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_5_number_label = QLabel(self.steps_card)
         self.step_5_number_label.setObjectName(u"step_5_number_label")
-        self.step_5_number_label.setFont(font2)
-        self.step_5_number_label.setProperty(u"variant", u"step_number")
         self.step_5_number_label.setMinimumSize(QSize(24, 24))
         self.step_5_number_label.setMaximumSize(QSize(24, 24))
+        self.step_5_number_label.setFont(font2)
         self.step_5_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.step_5_number_label.setProperty(u"variant", u"step_number")
 
         self.steps_grid.addWidget(self.step_5_number_label, 8, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
 
@@ -239,9 +239,9 @@ class Ui_ArtIntroStepPL(object):
 
         self.step_5_label = QLabel(self.steps_card)
         self.step_5_label.setObjectName(u"step_5_label")
+        self.step_5_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.step_5_label.setWordWrap(True)
         self.step_5_label.setProperty(u"variant", u"help")
-        self.step_5_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.steps_grid.addWidget(self.step_5_label, 8, 3, 1, 1)
 
@@ -346,11 +346,11 @@ class Ui_ArtIntroStepPL(object):
         self.artifacts_grid.setVerticalSpacing(10)
         self.artifact_1_label = QLabel(self.artifacts_card)
         self.artifact_1_label.setObjectName(u"artifact_1_label")
+        self.artifact_1_label.setMinimumSize(QSize(250, 0))
+        self.artifact_1_label.setMaximumSize(QSize(250, 16777215))
         self.artifact_1_label.setTextFormat(Qt.TextFormat.RichText)
         self.artifact_1_label.setWordWrap(True)
         self.artifact_1_label.setProperty(u"variant", u"help")
-        self.artifact_1_label.setMinimumSize(QSize(250, 0))
-        self.artifact_1_label.setMaximumSize(QSize(250, 16777215))
 
         self.artifacts_grid.addWidget(self.artifact_1_label, 0, 0, 1, 1, Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
@@ -368,11 +368,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.artifact_2_label = QLabel(self.artifacts_card)
         self.artifact_2_label.setObjectName(u"artifact_2_label")
+        self.artifact_2_label.setMinimumSize(QSize(250, 0))
+        self.artifact_2_label.setMaximumSize(QSize(250, 16777215))
         self.artifact_2_label.setTextFormat(Qt.TextFormat.RichText)
         self.artifact_2_label.setWordWrap(True)
         self.artifact_2_label.setProperty(u"variant", u"help")
-        self.artifact_2_label.setMinimumSize(QSize(250, 0))
-        self.artifact_2_label.setMaximumSize(QSize(250, 16777215))
 
         self.artifacts_grid.addWidget(self.artifact_2_label, 2, 0, 1, 1, Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
@@ -390,11 +390,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.artifact_3_label = QLabel(self.artifacts_card)
         self.artifact_3_label.setObjectName(u"artifact_3_label")
+        self.artifact_3_label.setMinimumSize(QSize(250, 0))
+        self.artifact_3_label.setMaximumSize(QSize(250, 16777215))
         self.artifact_3_label.setTextFormat(Qt.TextFormat.RichText)
         self.artifact_3_label.setWordWrap(True)
         self.artifact_3_label.setProperty(u"variant", u"help")
-        self.artifact_3_label.setMinimumSize(QSize(250, 0))
-        self.artifact_3_label.setMaximumSize(QSize(250, 16777215))
 
         self.artifacts_grid.addWidget(self.artifact_3_label, 4, 0, 1, 1, Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
@@ -412,11 +412,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.artifact_4_label = QLabel(self.artifacts_card)
         self.artifact_4_label.setObjectName(u"artifact_4_label")
+        self.artifact_4_label.setMinimumSize(QSize(250, 0))
+        self.artifact_4_label.setMaximumSize(QSize(250, 16777215))
         self.artifact_4_label.setTextFormat(Qt.TextFormat.RichText)
         self.artifact_4_label.setWordWrap(True)
         self.artifact_4_label.setProperty(u"variant", u"help")
-        self.artifact_4_label.setMinimumSize(QSize(250, 0))
-        self.artifact_4_label.setMaximumSize(QSize(250, 16777215))
 
         self.artifacts_grid.addWidget(self.artifact_4_label, 6, 0, 1, 1, Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
@@ -434,11 +434,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.artifact_5_label = QLabel(self.artifacts_card)
         self.artifact_5_label.setObjectName(u"artifact_5_label")
+        self.artifact_5_label.setMinimumSize(QSize(250, 0))
+        self.artifact_5_label.setMaximumSize(QSize(250, 16777215))
         self.artifact_5_label.setTextFormat(Qt.TextFormat.RichText)
         self.artifact_5_label.setWordWrap(True)
         self.artifact_5_label.setProperty(u"variant", u"help")
-        self.artifact_5_label.setMinimumSize(QSize(250, 0))
-        self.artifact_5_label.setMaximumSize(QSize(250, 16777215))
 
         self.artifacts_grid.addWidget(self.artifact_5_label, 8, 0, 1, 1, Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
@@ -456,11 +456,11 @@ class Ui_ArtIntroStepPL(object):
 
         self.artifact_6_label = QLabel(self.artifacts_card)
         self.artifact_6_label.setObjectName(u"artifact_6_label")
+        self.artifact_6_label.setMinimumSize(QSize(250, 0))
+        self.artifact_6_label.setMaximumSize(QSize(250, 16777215))
         self.artifact_6_label.setTextFormat(Qt.TextFormat.RichText)
         self.artifact_6_label.setWordWrap(True)
         self.artifact_6_label.setProperty(u"variant", u"help")
-        self.artifact_6_label.setMinimumSize(QSize(250, 0))
-        self.artifact_6_label.setMaximumSize(QSize(250, 16777215))
 
         self.artifacts_grid.addWidget(self.artifact_6_label, 10, 0, 1, 1, Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter)
 
@@ -564,6 +564,6 @@ class Ui_ArtIntroStepPL(object):
         self.artifact_6_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"<b>Muscle artifact</b><br/>Bursts of activity between 20.25 and 32\u00a0Hz.", None))
         self.artifacts_caption_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Simulated EEG. Each detector is described in its own page.", None))
         self.about_detection_title_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"About the detection", None))
-        self.about_detection_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"<b>How the detectors work</b><br/>\u2022 Each detector computes the spectral power of the EEG on sliding windows (Welch's method).<br/>\u2022 It flags the windows whose power exceeds its thresholds.<br/>\u2022 Several thresholds depend on the power distribution of the selected stages.<br/><br/><b>The artifact events</b><br/>\u2022 The artifacts are added as events to the accessory file of each PSG file (.tsv, .sts or .ent). Snooz creates the .tsv file of an EDF file when it is absent.<br/>\u2022 The events with the same group and name are replaced.<br/>\u2022 The name of each event ends with @@ and its channel, as in EDFbrowser, for example art_snooz_set1_NREM@@C3.<br/><br/>The documentation of the tool (\"Read more!\" below) describes each detector and its settings.", None))
+        self.about_detection_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"<html><head/><body><p><span style=\" font-weight:700;\">How the detectors work</span><br/>Each detector computes EEG spectral power over sliding windows (Welch's method) and flags windows exceeding its thresholds.<br/><br/><span style=\" font-weight:700;\">The artifact events</span><br/>\u2022 Artifacts are saved to the PSG accessory file (.tsv, .sts, or .ent); a .tsv file is created if needed.<br/>\u2022 Existing events with the same group and name are replaced by the newly detected events.<br/>\u2022 Event names include the channel using @@ (e.g., art_snooz_set1_NREM@@C3).<br/><br/>The documentation of the tool (&quot;Read more!&quot; below) describes each detector and its settings.</p></body></html>", None))
     # retranslateUi
 

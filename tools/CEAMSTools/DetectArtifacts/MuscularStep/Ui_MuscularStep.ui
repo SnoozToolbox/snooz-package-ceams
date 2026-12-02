@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>700</height>
+    <height>818</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -122,8 +122,7 @@
             <number>10</number>
            </property>
            <item>
-            <widget class="QLabel" name="picture_label">
-        </widget>
+            <widget class="QLabel" name="picture_label"/>
            </item>
            <item>
             <widget class="QLabel" name="illustration_caption_label">
@@ -314,7 +313,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>When the group and name are common to all the detectors, edit them in "Detectors Settings".</string>
+                <string>When the group and name are common to all the detectors, edit them in &quot;Detectors Settings&quot;.</string>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
@@ -383,17 +382,17 @@
                </item>
                <item row="0" column="1">
                 <widget class="QLineEdit" name="EEG_lineEdit">
-                 <property name="maximumSize">
-                  <size>
-                   <width>110</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                    <horstretch>0</horstretch>
                    <verstretch>0</verstretch>
                   </sizepolicy>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>110</width>
+                   <height>16777215</height>
+                  </size>
                  </property>
                  <property name="font">
                   <font>
@@ -425,17 +424,17 @@
                </item>
                <item row="1" column="1">
                 <widget class="QLineEdit" name="EMG_lineEdit">
-                 <property name="maximumSize">
-                  <size>
-                   <width>110</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                    <horstretch>0</horstretch>
                    <verstretch>0</verstretch>
                   </sizepolicy>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>110</width>
+                   <height>16777215</height>
+                  </size>
                  </property>
                  <property name="font">
                   <font>
@@ -467,17 +466,17 @@
                </item>
                <item row="2" column="1">
                 <widget class="QLineEdit" name="both_lineEdit">
-                 <property name="maximumSize">
-                  <size>
-                   <width>110</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                    <horstretch>0</horstretch>
                    <verstretch>0</verstretch>
                   </sizepolicy>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>110</width>
+                   <height>16777215</height>
+                  </size>
                  </property>
                  <property name="font">
                   <font>
@@ -574,7 +573,7 @@
           <item>
            <widget class="QLabel" name="about_muscle_label">
             <property name="text">
-             <string>&lt;b&gt;How the power is computed&lt;/b&gt;&lt;br/&gt;• The EEG is filtered at 0.3–30 Hz and downsampled to 64 Hz [1]. The filter is a Butterworth filter of order 6, applied forward and backward (no phase delay).&lt;br/&gt;• The power of the myogenic activity (20.25–32 Hz) is computed by integrating the power spectral density, estimated with Welch's method [2].&lt;br/&gt;• The power is computed on 4 s windows with a 2 s step, a finer time resolution than in [1].&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Thresholds (× the baseline median)&lt;/b&gt;&lt;br/&gt;• The baseline is the 3 min around the window. The power of each window is compared to the median power of its baseline.&lt;br/&gt;• (A) High threshold on the EEG. A window is an artifact when its EEG power &amp;gt; A × the baseline median.&lt;br/&gt;• (B and C) With the EMG. A smaller increase on the EEG is also an artifact when the EMG increases too. A window is an artifact when its EMG power &amp;gt; B × the median of the EMG baseline and its EEG power &amp;gt; C × the baseline median.&lt;br/&gt;• The use of the EMG is new, not in the original publication [1].</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How the power is computed&lt;/span&gt;&lt;br/&gt;The EEG is filtered at 0.3–30 Hz and downsampled to 64 Hz [1]. The filter is a Butterworth filter of order 6, applied forward and backward (no phase delay).  The power of the myogenic activity (20.25–32 Hz) is computed by integrating the power spectral density [2], estimated using Welch's method [3], following sleep EEG spectral analysis recommendations [4]. The power is computed on 4 s windows with a 2 s step, a finer time resolution than in [1].&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Thresholds (× the baseline median)&lt;/span&gt;&lt;br/&gt;The baseline is the 3 min around the window. The power of each window is compared to the median power of its baseline. &lt;/p&gt;&lt;p&gt;• (A) High threshold on the EEG. A window is an artifact when its EEG power &amp;gt; A × the baseline median.&lt;br/&gt;• (B and C) With the EMG. A smaller increase on the EEG is also an artifact when the EMG increases too. A window is an artifact when its EMG power &amp;gt; B × the median of the EMG baseline and its EEG power &amp;gt; C × the baseline median.&lt;br/&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;*The use of the EMG is new, not in the original publication [1].&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
@@ -622,7 +621,7 @@
                </font>
               </property>
               <property name="text">
-               <string>[1] Brunner, D. P., Vasko, R. C., Detka, C. S., Monahan, J. P., Reynolds, C. F., III, &amp;amp; Kupfer, D. J. (1996). Muscle artifacts in the sleep EEG: Automated detection and effect on all-night EEG power spectra. &lt;i&gt;Journal of Sleep Research&lt;/i&gt;, &lt;i&gt;5&lt;/i&gt;(3), 155–164. &lt;a href="https://doi.org/10.1046/j.1365-2869.1996.00009.x"&gt;https://doi.org/10.1046/j.1365-2869.1996.00009.x&lt;/a&gt;&lt;br/&gt;[2] Cox, R., &amp;amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. &lt;i&gt;Sleep Medicine Reviews&lt;/i&gt;, &lt;i&gt;54&lt;/i&gt;, Article 101353. &lt;a href="https://doi.org/10.1016/j.smrv.2020.101353"&gt;https://doi.org/10.1016/j.smrv.2020.101353&lt;/a&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;[1] Brunner, D. P., Vasko, R. C., Detka, C. S., Monahan, J. P., Reynolds, C. F., III, &amp;amp; Kupfer, D. J. (1996). Muscle artifacts in the sleep EEG: Automated detection and effect on all-night EEG power spectra. &lt;span style=&quot; font-style:italic;&quot;&gt;Journal of Sleep Research&lt;/span&gt;, &lt;span style=&quot; font-style:italic;&quot;&gt;5&lt;/span&gt;(3), 155–164. &lt;a href=&quot;https://doi.org/10.1046/j.1365-2869.1996.00009.x&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1046/j.1365-2869.1996.00009.x&lt;/span&gt;&lt;/a&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;[2] Hanspeter Schmid, H.S. (2012) « How to use the FFT and Matlab’s pwelch function for signal and noise simulations and measurements ». &lt;/p&gt;&lt;p&gt;[3] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70–73. &lt;a href=&quot;https://doi.org/10.1109/TAU.1967.1161901&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1109/TAU.1967.1161901&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;[4] Cox, R., &amp;amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. &lt;span style=&quot; font-style:italic;&quot;&gt;Sleep Medicine Reviews&lt;/span&gt;, &lt;span style=&quot; font-style:italic;&quot;&gt;54&lt;/span&gt;, Article 101353. &lt;a href=&quot;https://doi.org/10.1016/j.smrv.2020.101353&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1016/j.smrv.2020.101353&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="textFormat">
                <enum>Qt::TextFormat::RichText</enum>
@@ -676,9 +675,9 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
- <connections />
+ <connections/>
  <slots>
   <slot>on_choose()</slot>
   <slot>on_input_format_changed()</slot>

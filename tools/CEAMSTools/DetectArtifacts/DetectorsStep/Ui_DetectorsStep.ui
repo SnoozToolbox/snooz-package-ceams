@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>700</height>
+    <height>981</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Choose the group and name of the artifact events, then check the detectors to run. The thresholds of each detector are in its own page, under "Detectors Settings" in the left panel.</string>
+             <string>Choose the group and name of the artifact events, then check the detectors to run. The thresholds of each detector are in its own page, under &quot;Detectors Settings&quot; in the left panel.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -667,7 +667,7 @@
                     </font>
                    </property>
                    <property name="text">
-                    <string>Turned off when a notch filter is applied in "Filter EEG signals".</string>
+                    <string>Turned off when a notch filter is applied in &quot;Filter EEG signals&quot;.</string>
                    </property>
                    <property name="wordWrap">
                     <bool>true</bool>
@@ -805,7 +805,7 @@
           <item>
            <widget class="QLabel" name="about_tuning_label">
             <property name="text">
-             <string>&lt;b&gt;To detect fewer artifacts&lt;/b&gt; (more precise)&lt;br/&gt;• Flatline. Lower the threshold.&lt;br/&gt;• The other detectors. Raise the thresholds. Start with the fixed thresholds, for example from 4 to 5 × SD.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;To detect more artifacts&lt;/b&gt; (more sensitive)&lt;br/&gt;• Flatline. Raise the threshold.&lt;br/&gt;• The other detectors. Lower the thresholds. Start with the fixed thresholds, for example from 4 to 3 × SD. Keep the baseline variation at 3.5 × SD or more.</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;To detect fewer artifacts&lt;/span&gt; (more precise)&lt;br/&gt;• Flatline: Lower the threshold.&lt;br/&gt;• The other detectors: Raise the thresholds, starting with the fixed thresholds (e.g. 4 to 5 × SD).&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;To detect more artifacts&lt;/span&gt; (more sensitive)&lt;br/&gt;• Flatline: Raise the threshold.&lt;br/&gt;• The other detectors: Lower the thresholds, starting with the fixed thresholds (e.g. 4 to 3 × SD). Keep the baseline variation at &lt;span style=&quot; font-family:'Times New Roman'; font-size:medium; color:#000000;&quot;&gt;≥ &lt;/span&gt;3.5 × SD.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
@@ -854,7 +854,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
  <connections>
   <connection>
@@ -976,7 +976,7 @@
   <slot>update_stages_slot()</slot>
  </slots>
  <buttongroups>
-  <buttongroup name="buttonGroup" />
-  <buttongroup name="buttonGroup_2" />
+  <buttongroup name="buttonGroup_2"/>
+  <buttongroup name="buttonGroup"/>
  </buttongroups>
 </ui>

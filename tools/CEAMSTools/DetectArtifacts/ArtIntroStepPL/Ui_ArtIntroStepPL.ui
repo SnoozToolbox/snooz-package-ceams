@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>700</height>
+    <height>1142</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -149,17 +149,6 @@
                </property>
                <item row="0" column="0" alignment="Qt::AlignmentFlag::AlignTop">
                 <widget class="QLabel" name="step_1_number_label">
-                 <property name="font">
-                  <font>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>1</string>
-                 </property>
-                 <property name="variant" stdset="0">
-                  <string notr="true">step_number</string>
-                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>24</width>
@@ -172,8 +161,19 @@
                    <height>24</height>
                   </size>
                  </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>1</string>
+                 </property>
                  <property name="alignment">
                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <property name="variant" stdset="0">
+                  <string notr="true">step_number</string>
                  </property>
                 </widget>
                </item>
@@ -211,7 +211,10 @@
                <item row="0" column="3">
                 <widget class="QLabel" name="step_1_label">
                  <property name="text">
-                  <string>Add the PSG files and select their channels. In "Alias", add the EEG channels to "EEG" and an EMG channel to "EMG". The EMG only helps the muscle artifact detector. Without an EMG channel, write NA in "EMG".</string>
+                  <string>Add the PSG files and select their channels. In &quot;Alias&quot;, add the EEG channels to &quot;EEG&quot; and an EMG channel to &quot;EMG&quot;. The EMG only helps the muscle artifact detector. Without an EMG channel, write NA in &quot;EMG&quot;.</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -219,12 +222,9 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
-                 </property>
                 </widget>
                </item>
-               <item row="1" column="0" rowspan="1" colspan="4">
+               <item row="1" column="0" colspan="4">
                 <widget class="QFrame" name="step_line_2">
                  <property name="frameShape">
                   <enum>QFrame::Shape::HLine</enum>
@@ -236,17 +236,6 @@
                </item>
                <item row="2" column="0" alignment="Qt::AlignmentFlag::AlignTop">
                 <widget class="QLabel" name="step_2_number_label">
-                 <property name="font">
-                  <font>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>2</string>
-                 </property>
-                 <property name="variant" stdset="0">
-                  <string notr="true">step_number</string>
-                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>24</width>
@@ -259,8 +248,19 @@
                    <height>24</height>
                   </size>
                  </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>2</string>
+                 </property>
                  <property name="alignment">
                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <property name="variant" stdset="0">
+                  <string notr="true">step_number</string>
                  </property>
                 </widget>
                </item>
@@ -284,18 +284,18 @@
                  <property name="text">
                   <string>Choose the bandpass filter and the power line notch filter applied before the detection.</string>
                  </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                 </property>
                  <property name="wordWrap">
                   <bool>true</bool>
                  </property>
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
-                 </property>
                 </widget>
                </item>
-               <item row="3" column="0" rowspan="1" colspan="4">
+               <item row="3" column="0" colspan="4">
                 <widget class="QFrame" name="step_line_3">
                  <property name="frameShape">
                   <enum>QFrame::Shape::HLine</enum>
@@ -307,17 +307,6 @@
                </item>
                <item row="4" column="0" alignment="Qt::AlignmentFlag::AlignTop">
                 <widget class="QLabel" name="step_3_number_label">
-                 <property name="font">
-                  <font>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>3</string>
-                 </property>
-                 <property name="variant" stdset="0">
-                  <string notr="true">step_number</string>
-                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>24</width>
@@ -330,8 +319,19 @@
                    <height>24</height>
                   </size>
                  </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>3</string>
+                 </property>
                  <property name="alignment">
                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <property name="variant" stdset="0">
+                  <string notr="true">step_number</string>
                  </property>
                 </widget>
                </item>
@@ -355,18 +355,18 @@
                  <property name="text">
                   <string>Select the events already excluded from the analysis, such as bad channels or bad epochs.</string>
                  </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                 </property>
                  <property name="wordWrap">
                   <bool>true</bool>
                  </property>
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
-                 </property>
                 </widget>
                </item>
-               <item row="5" column="0" rowspan="1" colspan="4">
+               <item row="5" column="0" colspan="4">
                 <widget class="QFrame" name="step_line_4">
                  <property name="frameShape">
                   <enum>QFrame::Shape::HLine</enum>
@@ -378,17 +378,6 @@
                </item>
                <item row="6" column="0" alignment="Qt::AlignmentFlag::AlignTop">
                 <widget class="QLabel" name="step_4_number_label">
-                 <property name="font">
-                  <font>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>4</string>
-                 </property>
-                 <property name="variant" stdset="0">
-                  <string notr="true">step_number</string>
-                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>24</width>
@@ -401,8 +390,19 @@
                    <height>24</height>
                   </size>
                  </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>4</string>
+                 </property>
                  <property name="alignment">
                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <property name="variant" stdset="0">
+                  <string notr="true">step_number</string>
                  </property>
                 </widget>
                </item>
@@ -426,18 +426,18 @@
                  <property name="text">
                   <string>Select the sleep stages in which artifacts are detected, and a set of default thresholds.</string>
                  </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                 </property>
                  <property name="wordWrap">
                   <bool>true</bool>
                  </property>
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
-                 </property>
                 </widget>
                </item>
-               <item row="7" column="0" rowspan="1" colspan="4">
+               <item row="7" column="0" colspan="4">
                 <widget class="QFrame" name="step_line_5">
                  <property name="frameShape">
                   <enum>QFrame::Shape::HLine</enum>
@@ -449,17 +449,6 @@
                </item>
                <item row="8" column="0" alignment="Qt::AlignmentFlag::AlignTop">
                 <widget class="QLabel" name="step_5_number_label">
-                 <property name="font">
-                  <font>
-                   <pointsize>10</pointsize>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>5</string>
-                 </property>
-                 <property name="variant" stdset="0">
-                  <string notr="true">step_number</string>
-                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>24</width>
@@ -472,8 +461,19 @@
                    <height>24</height>
                   </size>
                  </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>5</string>
+                 </property>
                  <property name="alignment">
                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                 </property>
+                 <property name="variant" stdset="0">
+                  <string notr="true">step_number</string>
                  </property>
                 </widget>
                </item>
@@ -497,14 +497,14 @@
                  <property name="text">
                   <string>Check the detectors to run and choose the group and name of the artifact events. Each detector has its own page with its thresholds.</string>
                  </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                 </property>
                  <property name="wordWrap">
                   <bool>true</bool>
                  </property>
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
-                 </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
                  </property>
                 </widget>
                </item>
@@ -693,6 +693,18 @@
                </property>
                <item row="0" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
                 <widget class="QLabel" name="artifact_1_label">
+                 <property name="minimumSize">
+                  <size>
+                   <width>250</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>250</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
                  <property name="text">
                   <string>&lt;b&gt;Flatline&lt;/b&gt;&lt;br/&gt;Segments of low power, where the signal is nearly flat.</string>
                  </property>
@@ -705,6 +717,23 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QLabel" name="label_6"/>
+               </item>
+               <item row="1" column="0" colspan="2">
+                <widget class="QFrame" name="artifact_line_2">
+                 <property name="frameShape">
+                  <enum>QFrame::Shape::HLine</enum>
+                 </property>
+                 <property name="frameShadow">
+                  <enum>QFrame::Shadow::Plain</enum>
+                 </property>
+                </widget>
+               </item>
+               <item row="2" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
+                <widget class="QLabel" name="artifact_2_label">
                  <property name="minimumSize">
                   <size>
                    <width>250</width>
@@ -717,24 +746,6 @@
                    <height>16777215</height>
                   </size>
                  </property>
-                </widget>
-               </item>
-               <item row="0" column="1">
-                <widget class="QLabel" name="label_6">
-        </widget>
-               </item>
-               <item row="1" column="0" rowspan="1" colspan="2">
-                <widget class="QFrame" name="artifact_line_2">
-                 <property name="frameShape">
-                  <enum>QFrame::Shape::HLine</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Shadow::Plain</enum>
-                 </property>
-                </widget>
-               </item>
-               <item row="2" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
-                <widget class="QLabel" name="artifact_2_label">
                  <property name="text">
                   <string>&lt;b&gt;High frequency burst&lt;/b&gt;&lt;br/&gt;Short bursts of power above 25 Hz.</string>
                  </property>
@@ -747,6 +758,23 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
+                </widget>
+               </item>
+               <item row="2" column="1">
+                <widget class="QLabel" name="label_8"/>
+               </item>
+               <item row="3" column="0" colspan="2">
+                <widget class="QFrame" name="artifact_line_3">
+                 <property name="frameShape">
+                  <enum>QFrame::Shape::HLine</enum>
+                 </property>
+                 <property name="frameShadow">
+                  <enum>QFrame::Shadow::Plain</enum>
+                 </property>
+                </widget>
+               </item>
+               <item row="4" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
+                <widget class="QLabel" name="artifact_3_label">
                  <property name="minimumSize">
                   <size>
                    <width>250</width>
@@ -759,24 +787,6 @@
                    <height>16777215</height>
                   </size>
                  </property>
-                </widget>
-               </item>
-               <item row="2" column="1">
-                <widget class="QLabel" name="label_8">
-        </widget>
-               </item>
-               <item row="3" column="0" rowspan="1" colspan="2">
-                <widget class="QFrame" name="artifact_line_3">
-                 <property name="frameShape">
-                  <enum>QFrame::Shape::HLine</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Shadow::Plain</enum>
-                 </property>
-                </widget>
-               </item>
-               <item row="4" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
-                <widget class="QLabel" name="artifact_3_label">
                  <property name="text">
                   <string>&lt;b&gt;Persistent noise&lt;/b&gt;&lt;br/&gt;Lasting noise above 25 Hz.</string>
                  </property>
@@ -789,6 +799,23 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
+                </widget>
+               </item>
+               <item row="4" column="1">
+                <widget class="QLabel" name="label_5"/>
+               </item>
+               <item row="5" column="0" colspan="2">
+                <widget class="QFrame" name="artifact_line_4">
+                 <property name="frameShape">
+                  <enum>QFrame::Shape::HLine</enum>
+                 </property>
+                 <property name="frameShadow">
+                  <enum>QFrame::Shadow::Plain</enum>
+                 </property>
+                </widget>
+               </item>
+               <item row="6" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
+                <widget class="QLabel" name="artifact_4_label">
                  <property name="minimumSize">
                   <size>
                    <width>250</width>
@@ -801,24 +828,6 @@
                    <height>16777215</height>
                   </size>
                  </property>
-                </widget>
-               </item>
-               <item row="4" column="1">
-                <widget class="QLabel" name="label_5">
-        </widget>
-               </item>
-               <item row="5" column="0" rowspan="1" colspan="2">
-                <widget class="QFrame" name="artifact_line_4">
-                 <property name="frameShape">
-                  <enum>QFrame::Shape::HLine</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Shadow::Plain</enum>
-                 </property>
-                </widget>
-               </item>
-               <item row="6" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
-                <widget class="QLabel" name="artifact_4_label">
                  <property name="text">
                   <string>&lt;b&gt;Power line contamination&lt;/b&gt;&lt;br/&gt;Power at 50 or 60 Hz.</string>
                  </property>
@@ -831,6 +840,23 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
+                </widget>
+               </item>
+               <item row="6" column="1">
+                <widget class="QLabel" name="label_9"/>
+               </item>
+               <item row="7" column="0" colspan="2">
+                <widget class="QFrame" name="artifact_line_5">
+                 <property name="frameShape">
+                  <enum>QFrame::Shape::HLine</enum>
+                 </property>
+                 <property name="frameShadow">
+                  <enum>QFrame::Shadow::Plain</enum>
+                 </property>
+                </widget>
+               </item>
+               <item row="8" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
+                <widget class="QLabel" name="artifact_5_label">
                  <property name="minimumSize">
                   <size>
                    <width>250</width>
@@ -843,24 +869,6 @@
                    <height>16777215</height>
                   </size>
                  </property>
-                </widget>
-               </item>
-               <item row="6" column="1">
-                <widget class="QLabel" name="label_9">
-        </widget>
-               </item>
-               <item row="7" column="0" rowspan="1" colspan="2">
-                <widget class="QFrame" name="artifact_line_5">
-                 <property name="frameShape">
-                  <enum>QFrame::Shape::HLine</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Shadow::Plain</enum>
-                 </property>
-                </widget>
-               </item>
-               <item row="8" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
-                <widget class="QLabel" name="artifact_5_label">
                  <property name="text">
                   <string>&lt;b&gt;Baseline variation&lt;/b&gt;&lt;br/&gt;Power below 0.4 Hz, from breathing or sweat.</string>
                  </property>
@@ -873,6 +881,23 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
+                </widget>
+               </item>
+               <item row="8" column="1">
+                <widget class="QLabel" name="label_10"/>
+               </item>
+               <item row="9" column="0" colspan="2">
+                <widget class="QFrame" name="artifact_line_6">
+                 <property name="frameShape">
+                  <enum>QFrame::Shape::HLine</enum>
+                 </property>
+                 <property name="frameShadow">
+                  <enum>QFrame::Shadow::Plain</enum>
+                 </property>
+                </widget>
+               </item>
+               <item row="10" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
+                <widget class="QLabel" name="artifact_6_label">
                  <property name="minimumSize">
                   <size>
                    <width>250</width>
@@ -885,24 +910,6 @@
                    <height>16777215</height>
                   </size>
                  </property>
-                </widget>
-               </item>
-               <item row="8" column="1">
-                <widget class="QLabel" name="label_10">
-        </widget>
-               </item>
-               <item row="9" column="0" rowspan="1" colspan="2">
-                <widget class="QFrame" name="artifact_line_6">
-                 <property name="frameShape">
-                  <enum>QFrame::Shape::HLine</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Shadow::Plain</enum>
-                 </property>
-                </widget>
-               </item>
-               <item row="10" column="0" alignment="Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter">
-                <widget class="QLabel" name="artifact_6_label">
                  <property name="text">
                   <string>&lt;b&gt;Muscle artifact&lt;/b&gt;&lt;br/&gt;Bursts of activity between 20.25 and 32 Hz.</string>
                  </property>
@@ -915,23 +922,10 @@
                  <property name="variant" stdset="0">
                   <string notr="true">help</string>
                  </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>250</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>250</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
                 </widget>
                </item>
                <item row="10" column="1">
-                <widget class="QLabel" name="label_11">
-        </widget>
+                <widget class="QLabel" name="label_11"/>
                </item>
               </layout>
              </item>
@@ -978,7 +972,7 @@
           <item>
            <widget class="QLabel" name="about_detection_label">
             <property name="text">
-             <string>&lt;b&gt;How the detectors work&lt;/b&gt;&lt;br/&gt;• Each detector computes the spectral power of the EEG on sliding windows (Welch's method).&lt;br/&gt;• It flags the windows whose power exceeds its thresholds.&lt;br/&gt;• Several thresholds depend on the power distribution of the selected stages.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;The artifact events&lt;/b&gt;&lt;br/&gt;• The artifacts are added as events to the accessory file of each PSG file (.tsv, .sts or .ent). Snooz creates the .tsv file of an EDF file when it is absent.&lt;br/&gt;• The events with the same group and name are replaced.&lt;br/&gt;• The name of each event ends with @@ and its channel, as in EDFbrowser, for example art_snooz_set1_NREM@@C3.&lt;br/&gt;&lt;br/&gt;The documentation of the tool ("Read more!" below) describes each detector and its settings.</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How the detectors work&lt;/span&gt;&lt;br/&gt;Each detector computes EEG spectral power over sliding windows (Welch's method) and flags windows exceeding its thresholds.&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;The artifact events&lt;/span&gt;&lt;br/&gt;• Artifacts are saved to the PSG accessory file (.tsv, .sts, or .ent); a .tsv file is created if needed.&lt;br/&gt;• Existing events with the same group and name are replaced by the newly detected events.&lt;br/&gt;• Event names include the channel using @@ (e.g., art_snooz_set1_NREM@@C3).&lt;br/&gt;&lt;br/&gt;The documentation of the tool (&amp;quot;Read more!&amp;quot; below) describes each detector and its settings.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
@@ -1027,9 +1021,9 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
- <connections />
+ <connections/>
  <slots>
   <slot>on_choose()</slot>
   <slot>on_input_format_changed()</slot>

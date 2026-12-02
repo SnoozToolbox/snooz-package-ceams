@@ -308,7 +308,6 @@ class SpindlesDetails(SciNode):
         # Define the spindle parameter specific to the algorythm detection
         #-----------------------------------------------------------------------------------
         sel_spindle_param = {}
-        # TODO adapt the code when other algorythms will be impletemented - maybe look at the spindle_name
         sel_spindle_param['spindle_event_name'] = spindle_sel_param['spindle_name'] #'Spindle event name (specific to the det,ection algorithm).',
         if ('a4' in sel_spindle_param['spindle_event_name'].lower()) or ('martin' in sel_spindle_param['spindle_event_name'].lower()):
             sel_spindle_param['threshold'] = spindle_sel_param['threshold'] #'Threshold (percentile) specific to martin detector',

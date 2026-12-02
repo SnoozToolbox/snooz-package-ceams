@@ -16,7 +16,7 @@ See the file LICENCE for full license details.
     Returns
     -----------  
         signals: A list of SignalModel
-            Signals using the alias defined in the input
+            References to input signals using the alias defined in the input.
         channels_name : A list of string 
             The list of channels linked to the input alias
 """
@@ -42,7 +42,7 @@ class AliasSignals(SciNode):
         Returns
         -----------  
             signals: A list of SignalModel
-                Signals using the alias defined in the input
+                References to input signals using the alias defined in the input.
             channels_name : A list of string 
                 The list of channels linked to the input alias
 
@@ -76,7 +76,7 @@ class AliasSignals(SciNode):
             Returns
             -----------  
                 signals: A list of SignalModel
-                    Signals using the alias defined in the input
+                    References to input signals using the alias defined in the input.
                 channels_name : A list of string 
                     The list of channels linked to the input alias
         """
@@ -90,11 +90,9 @@ class AliasSignals(SciNode):
         channels_name = []
         
         # Only keep signals that matches the Alias
-        for i, signal_model in enumerate(signals):
+        for signal_model in signals:
             if signal_model.alias == alias:
-                # Copy the signal to avoid problems when referencing objects.
-                alias_signal = signal_model.clone(clone_samples=True)
-                output_signals.append(alias_signal)
+                output_signals.append(signal_model)
                 channels_name.append(signal_model.channel)
 
         return {

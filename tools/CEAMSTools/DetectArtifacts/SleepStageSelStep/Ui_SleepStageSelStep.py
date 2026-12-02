@@ -24,7 +24,7 @@ class Ui_SleepStageSelStep(object):
     def setupUi(self, SleepStageSelStep):
         if not SleepStageSelStep.objectName():
             SleepStageSelStep.setObjectName(u"SleepStageSelStep")
-        SleepStageSelStep.resize(900, 700)
+        SleepStageSelStep.resize(900, 748)
         self.verticalLayout = QVBoxLayout(SleepStageSelStep)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -245,24 +245,24 @@ class Ui_SleepStageSelStep(object):
         self.sets_table_header_0 = QLabel(self.sets_card)
         self.sets_table_header_0.setObjectName(u"sets_table_header_0")
         self.sets_table_header_0.setTextFormat(Qt.TextFormat.RichText)
-        self.sets_table_header_0.setWordWrap(True)
         self.sets_table_header_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.sets_table_header_0.setWordWrap(True)
 
         self.sets_table.addWidget(self.sets_table_header_0, 0, 0, 1, 1)
 
         self.sets_table_header_1 = QLabel(self.sets_card)
         self.sets_table_header_1.setObjectName(u"sets_table_header_1")
         self.sets_table_header_1.setTextFormat(Qt.TextFormat.RichText)
-        self.sets_table_header_1.setWordWrap(True)
         self.sets_table_header_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.sets_table_header_1.setWordWrap(True)
 
         self.sets_table.addWidget(self.sets_table_header_1, 0, 1, 1, 1)
 
         self.sets_table_header_2 = QLabel(self.sets_card)
         self.sets_table_header_2.setObjectName(u"sets_table_header_2")
         self.sets_table_header_2.setTextFormat(Qt.TextFormat.RichText)
-        self.sets_table_header_2.setWordWrap(True)
         self.sets_table_header_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.sets_table_header_2.setWordWrap(True)
 
         self.sets_table.addWidget(self.sets_table_header_2, 0, 2, 1, 1)
 
@@ -275,145 +275,145 @@ class Ui_SleepStageSelStep(object):
 
         self.sets_table_1_0 = QLabel(self.sets_card)
         self.sets_table_1_0.setObjectName(u"sets_table_1_0")
+        self.sets_table_1_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_1_0.setWordWrap(True)
         self.sets_table_1_0.setProperty(u"variant", u"help")
-        self.sets_table_1_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_1_0, 2, 0, 1, 1)
 
         self.sets_table_1_1 = QLabel(self.sets_card)
         self.sets_table_1_1.setObjectName(u"sets_table_1_1")
+        self.sets_table_1_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_1_1.setWordWrap(True)
         self.sets_table_1_1.setProperty(u"variant", u"help")
-        self.sets_table_1_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_1_1, 2, 1, 1, 1)
 
         self.sets_table_1_2 = QLabel(self.sets_card)
         self.sets_table_1_2.setObjectName(u"sets_table_1_2")
+        self.sets_table_1_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_1_2.setWordWrap(True)
         self.sets_table_1_2.setProperty(u"variant", u"help")
-        self.sets_table_1_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_1_2, 2, 2, 1, 1)
 
         self.sets_table_2_0 = QLabel(self.sets_card)
         self.sets_table_2_0.setObjectName(u"sets_table_2_0")
+        self.sets_table_2_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_2_0.setWordWrap(True)
         self.sets_table_2_0.setProperty(u"variant", u"help")
-        self.sets_table_2_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_2_0, 3, 0, 1, 1)
 
         self.sets_table_2_1 = QLabel(self.sets_card)
         self.sets_table_2_1.setObjectName(u"sets_table_2_1")
+        self.sets_table_2_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_2_1.setWordWrap(True)
         self.sets_table_2_1.setProperty(u"variant", u"help")
-        self.sets_table_2_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_2_1, 3, 1, 1, 1)
 
         self.sets_table_2_2 = QLabel(self.sets_card)
         self.sets_table_2_2.setObjectName(u"sets_table_2_2")
+        self.sets_table_2_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_2_2.setWordWrap(True)
         self.sets_table_2_2.setProperty(u"variant", u"help")
-        self.sets_table_2_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_2_2, 3, 2, 1, 1)
 
         self.sets_table_3_0 = QLabel(self.sets_card)
         self.sets_table_3_0.setObjectName(u"sets_table_3_0")
+        self.sets_table_3_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_3_0.setWordWrap(True)
         self.sets_table_3_0.setProperty(u"variant", u"help")
-        self.sets_table_3_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_3_0, 4, 0, 1, 1)
 
         self.sets_table_3_1 = QLabel(self.sets_card)
         self.sets_table_3_1.setObjectName(u"sets_table_3_1")
+        self.sets_table_3_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_3_1.setWordWrap(True)
         self.sets_table_3_1.setProperty(u"variant", u"help")
-        self.sets_table_3_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_3_1, 4, 1, 1, 1)
 
         self.sets_table_3_2 = QLabel(self.sets_card)
         self.sets_table_3_2.setObjectName(u"sets_table_3_2")
+        self.sets_table_3_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_3_2.setWordWrap(True)
         self.sets_table_3_2.setProperty(u"variant", u"help")
-        self.sets_table_3_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_3_2, 4, 2, 1, 1)
 
         self.sets_table_4_0 = QLabel(self.sets_card)
         self.sets_table_4_0.setObjectName(u"sets_table_4_0")
+        self.sets_table_4_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_4_0.setWordWrap(True)
         self.sets_table_4_0.setProperty(u"variant", u"help")
-        self.sets_table_4_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_4_0, 5, 0, 1, 1)
 
         self.sets_table_4_1 = QLabel(self.sets_card)
         self.sets_table_4_1.setObjectName(u"sets_table_4_1")
+        self.sets_table_4_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_4_1.setWordWrap(True)
         self.sets_table_4_1.setProperty(u"variant", u"help")
-        self.sets_table_4_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_4_1, 5, 1, 1, 1)
 
         self.sets_table_4_2 = QLabel(self.sets_card)
         self.sets_table_4_2.setObjectName(u"sets_table_4_2")
+        self.sets_table_4_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_4_2.setWordWrap(True)
         self.sets_table_4_2.setProperty(u"variant", u"help")
-        self.sets_table_4_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_4_2, 5, 2, 1, 1)
 
         self.sets_table_5_0 = QLabel(self.sets_card)
         self.sets_table_5_0.setObjectName(u"sets_table_5_0")
+        self.sets_table_5_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_5_0.setWordWrap(True)
         self.sets_table_5_0.setProperty(u"variant", u"help")
-        self.sets_table_5_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_5_0, 6, 0, 1, 1)
 
         self.sets_table_5_1 = QLabel(self.sets_card)
         self.sets_table_5_1.setObjectName(u"sets_table_5_1")
+        self.sets_table_5_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_5_1.setWordWrap(True)
         self.sets_table_5_1.setProperty(u"variant", u"help")
-        self.sets_table_5_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_5_1, 6, 1, 1, 1)
 
         self.sets_table_5_2 = QLabel(self.sets_card)
         self.sets_table_5_2.setObjectName(u"sets_table_5_2")
+        self.sets_table_5_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_5_2.setWordWrap(True)
         self.sets_table_5_2.setProperty(u"variant", u"help")
-        self.sets_table_5_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_5_2, 6, 2, 1, 1)
 
         self.sets_table_6_0 = QLabel(self.sets_card)
         self.sets_table_6_0.setObjectName(u"sets_table_6_0")
+        self.sets_table_6_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_6_0.setWordWrap(True)
         self.sets_table_6_0.setProperty(u"variant", u"help")
-        self.sets_table_6_0.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_6_0, 7, 0, 1, 1)
 
         self.sets_table_6_1 = QLabel(self.sets_card)
         self.sets_table_6_1.setObjectName(u"sets_table_6_1")
+        self.sets_table_6_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_6_1.setWordWrap(True)
         self.sets_table_6_1.setProperty(u"variant", u"help")
-        self.sets_table_6_1.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_6_1, 7, 1, 1, 1)
 
         self.sets_table_6_2 = QLabel(self.sets_card)
         self.sets_table_6_2.setObjectName(u"sets_table_6_2")
+        self.sets_table_6_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
         self.sets_table_6_2.setWordWrap(True)
         self.sets_table_6_2.setProperty(u"variant", u"help")
-        self.sets_table_6_2.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
 
         self.sets_table.addWidget(self.sets_table_6_2, 7, 2, 1, 1)
 
@@ -429,6 +429,14 @@ class Ui_SleepStageSelStep(object):
         self.sets_note_label.setProperty(u"variant", u"help")
 
         self.sets_card_layout.addWidget(self.sets_note_label)
+
+        self.label_2 = QLabel(self.sets_card)
+        self.label_2.setObjectName(u"label_2")
+        self.label_2.setFont(font2)
+        self.label_2.setWordWrap(True)
+        self.label_2.setProperty(u"variant", u"help")
+
+        self.sets_card_layout.addWidget(self.label_2)
 
 
         self.content_layout.addWidget(self.sets_card)
@@ -489,20 +497,21 @@ class Ui_SleepStageSelStep(object):
         self.sets_table_1_1.setText(QCoreApplication.translate("SleepStageSelStep", u"0.25 \u00b5V\u00b2", None))
         self.sets_table_1_2.setText(QCoreApplication.translate("SleepStageSelStep", u"0.25 \u00b5V\u00b2", None))
         self.sets_table_2_0.setText(QCoreApplication.translate("SleepStageSelStep", u"High frequency burst", None))
-        self.sets_table_2_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A 4 \u00d7 SD, B 8 \u00d7 median, C 0.1", None))
-        self.sets_table_2_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A 3 \u00d7 SD, B 6 \u00d7 median, C 0.1", None))
+        self.sets_table_2_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 4 \u00d7 SD; B: 8 \u00d7 MED; C: 0.1", None))
+        self.sets_table_2_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 3 \u00d7 SD; B: 6 \u00d7 MED; C: 0.1", None))
         self.sets_table_3_0.setText(QCoreApplication.translate("SleepStageSelStep", u"Persistent noise", None))
-        self.sets_table_3_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A 4 \u00d7 SD, B 0.1", None))
-        self.sets_table_3_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A 2 \u00d7 SD, B 0.1", None))
+        self.sets_table_3_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 4 \u00d7 SD; B: 0.1", None))
+        self.sets_table_3_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 2 \u00d7 SD; B: 0.1", None))
         self.sets_table_4_0.setText(QCoreApplication.translate("SleepStageSelStep", u"Power line contamination", None))
-        self.sets_table_4_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A 0 \u00d7 SD, B 0.1", None))
-        self.sets_table_4_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A 0 \u00d7 SD, B 0.1", None))
+        self.sets_table_4_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 0 \u00d7 SD; B: 0.1", None))
+        self.sets_table_4_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 0 \u00d7 SD; B: 0.1", None))
         self.sets_table_5_0.setText(QCoreApplication.translate("SleepStageSelStep", u"Baseline variation", None))
         self.sets_table_5_1.setText(QCoreApplication.translate("SleepStageSelStep", u"4 \u00d7 SD", None))
         self.sets_table_5_2.setText(QCoreApplication.translate("SleepStageSelStep", u"2.5 \u00d7 SD", None))
         self.sets_table_6_0.setText(QCoreApplication.translate("SleepStageSelStep", u"Muscle artifact", None))
-        self.sets_table_6_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A 8, B 5, C 5 \u00d7 median", None))
-        self.sets_table_6_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A 4, B 3, C 3 \u00d7 median", None))
-        self.sets_note_label.setText(QCoreApplication.translate("SleepStageSelStep", u"SD is the standard deviation of the main Gaussian component of the power distribution, median the median power of the baseline.", None))
+        self.sets_table_6_1.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 8 \u00d7 MED; B: 5 \u00d7 MED; C: 5 \u00d7 MED", None))
+        self.sets_table_6_2.setText(QCoreApplication.translate("SleepStageSelStep", u"A: 4 \u00d7 MED; B: 3 \u00d7 MED; C: 3 \u00d7 MED", None))
+        self.sets_note_label.setText(QCoreApplication.translate("SleepStageSelStep", u"SD is the standard deviation of the main Gaussian component of the power distribution.", None))
+        self.label_2.setText(QCoreApplication.translate("SleepStageSelStep", u"MED is the median power of the baseline around the event.", None))
     # retranslateUi
 

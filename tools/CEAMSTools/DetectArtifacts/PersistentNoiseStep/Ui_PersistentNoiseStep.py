@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'Ui_PersistentNoiseStep.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.0
+## Created by: Qt User Interface Compiler version 6.8.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -24,7 +24,7 @@ class Ui_PersistentNoiseStep(object):
     def setupUi(self, PersistentNoiseStep):
         if not PersistentNoiseStep.objectName():
             PersistentNoiseStep.setObjectName(u"PersistentNoiseStep")
-        PersistentNoiseStep.resize(900, 700)
+        PersistentNoiseStep.resize(900, 816)
         self.verticalLayout = QVBoxLayout(PersistentNoiseStep)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -199,8 +199,8 @@ class Ui_PersistentNoiseStep(object):
 
         self.thres_ratio_lineEdit = QLineEdit(self.thresholds_card)
         self.thres_ratio_lineEdit.setObjectName(u"thres_ratio_lineEdit")
-        self.thres_ratio_lineEdit.setMaximumSize(QSize(110, 16777215))
         self.thres_ratio_lineEdit.setMinimumSize(QSize(0, 0))
+        self.thres_ratio_lineEdit.setMaximumSize(QSize(110, 16777215))
         self.thres_ratio_lineEdit.setFont(font3)
 
         self.thresholds_grid.addWidget(self.thres_ratio_lineEdit, 1, 1, 1, 1)
@@ -335,8 +335,8 @@ class Ui_PersistentNoiseStep(object):
         self.thresholds_rule_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"A window is an artifact when both thresholds are exceeded.", None))
         self.thresholds_tip_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"<b>Fewer false positives</b>, especially in low-amplitude REM sleep. Raise the power ratio (B) first.", None))
         self.about_noise_title_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"About the persistent noise detector", None))
-        self.about_noise_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"<b>How the power is computed</b><br/>\u2022 The power of the 25\u201364\u00a0Hz band is computed by integrating the power spectral density, estimated with Welch's method [1].<br/>\u2022 The power is computed on 6\u00a0s windows with a 3\u00a0s step.<br/><br/><b>(A) Fixed threshold (mean + x SD)</b><br/>\u2022 The power is log-transformed (log10) to reduce its skewness and bring it closer to a normal distribution.<br/>\u2022 Artifacts make the distribution of the power right-skewed. So it is modeled with a three-component Gaussian mixture model (GMM).<br/>\u2022 The threshold is the mean of the main Gaussian component plus a multiple of its standard deviation (SD). The main Gaussian component is the one with the largest weight. \"(A) Fixed threshold\" is the multiple.<br/>\u2022 A window is flagged when log10(25\u201364\u00a0Hz power) &gt; mean + threshold \u00d7 SD.<br/>\u2022 The distribution is computed from all the selected channels of the recording. Excluding a channel with a poor signal changes the thresh"
-                        "old of the other channels.<br/><br/><b>(B) Power ratio (relative power)</b><br/>\u2022 High-frequency noise can be masked by a strong low-frequency activity. It may then not disturb the EEG.<br/>\u2022 A window is flagged when (25\u201364\u00a0Hz power) / (1\u201364\u00a0Hz power) &gt; threshold.<br/>\u2022 A higher threshold asks for a larger part of the power in the 25\u201364\u00a0Hz band before a window is an artifact.", None))
-        self.references_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"[1] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <i>Sleep Medicine Reviews</i>, <i>54</i>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\">https://doi.org/10.1016/j.smrv.2020.101353</a>", None))
+        self.about_noise_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"<html><head/><body><p><span style=\" font-weight:700;\">How the power is computed</span><br/>The power of the 25\u201364\u00a0Hz band is computed by integrating the power spectral density [1], estimated using Welch's method [2], following sleep EEG spectral analysis recommendations [3]. The power is computed on 6\u00a0s windows with a 3\u00a0s step.<br/><br/><span style=\" font-weight:700;\">(A) Fixed threshold (mean + x SD)</span><br/>The power is log-transformed (log10) to reduce its skewness and bring it closer to a normal distribution. Artifacts make the distribution of the power right-skewed. So it is modeled with a three-component Gaussian mixture model (GMM). The threshold is the mean of the main Gaussian component plus a multiple of its standard deviation (SD). The main Gaussian component is the one with the largest weight. &quot;(A) Fixed threshold&quot; is the multiple. A window is flagged when log10(25\u201364\u00a0Hz power) &gt; mean + threshold \u00d7 SD. </p><p><span style=\" font-style:italic;\""
+                        ">*The distribution is computed from all the selected channels of the recording. Excluding a channel with a poor signal changes the threshold of the other channels.</span><br/><br/><span style=\" font-weight:700;\">(B) Power ratio (relative power)</span><br/>High-frequency noise can be masked by a strong low-frequency activity. It may then not disturb the EEG. A window is flagged when (25\u201364\u00a0Hz power) / (1\u201364\u00a0Hz power) &gt; threshold. A higher threshold asks for a larger part of the power in the 25\u201364\u00a0Hz band before a window is an artifact.</p></body></html>", None))
+        self.references_label.setText(QCoreApplication.translate("PersistentNoiseStep", u"<html><head/><body><p>[1] Hanspeter Schmid, H.S. (2012) \u00ab\u00a0How to use the FFT and Matlab\u2019s pwelch function for signal and noise simulations and measurements\u00a0\u00bb. </p><p>[2] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70\u201373. <a href=\"https://doi.org/10.1109/TAU.1967.1161901\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1109/TAU.1967.1161901</span></a></p><p>[3] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <span style=\" font-style:italic;\">Sleep Medicine Reviews</span>, <span style=\" font-style:italic;\">54</span>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1016/j.smrv.2020.101353</span></a></p></body></html>", None))
     # retranslateUi
 

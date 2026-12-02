@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'Ui_BslVarStep.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.0
+## Created by: Qt User Interface Compiler version 6.8.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -24,7 +24,7 @@ class Ui_BslVarStep(object):
     def setupUi(self, BslVarStep):
         if not BslVarStep.objectName():
             BslVarStep.setObjectName(u"BslVarStep")
-        BslVarStep.resize(900, 700)
+        BslVarStep.resize(900, 796)
         self.verticalLayout = QVBoxLayout(BslVarStep)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -325,8 +325,8 @@ class Ui_BslVarStep(object):
         self.thresholds_tip_label.setText(QCoreApplication.translate("BslVarStep", u"<b>Fewer false positives</b>, especially with large delta waves. Raise the threshold, for example to 5.", None))
         self.filter_warning_label.setText(QCoreApplication.translate("BslVarStep", u"<b>The bandpass filter changes the low frequencies</b><br/>The low cutoff of \"Filter EEG signals\" changes the power below 0.4 Hz. Keep the low frequencies to detect the baseline variations.", None))
         self.about_baseline_title_label.setText(QCoreApplication.translate("BslVarStep", u"About the baseline variation detector", None))
-        self.about_baseline_label.setText(QCoreApplication.translate("BslVarStep", u"<b>How the power is computed</b><br/>\u2022 Before the power is computed, the signal is low-pass filtered at 0.4\u00a0Hz. The filter is a Butterworth filter of order 10, applied forward and backward (no phase distortion).<br/>\u2022 The power of the band below 0.4\u00a0Hz is computed by integrating the power spectral density, estimated with Welch's method [1].<br/>\u2022 The power is computed on 8\u00a0s windows with a 4\u00a0s step.<br/><br/><b>Fixed threshold (mean + x SD)</b><br/>\u2022 The power is log-transformed (log10) to reduce its skewness and bring it closer to a normal distribution.<br/>\u2022 Artifacts make the distribution of the power right-skewed. So it is modeled with a three-component Gaussian mixture model (GMM).<br/>\u2022 The threshold is the mean of the main Gaussian component plus a multiple of its standard deviation (SD). The main Gaussian component is the one with the largest weight. \"Fixed threshold\" is the multiple.<br/>\u2022 A window is flagged when log10(power below 0.4\u00a0Hz) "
-                        "&gt; mean + threshold \u00d7 SD.<br/>\u2022 The distribution is computed from all the selected channels of the recording. Excluding a channel with a poor signal changes the threshold of the other channels.", None))
-        self.references_label.setText(QCoreApplication.translate("BslVarStep", u"[1] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <i>Sleep Medicine Reviews</i>, <i>54</i>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\">https://doi.org/10.1016/j.smrv.2020.101353</a>", None))
+        self.about_baseline_label.setText(QCoreApplication.translate("BslVarStep", u"<html><head/><body><p><span style=\" font-weight:700;\">How the power is computed</span><br/>Before the power is computed, the signal is low-pass filtered at 0.4\u00a0Hz. The filter is a Butterworth filter of order 10, applied forward and backward (no phase distortion). The power of the band below 0.4\u00a0Hz is computed by integrating the power spectral density [1], estimated using Welch's method [2], following sleep EEG spectral analysis recommendations [3]. The power is computed on 8\u00a0s windows with a 4\u00a0s step.<br/><br/><span style=\" font-weight:700;\">Fixed threshold (mean + x SD)</span><br/>The power is log-transformed (log10) to reduce its skewness and bring it closer to a normal distribution. Artifacts make the distribution of the power right-skewed. So it is modeled with a three-component Gaussian mixture model (GMM). The threshold is the mean of the main Gaussian component plus a multiple of its standard deviation (SD). The main Gaussian component is the one with the largest weight. &quot;Fi"
+                        "xed threshold&quot; is the multiple. A window is flagged when log10(power below 0.4\u00a0Hz) &gt; mean + threshold \u00d7 SD.</p><p><span style=\" font-style:italic;\">*The distribution is computed from all the selected channels of the recording. Excluding a channel with a poor signal changes the threshold of the other channels.</span></p></body></html>", None))
+        self.references_label.setText(QCoreApplication.translate("BslVarStep", u"<html><head/><body><p>[1] Hanspeter Schmid, H.S. (2012) \u00ab\u00a0How to use the FFT and Matlab\u2019s pwelch function for signal and noise simulations and measurements\u00a0\u00bb. </p><p>[2] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70\u201373. <a href=\"https://doi.org/10.1109/TAU.1967.1161901\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1109/TAU.1967.1161901</span></a></p><p>[3] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <span style=\" font-style:italic;\">Sleep Medicine Reviews</span>, <span style=\" font-style:italic;\">54</span>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1016/j.smrv.2020.101353</span></a></p></body></html>", None))
     # retranslateUi
 

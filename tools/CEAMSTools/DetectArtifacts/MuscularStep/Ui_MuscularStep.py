@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'Ui_MuscularStep.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.0
+## Created by: Qt User Interface Compiler version 6.8.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -24,7 +24,7 @@ class Ui_MuscularStep(object):
     def setupUi(self, MuscularStep):
         if not MuscularStep.objectName():
             MuscularStep.setObjectName(u"MuscularStep")
-        MuscularStep.resize(900, 700)
+        MuscularStep.resize(900, 818)
         self.verticalLayout = QVBoxLayout(MuscularStep)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -194,12 +194,12 @@ class Ui_MuscularStep(object):
 
         self.EEG_lineEdit = QLineEdit(self.thresholds_card)
         self.EEG_lineEdit.setObjectName(u"EEG_lineEdit")
-        self.EEG_lineEdit.setMaximumSize(QSize(110, 16777215))
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.EEG_lineEdit.sizePolicy().hasHeightForWidth())
         self.EEG_lineEdit.setSizePolicy(sizePolicy)
+        self.EEG_lineEdit.setMaximumSize(QSize(110, 16777215))
         self.EEG_lineEdit.setFont(font3)
 
         self.thresholds_grid.addWidget(self.EEG_lineEdit, 0, 1, 1, 1)
@@ -217,9 +217,9 @@ class Ui_MuscularStep(object):
 
         self.EMG_lineEdit = QLineEdit(self.thresholds_card)
         self.EMG_lineEdit.setObjectName(u"EMG_lineEdit")
-        self.EMG_lineEdit.setMaximumSize(QSize(110, 16777215))
         sizePolicy.setHeightForWidth(self.EMG_lineEdit.sizePolicy().hasHeightForWidth())
         self.EMG_lineEdit.setSizePolicy(sizePolicy)
+        self.EMG_lineEdit.setMaximumSize(QSize(110, 16777215))
         self.EMG_lineEdit.setFont(font3)
 
         self.thresholds_grid.addWidget(self.EMG_lineEdit, 1, 1, 1, 1)
@@ -237,9 +237,9 @@ class Ui_MuscularStep(object):
 
         self.both_lineEdit = QLineEdit(self.thresholds_card)
         self.both_lineEdit.setObjectName(u"both_lineEdit")
-        self.both_lineEdit.setMaximumSize(QSize(110, 16777215))
         sizePolicy.setHeightForWidth(self.both_lineEdit.sizePolicy().hasHeightForWidth())
         self.both_lineEdit.setSizePolicy(sizePolicy)
+        self.both_lineEdit.setMaximumSize(QSize(110, 16777215))
         self.both_lineEdit.setFont(font3)
 
         self.thresholds_grid.addWidget(self.both_lineEdit, 2, 1, 1, 1)
@@ -382,8 +382,9 @@ class Ui_MuscularStep(object):
         self.thresholds_rule_label.setText(QCoreApplication.translate("MuscularStep", u"A window is an artifact when A is exceeded, or when B and C are both exceeded.", None))
         self.thresholds_tip_label.setText(QCoreApplication.translate("MuscularStep", u"<b>Fewer false positives</b>, especially during spindles, alpha waves or beta bursts. Raise A first. You can also raise B and C, especially when the EMG channel is unstable or very sensitive.", None))
         self.about_muscle_title_label.setText(QCoreApplication.translate("MuscularStep", u"About the muscle artifact detector", None))
-        self.about_muscle_label.setText(QCoreApplication.translate("MuscularStep", u"<b>How the power is computed</b><br/>\u2022 The EEG is filtered at 0.3\u201330\u00a0Hz and downsampled to 64\u00a0Hz [1]. The filter is a Butterworth filter of order 6, applied forward and backward (no phase delay).<br/>\u2022 The power of the myogenic activity (20.25\u201332\u00a0Hz) is computed by integrating the power spectral density, estimated with Welch's method [2].<br/>\u2022 The power is computed on 4\u00a0s windows with a 2\u00a0s step, a finer time resolution than in [1].<br/><br/><b>Thresholds (\u00d7 the baseline median)</b><br/>\u2022 The baseline is the 3\u00a0min around the window. The power of each window is compared to the median power of its baseline.<br/>\u2022 (A) High threshold on the EEG. A window is an artifact when its EEG power &gt; A \u00d7 the baseline median.<br/>\u2022 (B and C) With the EMG. A smaller increase on the EEG is also an artifact when the EMG increases too. A window is an artifact when its EMG power &gt; B \u00d7 the median of the EMG baseline and its EEG power &gt; C "
-                        "\u00d7 the baseline median.<br/>\u2022 The use of the EMG is new, not in the original publication [1].", None))
-        self.references_label.setText(QCoreApplication.translate("MuscularStep", u"[1] Brunner, D. P., Vasko, R. C., Detka, C. S., Monahan, J. P., Reynolds, C. F., III, &amp; Kupfer, D. J. (1996). Muscle artifacts in the sleep EEG: Automated detection and effect on all-night EEG power spectra. <i>Journal of Sleep Research</i>, <i>5</i>(3), 155\u2013164. <a href=\"https://doi.org/10.1046/j.1365-2869.1996.00009.x\">https://doi.org/10.1046/j.1365-2869.1996.00009.x</a><br/>[2] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <i>Sleep Medicine Reviews</i>, <i>54</i>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\">https://doi.org/10.1016/j.smrv.2020.101353</a>", None))
+        self.about_muscle_label.setText(QCoreApplication.translate("MuscularStep", u"<html><head/><body><p><span style=\" font-weight:700;\">How the power is computed</span><br/>The EEG is filtered at 0.3\u201330\u00a0Hz and downsampled to 64\u00a0Hz [1]. The filter is a Butterworth filter of order 6, applied forward and backward (no phase delay).  The power of the myogenic activity (20.25\u201332\u00a0Hz) is computed by integrating the power spectral density [2], estimated using Welch's method [3], following sleep EEG spectral analysis recommendations [4]. The power is computed on 4\u00a0s windows with a 2\u00a0s step, a finer time resolution than in [1].<br/><br/><span style=\" font-weight:700;\">Thresholds (\u00d7 the baseline median)</span><br/>The baseline is the 3\u00a0min around the window. The power of each window is compared to the median power of its baseline. </p><p>\u2022 (A) High threshold on the EEG. A window is an artifact when its EEG power &gt; A \u00d7 the baseline median.<br/>\u2022 (B and C) With the EMG. A smaller increase on the EEG is also an artifact when the EMG increa"
+                        "ses too. A window is an artifact when its EMG power &gt; B \u00d7 the median of the EMG baseline and its EEG power &gt; C \u00d7 the baseline median.<br/></p><p><span style=\" font-style:italic;\">*The use of the EMG is new, not in the original publication [1].</span></p></body></html>", None))
+        self.references_label.setText(QCoreApplication.translate("MuscularStep", u"<html><head/><body><p>[1] Brunner, D. P., Vasko, R. C., Detka, C. S., Monahan, J. P., Reynolds, C. F., III, &amp; Kupfer, D. J. (1996). Muscle artifacts in the sleep EEG: Automated detection and effect on all-night EEG power spectra. <span style=\" font-style:italic;\">Journal of Sleep Research</span>, <span style=\" font-style:italic;\">5</span>(3), 155\u2013164. <a href=\"https://doi.org/10.1046/j.1365-2869.1996.00009.x\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1046/j.1365-2869.1996.00009.x</span></a><br/></p><p>[2] Hanspeter Schmid, H.S. (2012) \u00ab\u00a0How to use the FFT and Matlab\u2019s pwelch function for signal and noise simulations and measurements\u00a0\u00bb. </p><p>[3] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70\u201373. <a href=\"https://doi.org/10.1109/TAU.1967.1161901\"><span style="
+                        "\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1109/TAU.1967.1161901</span></a></p><p>[4] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <span style=\" font-style:italic;\">Sleep Medicine Reviews</span>, <span style=\" font-style:italic;\">54</span>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1016/j.smrv.2020.101353</span></a></p></body></html>", None))
     # retranslateUi
 

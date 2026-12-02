@@ -6,7 +6,7 @@
     "item_author": "",
     "item_description": "Detect artifacts.",
     "tool_params": {
-        "tool_version": "2.8.3",
+        "tool_version": "2.9.0",
         "tool_label": "Detect EEG Artifacts",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -16,11 +16,21 @@
                 "name": "Artifact",
                 "description": "For details on EEG artifact detection, see <strong>Step 5 - Detectors Settings</strong>.",
                 "custom_step_name": "ArtIntroStepPL",
-                "show_index": false
+                "show_index": false,
+                "configs": {
+                    "label": "Common settings:",
+                    "list": [
+                        {
+                            "name": "Sleep Cycles",
+                            "description": "",
+                            "module_id": "f79b13a3-4fe3-4385-bc99-cad844551903"
+                        }
+                    ]
+                }
             },
             {
                 "name": "Input Files",
-                "description":"Add the PSG files and select their channels, then fill the EEG and EMG aliases. Write NA in the EMG alias when there is no EMG channel.",
+                "description": "Add the PSG files and select their channels, then fill the EEG and EMG aliases. Write NA in the EMG alias when there is no EMG channel.",
                 "custom_step_name": "InputFilesArtStep",
                 "show_index": true
             },
@@ -81,6 +91,22 @@
                         }
                     ]
                 }
+            },
+            {
+                "name": "Output Files",
+                "description": "Optionally, export a cohort report and one artifact characteristics file per recording.",
+                "custom_step_name": "OutputFilesStep",
+                "show_index": true,
+                "configs": {
+                    "label": "Optional settings:",
+                    "list": [
+                        {
+                            "name": "Hours and Cycles",
+                            "description": "Define the maximum number of hours and cycles to report.",
+                            "custom_step_name": "HoursCyclesStep"
+                        }
+                    ]
+                }
             }
         ]
     },
@@ -98,6 +124,215 @@
     "process_params": {
         "subgraph_params": {},
         "nodes": [
+            {
+                "cls": "ArtifactDetails",
+                "name": "ArtifactDetails",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Artifact Details",
+                "module_category": "Events Utilities",
+                "module_options": {},
+                "inputs": {
+                    "recording_path": {
+                        "name": "recording_path",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "64feff16-15d2-4acf-b2e5-195412e476ba": "filename"
+                        }
+                    },
+                    "subject_info": {
+                        "name": "subject_info",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "64feff16-15d2-4acf-b2e5-195412e476ba": "subject_info"
+                        }
+                    },
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d5bec732-c479-4928-aea5-75484116f972": "signals"
+                        }
+                    },
+                    "artifact_events": {
+                        "name": "artifact_events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "42772d40-9212-42e0-a80f-d71d6188618d": "splitted_events"
+                        }
+                    },
+                    "stages_cycles": {
+                        "name": "stages_cycles",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "f79b13a3-4fe3-4385-bc99-cad844551903": "events_out"
+                        }
+                    },
+                    "detection_periods": {
+                        "name": "detection_periods",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d7196198-e2f9-432c-9134-c825e7a19193": "sleep_stage_events"
+                        }
+                    },
+                    "events": {
+                        "name": "events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "64feff16-15d2-4acf-b2e5-195412e476ba": "events"
+                        }
+                    },
+                    "excluded_groups": {
+                        "name": "excluded_groups",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "1ca62f34-13cd-495a-bde8-18b8bdb86ad2": "constant"
+                        }
+                    },
+                    "excluded_names": {
+                        "name": "excluded_names",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "a5a8203b-2d73-4989-9ec3-d55d2a9cef5e": "constant"
+                        }
+                    },
+                    "report_constants": {
+                        "name": "report_constants",
+                        "value": "{'N_CYCLES': 6, 'N_HOURS': 9}",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "sleep_cycle_param": {
+                        "name": "sleep_cycle_param",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "f79b13a3-4fe3-4385-bc99-cad844551903": "parameters_cycle"
+                        }
+                    },
+                    "artifact_parameters": {
+                        "name": "artifact_parameters",
+                        "value": "{}",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "cohort_filename": {
+                        "name": "cohort_filename",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "export_artifacts": {
+                        "name": "export_artifacts",
+                        "value": "False",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {},
+                "module": "CEAMSModules.ArtifactDetails",
+                "identifier": "d960b844-0e61-4c0a-a583-65fa1d716377",
+                "activation_state": "deactivated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                },
+                "pos_x": -0.9691202785306245,
+                "pos_y": -1590.4892562746843
+            },
+            {
+                "cls": "SleepCyclesDelimiter",
+                "name": "SleepCyclesDelimiter",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Sleep Cycles Delimiter",
+                "module_category": "Hypnogram Analysis",
+                "module_options": {},
+                "inputs": {
+                    "events_in": {
+                        "name": "events_in",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "64feff16-15d2-4acf-b2e5-195412e476ba": "sleep_stages"
+                        }
+                    },
+                    "parameters": {
+                        "name": "parameters",
+                        "value": "{'defined_option': 'Aeschbach 1993', 'Include_SOREMP': '1', 'Include_last_incompl': '1', 'Include_all_incompl': '1', 'dur_ends_REMP': '15', 'NREM_min_len_first': '15.0', 'NREM_min_len_mid_last': '15.0', 'NREM_min_len_val_last': '5.0', 'REM_min_len_first': '0.5', 'REM_min_len_mid': '5', 'REM_min_len_last': '0.5', 'mv_end_REMP': '1', 'sleep_stages': 'N2, N3, N4, R', 'details': '<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\\n<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\\np, li { white-space: pre-wrap; }\\nhr { height: 1px; border-width: 0; }\\nli.unchecked::marker { content: \"\\\\2610\"; }\\nli.checked::marker { content: \"\\\\2612\"; }\\n</style></head><body style=\" font-family:\\'Inter\\'; font-size:16px; font-weight:400; font-style:normal;\">\\n<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Adjust options based on [1].</p>\\n<p style=\" margin-top:8px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">NREM-REMS cycles were defined [...] by the succession of a NREMS episode of at least 15 min duration and a REMS episode of at least 5 min duration. No minimal duration of the REMS episode was required for the completion of the first and last cycle. NREMS episodes were defined as the time interval between the first occurrence of stage 2 and the first occurrence of REMS within a cycle. Consequently REMS episodes were defined as the time intervals between two consecutive NREMS episodes or the time interval between the last NREMS episode and the final awakening. Thus occasional stage 1 epochs between REMS and stage 2 were included in the REMS episode. The reasons for selecting this criterion were the similarity of the EEG in REMS and stage 1, the better delimitation of cycle onset by using stage 2 instead of stage 1, and the fact that the initiation of cycle 1 with stage 2 corresponds to a frequently used criterion of sleep onset.</p></body></html>'}",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "label": {
+                        "name": "label",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "events_out": {
+                        "name": "events_out",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "stages_cycles"
+                            ]
+                        }
+                    },
+                    "events_cycles": {
+                        "name": "events_cycles",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "parameters_cycle": {
+                        "name": "parameters_cycle",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "sleep_cycle_param"
+                            ]
+                        }
+                    },
+                    "sleep_cycles_epoch": {
+                        "name": "sleep_cycles_epoch",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "REM_period_epoch": {
+                        "name": "REM_period_epoch",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "cycle_labelled": {
+                        "name": "cycle_labelled",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "module": "CEAMSModules.SleepCyclesDelimiter",
+                "identifier": "f79b13a3-4fe3-4385-bc99-cad844551903",
+                "activation_state": "deactivated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                },
+                "pos_x": -1849.4076483901167,
+                "pos_y": -1196.2325233064876
+            },
             {
                 "cls": "Constant",
                 "name": "Constant",
@@ -134,8 +369,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": -675.0,
-                "pos_y": 286.0
+                "pos_x": -606.4673219380745,
+                "pos_y": 278.6572130647937
             },
             {
                 "cls": "Constant",
@@ -465,6 +700,9 @@
                         "connections": {
                             "11d7f510-1e1b-454b-9634-1b595a591f14": [
                                 "new_events"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "artifact_events"
                             ]
                         }
                     }
@@ -522,8 +760,8 @@
                 },
                 "module": "CEAMSModules.Resample",
                 "identifier": "6811f2a9-3fb5-4f59-b5cc-676783df242e",
-                "pos_x": -650.25,
-                "pos_y": -479.0,
+                "pos_x": -639.362900977436,
+                "pos_y": -538.8790446241028,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -573,8 +811,8 @@
                 },
                 "module": "CEAMSModules.Resample",
                 "identifier": "f8842465-f541-4e7d-937d-f06e79d49332",
-                "pos_x": -640.5,
-                "pos_y": -674.75,
+                "pos_x": -167.07616315156938,
+                "pos_y": -824.2698843257505,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -776,8 +1014,8 @@
                 },
                 "module": "CEAMSModules.ResetSignalArtefact",
                 "identifier": "08d5b1a6-1549-4ac3-9b2f-c84840a632d2",
-                "pos_x": -382.83924847955757,
-                "pos_y": -170.62399847955737,
+                "pos_x": -226.19312719515642,
+                "pos_y": -165.72880718941983,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -871,8 +1109,8 @@
                 },
                 "module": "CEAMSModules.EventCombine",
                 "identifier": "6bfed91a-5298-4b49-a82c-36bdc3c908a7",
-                "pos_x": 1707.0624503599593,
-                "pos_y": 975.7146011806508,
+                "pos_x": 1509.2967222384025,
+                "pos_y": 1116.696110336612,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -1101,8 +1339,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "2ced22e1-d8b3-433d-a391-3825a8c78e9a",
-                "pos_x": 1061.9090018571808,
-                "pos_y": 717.2783354831816,
+                "pos_x": 1054.076695792961,
+                "pos_y": 779.9367839969423,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -1331,8 +1569,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "28ae29a0-a8bb-4c74-b8de-ede9f8a80a73",
-                "pos_x": 1035.0,
-                "pos_y": -445.0,
+                "pos_x": 1036.9580765160547,
+                "pos_y": -589.8976621880711,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -1406,14 +1644,17 @@
                         "connections": {
                             "442598c7-8780-42c1-97fe-51e33f061379": [
                                 "constant"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "detection_periods"
                             ]
                         }
                     }
                 },
                 "module": "CEAMSModules.SleepStageEvents",
                 "identifier": "d7196198-e2f9-432c-9134-c825e7a19193",
-                "pos_x": -1242.3612066247917,
-                "pos_y": 491.0127439564841,
+                "pos_x": -1633.976509835795,
+                "pos_y": 559.5454220184096,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -1468,6 +1709,9 @@
                             ],
                             "ad758888-3ded-4fb2-b55f-8b564448fec8": [
                                 "constant"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "recording_path"
                             ]
                         }
                     },
@@ -1494,6 +1738,9 @@
                         "connections": {
                             "f523d21a-0782-47f0-88d8-372ebbccead5": [
                                 "constant"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "events"
                             ]
                         }
                     },
@@ -1507,6 +1754,9 @@
                             ],
                             "8b9ceb12-694f-4289-a611-d46e85b57cb5": [
                                 "sleep_stages"
+                            ],
+                            "f79b13a3-4fe3-4385-bc99-cad844551903": [
+                                "events_in"
                             ]
                         }
                     },
@@ -1514,13 +1764,17 @@
                         "name": "subject_info",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {}
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "subject_info"
+                            ]
+                        }
                     }
                 },
                 "module": "CEAMSModules.PSGReader",
                 "identifier": "64feff16-15d2-4acf-b2e5-195412e476ba",
-                "pos_x": -2555.7916266914053,
-                "pos_y": -793.6550903717447,
+                "pos_x": -2312.6464151874725,
+                "pos_y": -829.9454204469586,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -1753,6 +2007,9 @@
                         "connections": {
                             "e58f1d51-195c-40a7-93bc-549321ecf3fd": [
                                 "signals"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "signals"
                             ]
                         }
                     }
@@ -1954,8 +2211,8 @@
                 },
                 "module": "CEAMSModules.Constant",
                 "identifier": "5735d952-68c6-441e-8da8-938c62f70449",
-                "pos_x": 2003.7539711444797,
-                "pos_y": -336.8185788405886,
+                "pos_x": 2077.4687041097573,
+                "pos_y": -53.30037512798094,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -2049,8 +2306,8 @@
                 },
                 "module": "CEAMSModules.AliasSignals",
                 "identifier": "5c8ac587-706e-4071-9ff8-889a177b0e3c",
-                "pos_x": -1696.2707619534244,
-                "pos_y": -677.7584953064861,
+                "pos_x": -918.9143850795833,
+                "pos_y": -822.6561574945571,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -2103,8 +2360,8 @@
                 },
                 "module": "CEAMSModules.AliasSignals",
                 "identifier": "90bdfbdf-9f29-4e1d-a6d3-4b14dd1972f9",
-                "pos_x": -1933.7593411502578,
-                "pos_y": -513.7107356266845,
+                "pos_x": -1902.4301168933775,
+                "pos_y": -535.2495773032897,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -2178,8 +2435,8 @@
                 },
                 "module": "CEAMSModules.FilterSignal",
                 "identifier": "b5fc288d-302d-4ab0-8124-e8fef65c63e1",
-                "pos_x": -412.1074802510555,
-                "pos_y": 492.8959789106997,
+                "pos_x": -532.0396668594251,
+                "pos_y": 519.819531006456,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -2253,8 +2510,8 @@
                 },
                 "module": "CEAMSModules.FilterSignal",
                 "identifier": "97d5a68e-7113-46a4-9177-6e2fc8bbb6b8",
-                "pos_x": -863.4393002174036,
-                "pos_y": -479.2414324946378,
+                "pos_x": -852.5522011948394,
+                "pos_y": -539.1204771187405,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -2328,8 +2585,8 @@
                 },
                 "module": "CEAMSModules.FilterSignal",
                 "identifier": "2071b3de-85ce-4cdd-a573-4871e1d77cfd",
-                "pos_x": -858.9418976389934,
-                "pos_y": -676.1785908357008,
+                "pos_x": -389.86489385955554,
+                "pos_y": -827.9436717020948,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -2942,8 +3199,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "787ab295-8f3b-4a76-91b6-4d0303261d73",
-                "pos_x": 1033.5377842649686,
-                "pos_y": 112.41528445419897,
+                "pos_x": 1037.4539372970785,
+                "pos_y": 63.46337155282356,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -3077,8 +3334,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "55ca6e02-e2b3-469e-b5f9-a878d1b3ec2c",
-                "pos_x": 1031.2332446886637,
-                "pos_y": -166.72486067051756,
+                "pos_x": 1035.1493977207742,
+                "pos_y": -268.5448395053784,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -3352,8 +3609,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "bb852d74-45b5-4bd3-9e8b-73ae5ef93f7f",
-                "pos_x": -677.7430808382396,
-                "pos_y": -42.58675533135698,
+                "pos_x": -670.4850148231968,
+                "pos_y": -66.17546988024597,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -3761,8 +4018,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "ea6060df-a4da-4ec1-a75c-399ece7a3c1b",
-                "pos_x": -42.308224953942386,
-                "pos_y": 493.8314244144909,
+                "pos_x": -47.20341624407992,
+                "pos_y": 532.9929547355912,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -3898,8 +4155,8 @@
                 },
                 "module": "CEAMSModules.SpectralDetector",
                 "identifier": "060cb108-2c37-4fc9-9e89-83b777133d01",
-                "pos_x": 392.63029939416765,
-                "pos_y": -306.32983079930125,
+                "pos_x": 390.6722228781126,
+                "pos_y": -263.25214744609093,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -4260,8 +4517,8 @@
                 },
                 "module": "CEAMSModules.Stft",
                 "identifier": "35feabd9-b55a-437d-9103-d5ca044a0dc5",
-                "pos_x": -63.851326626488,
-                "pos_y": 137.01793575669677,
+                "pos_x": -34.48017888566278,
+                "pos_y": 34.218918663808495,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -4341,8 +4598,8 @@
                 },
                 "module": "CEAMSModules.Stft",
                 "identifier": "9f5b5bca-82d9-449c-a93b-59fc406cd38b",
-                "pos_x": -243.27150593855552,
-                "pos_y": 490.68324514507424,
+                "pos_x": -304.4613970652748,
+                "pos_y": 522.5019885309682,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -4735,8 +4992,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": -1690.25,
-                "pos_y": -561.0
+                "pos_x": -1510.1069605229386,
+                "pos_y": -496.38347497018435
             },
             {
                 "cls": "FilterEvents",
@@ -4875,8 +5132,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": -324.0,
-                "pos_y": -499.0
+                "pos_x": -222.38707578940145,
+                "pos_y": -491.7419339849572
             },
             {
                 "cls": "Constant",
@@ -4904,6 +5161,9 @@
                         "connections": {
                             "1f6f8dc5-755c-47d6-b365-aa5afca9ca57": [
                                 "artefact_name"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "excluded_names"
                             ]
                         }
                     }
@@ -4914,8 +5174,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": -548.0,
-                "pos_y": -214.0
+                "pos_x": -555.2580660150428,
+                "pos_y": -241.21774755641033
             },
             {
                 "cls": "Constant",
@@ -4943,6 +5203,9 @@
                         "connections": {
                             "1f6f8dc5-755c-47d6-b365-aa5afca9ca57": [
                                 "artefact_group"
+                            ],
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": [
+                                "excluded_groups"
                             ]
                         }
                     }
@@ -4953,8 +5216,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": -549.0,
-                "pos_y": -311.0
+                "pos_x": -554.4435495112821,
+                "pos_y": -347.2903300752137
             }
         ]
     }

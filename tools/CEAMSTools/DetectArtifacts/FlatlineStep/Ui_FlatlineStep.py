@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'Ui_FlatlineStep.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.0
+## Created by: Qt User Interface Compiler version 6.8.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -312,7 +312,7 @@ class Ui_FlatlineStep(object):
         self.thresholds_rule_label.setText(QCoreApplication.translate("FlatlineStep", u"A window is a flatline when its power (1\u201364 Hz) is below the threshold.", None))
         self.thresholds_tip_label.setText(QCoreApplication.translate("FlatlineStep", u"<b>Fewer false positives.</b> Lower the threshold, for example to 0.01, especially for low-amplitude signals in stage R. You can also turn the detector off in \"Detectors Settings\".", None))
         self.about_flatline_title_label.setText(QCoreApplication.translate("FlatlineStep", u"About the flatline detector", None))
-        self.about_flatline_label.setText(QCoreApplication.translate("FlatlineStep", u"\u2022 The power of the 1\u201364\u00a0Hz band is computed by integrating the power spectral density, estimated with Welch's method [1].<br/>\u2022 The power is computed on 6\u00a0s windows with a 3\u00a0s step.", None))
-        self.references_label.setText(QCoreApplication.translate("FlatlineStep", u"[1] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <i>Sleep Medicine Reviews</i>, <i>54</i>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\">https://doi.org/10.1016/j.smrv.2020.101353</a>", None))
+        self.about_flatline_label.setText(QCoreApplication.translate("FlatlineStep", u"<html><head/><body><p>\u2022 The power of the 1\u201364\u00a0Hz band is computed by integrating the power spectral density [1], estimated using Welch's method [2], following sleep EEG spectral analysis recommendations [3].<br/>\u2022 The power is computed on 6\u00a0s windows with a 3\u00a0s step.</p></body></html>", None))
+        self.references_label.setText(QCoreApplication.translate("FlatlineStep", u"<html><head/><body><p>[1] Hanspeter Schmid, H.S. (2012) \u00ab\u00a0How to use the FFT and Matlab\u2019s pwelch function for signal and noise simulations and measurements\u00a0\u00bb. </p><p>[2] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70\u201373. <a href=\"https://doi.org/10.1109/TAU.1967.1161901\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1109/TAU.1967.1161901</span></a></p><p>[3] Cox, R., &amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. <span style=\" font-style:italic;\">Sleep Medicine Reviews</span>, <span style=\" font-style:italic;\">54</span>, Article 101353. <a href=\"https://doi.org/10.1016/j.smrv.2020.101353\"><span style=\" text-decoration: underline; color:#003e92;\">https://doi.org/10.1016/j.smrv.2020.101353</span></a></p></body></html>", None))
     # retranslateUi
 

@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -122,8 +122,7 @@
             <number>10</number>
            </property>
            <item>
-            <widget class="QLabel" name="label_2">
-        </widget>
+            <widget class="QLabel" name="label_2"/>
            </item>
            <item>
             <widget class="QLabel" name="illustration_caption_label">
@@ -282,7 +281,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>When the group and name are common to all the detectors, edit them in "Detectors Settings".</string>
+                <string>When the group and name are common to all the detectors, edit them in &quot;Detectors Settings&quot;.</string>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
@@ -408,7 +407,7 @@
              <item>
               <widget class="QLabel" name="thresholds_tip_label">
                <property name="text">
-                <string>&lt;b&gt;Fewer false positives.&lt;/b&gt; Lower the threshold, for example to 0.01, especially for low-amplitude signals in stage R. You can also turn the detector off in "Detectors Settings".</string>
+                <string>&lt;b&gt;Fewer false positives.&lt;/b&gt; Lower the threshold, for example to 0.01, especially for low-amplitude signals in stage R. You can also turn the detector off in &quot;Detectors Settings&quot;.</string>
                </property>
                <property name="textFormat">
                 <enum>Qt::TextFormat::RichText</enum>
@@ -446,7 +445,7 @@
           <item>
            <widget class="QLabel" name="about_flatline_label">
             <property name="text">
-             <string>• The power of the 1–64 Hz band is computed by integrating the power spectral density, estimated with Welch's method [1].&lt;br/&gt;• The power is computed on 6 s windows with a 3 s step.</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;• The power of the 1–64 Hz band is computed by integrating the power spectral density [1], estimated using Welch's method [2], following sleep EEG spectral analysis recommendations [3].&lt;br/&gt;• The power is computed on 6 s windows with a 3 s step.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
@@ -494,7 +493,7 @@
                </font>
               </property>
               <property name="text">
-               <string>[1] Cox, R., &amp;amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. &lt;i&gt;Sleep Medicine Reviews&lt;/i&gt;, &lt;i&gt;54&lt;/i&gt;, Article 101353. &lt;a href="https://doi.org/10.1016/j.smrv.2020.101353"&gt;https://doi.org/10.1016/j.smrv.2020.101353&lt;/a&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;[1] Hanspeter Schmid, H.S. (2012) « How to use the FFT and Matlab’s pwelch function for signal and noise simulations and measurements ». &lt;/p&gt;&lt;p&gt;[2] Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15(2), 70–73. &lt;a href=&quot;https://doi.org/10.1109/TAU.1967.1161901&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1109/TAU.1967.1161901&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;[3] Cox, R., &amp;amp; Fell, J. (2020). Analyzing human sleep EEG: A methodological primer with code implementation. &lt;span style=&quot; font-style:italic;&quot;&gt;Sleep Medicine Reviews&lt;/span&gt;, &lt;span style=&quot; font-style:italic;&quot;&gt;54&lt;/span&gt;, Article 101353. &lt;a href=&quot;https://doi.org/10.1016/j.smrv.2020.101353&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#003e92;&quot;&gt;https://doi.org/10.1016/j.smrv.2020.101353&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="textFormat">
                <enum>Qt::TextFormat::RichText</enum>
@@ -548,9 +547,9 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
- <connections />
+ <connections/>
  <slots>
   <slot>on_choose()</slot>
   <slot>on_input_format_changed()</slot>
