@@ -43,10 +43,15 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
         self._view = node.create_settings_view()
         self._view.title_label.setText('Output Files')
         self._view.title_label.show()
+        self._view.subtitle_label.setText(
+            'Choose optional reports and settings for artifact annotations and channel exclusion.'
+        )
         self._exclusion_widget = QtWidgets.QWidget(self._view.content_widget)
         self._exclusion_view = Ui_ChannelExclusion()
         self._exclusion_view.setupUi(self._exclusion_widget)
         self._view.content_layout.addWidget(self._exclusion_widget)
+        self._view.checkBox_cohort_file.toggled.connect(self._set_exclusion_available)
+        self._set_exclusion_available(self._view.checkBox_cohort_file.isChecked())
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self._view)
@@ -96,6 +101,11 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
         stages_id = 'd7196198-e2f9-432c-9134-c825e7a19193'
         for field in ('stages', 'in_cycle', 'exclude_nremp', 'exclude_remp'):
             self._parameter_topics[f'{stages_id}.{field}'] = f'selection_{field}'
+
+    def _set_exclusion_available(self, enabled):
+        if not enabled:
+            self._exclusion_view.exclude_channels_checkBox.setChecked(False)
+        self._exclusion_view.exclude_channels_checkBox.setEnabled(enabled)
 
     def _add_parameters(self, prefix, identifier, fields):
         self._parameter_topics[f'{identifier}.get_activation_state'] = f'{prefix}_activation_state'

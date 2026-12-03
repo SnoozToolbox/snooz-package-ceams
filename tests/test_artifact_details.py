@@ -733,33 +733,65 @@ class OutputFilesTests(unittest.TestCase):
     def tearDown(self):
         self.step.close()
 
-    def test_channel_exclusion_preview_defaults_and_does_not_change_processing(self):
-        preview = self.step._exclusion_view
-        self.assertIn('not saved', preview.exclusion_preview_label.text())
-        self.assertFalse(preview.exclude_channels_checkBox.isChecked())
-        self.assertFalse(preview.exclusion_settings.isEnabled())
-        self.assertEqual(preview.threshold_spinBox.value(), 10)
-        self.assertEqual(preview.cycles_lineEdit.text(), '1, 2')
+    def test_channel_exclusion_requires_cohort_report(self):
+        exclusion = self.step._exclusion_view
+        self.assertFalse(exclusion.exclude_channels_checkBox.isEnabled())
+        self.assertFalse(exclusion.exclude_channels_checkBox.isChecked())
+        self.assertFalse(exclusion.exclusion_settings.isEnabled())
+        self.assertEqual(exclusion.threshold_spinBox.value(), 10)
+        self.assertEqual(exclusion.cycles_lineEdit.text(), '1, 2')
         self.assertEqual(
-            [preview.stage_w_checkBox.isChecked(), preview.stage_n1_checkBox.isChecked(),
-             preview.stage_n2_checkBox.isChecked(), preview.stage_n3_checkBox.isChecked(),
-             preview.stage_r_checkBox.isChecked(), preview.stage_unscored_checkBox.isChecked(),
-             preview.stage_n2n3_checkBox.isChecked(), preview.stage_nrem_checkBox.isChecked()],
+            [exclusion.stage_w_checkBox.isChecked(), exclusion.stage_n1_checkBox.isChecked(),
+             exclusion.stage_n2_checkBox.isChecked(), exclusion.stage_n3_checkBox.isChecked(),
+             exclusion.stage_r_checkBox.isChecked(), exclusion.stage_unscored_checkBox.isChecked(),
+             exclusion.stage_n2n3_checkBox.isChecked(), exclusion.stage_nrem_checkBox.isChecked()],
             [False, False, True, False, False, False, False, False],
         )
-        preview.exclude_channels_checkBox.setChecked(True)
-        self.assertTrue(preview.exclusion_settings.isEnabled())
-        preview.stage_n2n3_checkBox.setChecked(True)
-        preview.stage_nrem_checkBox.setChecked(True)
-        self.assertTrue(preview.stage_n2n3_checkBox.isChecked())
-        self.assertTrue(preview.stage_nrem_checkBox.isChecked())
-        preview.threshold_spinBox.setValue(20)
-        preview.cycles_lineEdit.setText('2, 4')
-        self.step.on_apply_settings()
-        self.assertEqual(self.bus.nodes[DETAILS_ID]['activation_state'], 'deactivated')
-        self.assertEqual(self.bus.nodes[CYCLES_ID]['activation_state'], 'deactivated')
-        preview.exclude_channels_checkBox.setChecked(False)
-        self.assertFalse(preview.exclusion_settings.isEnabled())
+        self.step._view.checkBox_artifact_file.setChecked(True)
+        exclusion.exclude_channels_checkBox.click()
+        self.assertFalse(exclusion.exclude_channels_checkBox.isChecked())
+        self.assertFalse(exclusion.exclude_channels_checkBox.isEnabled())
+        self.step._view.checkBox_cohort_file.setChecked(True)
+        self.assertTrue(exclusion.exclude_channels_checkBox.isEnabled())
+        exclusion.exclude_channels_checkBox.click()
+        self.assertTrue(exclusion.exclusion_settings.isEnabled())
+        exclusion.stage_n2n3_checkBox.setChecked(True)
+        exclusion.stage_nrem_checkBox.setChecked(True)
+        self.assertTrue(exclusion.stage_n2n3_checkBox.isChecked())
+        self.assertTrue(exclusion.stage_nrem_checkBox.isChecked())
+        exclusion.threshold_spinBox.setValue(20)
+        exclusion.cycles_lineEdit.setText('2, 4')
+        self.step._view.checkBox_cohort_file.setChecked(False)
+        self.assertFalse(exclusion.exclude_channels_checkBox.isEnabled())
+        self.assertFalse(exclusion.exclude_channels_checkBox.isChecked())
+        self.assertFalse(exclusion.exclusion_settings.isEnabled())
+        self.step._view.checkBox_cohort_file.setChecked(True)
+        self.assertFalse(exclusion.exclude_channels_checkBox.isChecked())
+        self.assertEqual(exclusion.threshold_spinBox.value(), 20)
+        self.assertEqual(exclusion.cycles_lineEdit.text(), '2, 4')
+
+    def test_cohort_help_mark_remains_available_when_exclusion_disabled(self):
+        from commons.tooltip_help_decorator import decorate_tooltip_help_marks
+
+        self.step.show()
+        decorate_tooltip_help_marks(self.step)
+        QtWidgets.QApplication.processEvents()
+        label = self.step._exclusion_view.cohort_required_label
+        mark = label._snooz_help_mark
+        self.assertTrue(mark.isVisible())
+        self.assertTrue(mark.isEnabled())
+        self.assertIs(mark.parentWidget(), label)
+        self.assertGreaterEqual(mark.x(), label.fontMetrics().horizontalAdvance(label.text()))
+        self.assertLessEqual(mark.x() + mark.width(), label.width())
+        self.assertLessEqual(mark.y() + mark.height(), label.height())
+        self.assertIn('Export cohort report', mark.toolTip())
+        self.assertTrue(self.step._exclusion_view.annotation_writing_warning.isVisible())
+        self.assertIn('art_snooz_channel', self.step._exclusion_view.excluded_annotation_help.text())
+
+    def test_loading_cohort_report_enables_channel_exclusion(self):
+        self.bus.nodes[DETAILS_ID]['inputs']['cohort_filename']['value'] = 'cohort.tsv'
+        self.step.load_settings()
+        self.assertTrue(self.step._exclusion_view.exclude_channels_checkBox.isEnabled())
 
     def test_saved_settings_real_thresholds_and_independent_exports(self):
         self.step._view.checkBox_cohort_file.setChecked(True)

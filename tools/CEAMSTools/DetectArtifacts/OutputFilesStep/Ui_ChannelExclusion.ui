@@ -7,6 +7,7 @@
    <property name="topMargin"><number>0</number></property>
    <property name="rightMargin"><number>0</number></property>
    <property name="bottomMargin"><number>0</number></property>
+   <property name="spacing"><number>16</number></property>
    <item>
     <widget class="QFrame" name="exclusion_card">
      <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
@@ -18,17 +19,24 @@
       <property name="rightMargin"><number>10</number></property>
       <property name="bottomMargin"><number>10</number></property>
       <item>
-       <widget class="QCheckBox" name="exclude_channels_checkBox">
-        <property name="font"><font><bold>true</bold></font></property>
-        <property name="text"><string>Automatically exclude highly corrupted channels</string></property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="exclusion_preview_label">
-        <property name="text"><string>Preview only: these settings are not saved and channels are not excluded yet.</string></property>
-        <property name="wordWrap"><bool>true</bool></property>
-        <property name="variant" stdset="0"><string notr="true">help</string></property>
-       </widget>
+       <layout class="QVBoxLayout" name="exclusion_header_layout">
+        <property name="spacing"><number>2</number></property>
+        <item>
+         <widget class="QCheckBox" name="exclude_channels_checkBox">
+          <property name="enabled"><bool>false</bool></property>
+          <property name="font"><font><bold>true</bold></font></property>
+          <property name="text"><string>Automatically exclude highly corrupted channels</string></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="cohort_required_label">
+          <property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+          <property name="toolTip"><string>To enable automatic channel exclusion, select "Export cohort report" and choose a cohort report file.</string></property>
+          <property name="text"><string>Cohort report required</string></property>
+          <property name="variant" stdset="0"><string notr="true">help</string></property>
+         </widget>
+        </item>
+       </layout>
       </item>
       <item>
        <widget class="QWidget" name="exclusion_settings" native="true">
@@ -41,7 +49,7 @@
          <property name="bottomMargin"><number>0</number></property>
          <item>
           <widget class="QLabel" name="exclusion_rule_label">
-           <property name="text"><string>For each selected stage, a channel meets the exclusion criterion when its artifact percentage reaches the threshold over the entire analyzed recording or in any selected cycle.</string></property>
+           <property name="text"><string>For each selected stage, a channel meets the exclusion criterion when its artifact percentage reaches the threshold over the entire analyzed recording or in any selected cycle. The percentage uses only periods selected for artifact detection, excluding previously selected invalid events.</string></property>
            <property name="wordWrap"><bool>true</bool></property>
            <property name="variant" stdset="0"><string notr="true">help</string></property>
           </widget>
@@ -95,7 +103,32 @@
            <property name="variant" stdset="0"><string notr="true">help</string></property>
           </widget>
          </item>
+         <item>
+          <widget class="QFrame" name="annotation_writing_warning">
+           <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+           <property name="variant" stdset="0"><string notr="true">warning</string></property>
+           <layout class="QHBoxLayout" name="annotation_writing_layout">
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>10</number></property>
+            <item>
+             <widget class="QLabel" name="annotation_writing_help">
+              <property name="text"><string>&lt;b&gt;Artifact annotations&lt;/b&gt;&lt;br/&gt;New artifact annotations replace existing annotations with the same group and name in each processed recording, on all channels, including those not selected. If no new annotations have that label, existing annotations are kept. Groups and names are configured in Detectors Settings or individual detector settings.</string></property>
+              <property name="wordWrap"><bool>true</bool></property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
         </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="excluded_annotation_help">
+        <property name="text"><string>Excluded channels are marked with group and name art_snooz_channel. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+        <property name="variant" stdset="0"><string notr="true">help</string></property>
        </widget>
       </item>
      </layout>

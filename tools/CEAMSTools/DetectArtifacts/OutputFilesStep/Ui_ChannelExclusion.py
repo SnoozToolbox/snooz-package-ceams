@@ -24,6 +24,7 @@ class Ui_ChannelExclusion(object):
         if not ChannelExclusion.objectName():
             ChannelExclusion.setObjectName(u"ChannelExclusion")
         self.exclusion_container = QVBoxLayout(ChannelExclusion)
+        self.exclusion_container.setSpacing(16)
         self.exclusion_container.setObjectName(u"exclusion_container")
         self.exclusion_container.setContentsMargins(0, 0, 0, 0)
         self.exclusion_card = QFrame(ChannelExclusion)
@@ -34,20 +35,27 @@ class Ui_ChannelExclusion(object):
         self.exclusion_layout.setSpacing(10)
         self.exclusion_layout.setObjectName(u"exclusion_layout")
         self.exclusion_layout.setContentsMargins(10, 10, 10, 10)
+        self.exclusion_header_layout = QVBoxLayout()
+        self.exclusion_header_layout.setSpacing(2)
+        self.exclusion_header_layout.setObjectName(u"exclusion_header_layout")
         self.exclude_channels_checkBox = QCheckBox(self.exclusion_card)
         self.exclude_channels_checkBox.setObjectName(u"exclude_channels_checkBox")
+        self.exclude_channels_checkBox.setEnabled(False)
         font = QFont()
         font.setBold(True)
         self.exclude_channels_checkBox.setFont(font)
 
-        self.exclusion_layout.addWidget(self.exclude_channels_checkBox)
+        self.exclusion_header_layout.addWidget(self.exclude_channels_checkBox)
 
-        self.exclusion_preview_label = QLabel(self.exclusion_card)
-        self.exclusion_preview_label.setObjectName(u"exclusion_preview_label")
-        self.exclusion_preview_label.setWordWrap(True)
-        self.exclusion_preview_label.setProperty(u"variant", u"help")
+        self.cohort_required_label = QLabel(self.exclusion_card)
+        self.cohort_required_label.setObjectName(u"cohort_required_label")
+        self.cohort_required_label.setMinimumSize(QSize(0, 30))
+        self.cohort_required_label.setProperty(u"variant", u"help")
 
-        self.exclusion_layout.addWidget(self.exclusion_preview_label)
+        self.exclusion_header_layout.addWidget(self.cohort_required_label)
+
+
+        self.exclusion_layout.addLayout(self.exclusion_header_layout)
 
         self.exclusion_settings = QWidget(self.exclusion_card)
         self.exclusion_settings.setObjectName(u"exclusion_settings")
@@ -171,8 +179,31 @@ class Ui_ChannelExclusion(object):
 
         self.exclusion_settings_layout.addWidget(self.cycles_help_label)
 
+        self.annotation_writing_warning = QFrame(self.exclusion_settings)
+        self.annotation_writing_warning.setObjectName(u"annotation_writing_warning")
+        self.annotation_writing_warning.setFrameShape(QFrame.NoFrame)
+        self.annotation_writing_warning.setProperty(u"variant", u"warning")
+        self.annotation_writing_layout = QHBoxLayout(self.annotation_writing_warning)
+        self.annotation_writing_layout.setObjectName(u"annotation_writing_layout")
+        self.annotation_writing_layout.setContentsMargins(14, 10, 14, 10)
+        self.annotation_writing_help = QLabel(self.annotation_writing_warning)
+        self.annotation_writing_help.setObjectName(u"annotation_writing_help")
+        self.annotation_writing_help.setWordWrap(True)
+
+        self.annotation_writing_layout.addWidget(self.annotation_writing_help)
+
+
+        self.exclusion_settings_layout.addWidget(self.annotation_writing_warning)
+
 
         self.exclusion_layout.addWidget(self.exclusion_settings)
+
+        self.excluded_annotation_help = QLabel(self.exclusion_card)
+        self.excluded_annotation_help.setObjectName(u"excluded_annotation_help")
+        self.excluded_annotation_help.setWordWrap(True)
+        self.excluded_annotation_help.setProperty(u"variant", u"help")
+
+        self.exclusion_layout.addWidget(self.excluded_annotation_help)
 
 
         self.exclusion_container.addWidget(self.exclusion_card)
@@ -190,8 +221,11 @@ class Ui_ChannelExclusion(object):
 
     def retranslateUi(self, ChannelExclusion):
         self.exclude_channels_checkBox.setText(QCoreApplication.translate("ChannelExclusion", u"Automatically exclude highly corrupted channels", None))
-        self.exclusion_preview_label.setText(QCoreApplication.translate("ChannelExclusion", u"Preview only: these settings are not saved and channels are not excluded yet.", None))
-        self.exclusion_rule_label.setText(QCoreApplication.translate("ChannelExclusion", u"For each selected stage, a channel meets the exclusion criterion when its artifact percentage reaches the threshold over the entire analyzed recording or in any selected cycle.", None))
+#if QT_CONFIG(tooltip)
+        self.cohort_required_label.setToolTip(QCoreApplication.translate("ChannelExclusion", u"To enable automatic channel exclusion, select \"Export cohort report\" and choose a cohort report file.", None))
+#endif // QT_CONFIG(tooltip)
+        self.cohort_required_label.setText(QCoreApplication.translate("ChannelExclusion", u"Cohort report required", None))
+        self.exclusion_rule_label.setText(QCoreApplication.translate("ChannelExclusion", u"For each selected stage, a channel meets the exclusion criterion when its artifact percentage reaches the threshold over the entire analyzed recording or in any selected cycle. The percentage uses only periods selected for artifact detection, excluding previously selected invalid events.", None))
         self.threshold_label.setText(QCoreApplication.translate("ChannelExclusion", u"Artifact threshold", None))
         self.threshold_unit_label.setText(QCoreApplication.translate("ChannelExclusion", u"%", None))
         self.stages_label.setText(QCoreApplication.translate("ChannelExclusion", u"Sleep stages", None))
@@ -212,6 +246,8 @@ class Ui_ChannelExclusion(object):
         self.cycles_label.setText(QCoreApplication.translate("ChannelExclusion", u"Sleep cycles", None))
         self.cycles_lineEdit.setText(QCoreApplication.translate("ChannelExclusion", u"1, 2", None))
         self.cycles_help_label.setText(QCoreApplication.translate("ChannelExclusion", u"Enter cycle numbers separated by commas, for example: 1, 2, 4.", None))
+        self.annotation_writing_help.setText(QCoreApplication.translate("ChannelExclusion", u"<b>Artifact annotations</b><br/>New artifact annotations replace existing annotations with the same group and name in each processed recording, on all channels, including those not selected. If no new annotations have that label, existing annotations are kept. Groups and names are configured in Detectors Settings or individual detector settings.", None))
+        self.excluded_annotation_help.setText(QCoreApplication.translate("ChannelExclusion", u"Excluded channels are marked with group and name art_snooz_channel. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.", None))
         pass
     # retranslateUi
 
