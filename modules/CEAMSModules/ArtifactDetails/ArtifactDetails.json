@@ -27,9 +27,12 @@
             "sleep_cycle_param": {"name": "sleep_cycle_param", "value": "", "connections": {}, "sub_plugs": {}},
             "artifact_parameters": {"name": "artifact_parameters", "value": "{}", "connections": {}, "sub_plugs": {}},
             "cohort_filename": {"name": "cohort_filename", "value": "", "connections": {}, "sub_plugs": {}},
-            "export_artifacts": {"name": "export_artifacts", "value": "False", "connections": {}, "sub_plugs": {}}
+            "export_artifacts": {"name": "export_artifacts", "value": "False", "connections": {}, "sub_plugs": {}},
+            "channel_exclusion": {"name": "channel_exclusion", "value": "{'enabled': False, 'threshold': 10.0, 'stages': ['N2'], 'cycles': '1, 2'}", "connections": {}, "sub_plugs": {}}
         },
-        "outputs": {},
+        "outputs": {
+            "channel_exclusion_events": {"name": "channel_exclusion_events", "value": "", "connections": {}, "sub_plugs": {}}
+        },
         "module": "CEAMSModules.ArtifactDetails"
     }
 }

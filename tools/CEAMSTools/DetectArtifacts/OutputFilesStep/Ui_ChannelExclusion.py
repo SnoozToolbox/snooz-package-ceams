@@ -245,9 +245,9 @@ class Ui_ChannelExclusion(object):
         self.stage_unscored_checkBox.setText(QCoreApplication.translate("ChannelExclusion", u"Unscored", None))
         self.cycles_label.setText(QCoreApplication.translate("ChannelExclusion", u"Sleep cycles", None))
         self.cycles_lineEdit.setText(QCoreApplication.translate("ChannelExclusion", u"1, 2", None))
-        self.cycles_help_label.setText(QCoreApplication.translate("ChannelExclusion", u"Enter cycle numbers separated by commas, for example: 1, 2, 4.", None))
+        self.cycles_help_label.setText(QCoreApplication.translate("ChannelExclusion", u"Enter cycle numbers separated by commas, up to the report limit set in Hours and Cycles. Leave blank to use only the total for each selected stage.", None))
         self.annotation_writing_help.setText(QCoreApplication.translate("ChannelExclusion", u"<b>Artifact annotations</b><br/>New artifact annotations replace existing annotations with the same group and name in each processed recording, on all channels, including those not selected. If no new annotations have that label, existing annotations are kept. Groups and names are configured in Detectors Settings or individual detector settings.", None))
-        self.excluded_annotation_help.setText(QCoreApplication.translate("ChannelExclusion", u"Excluded channels are marked with group and name art_snooz_channel. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.", None))
+        self.excluded_annotation_help.setText(QCoreApplication.translate("ChannelExclusion", u"Excluded channels are marked with group and name art_snooz_channel. This label is reserved and cannot be used for artifact annotations. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.", None))
         pass
     # retranslateUi
 

@@ -8,6 +8,9 @@ from CEAMSTools.SpindleDetectionA7.HoursCyclesStep.Ui_HoursCyclesStep import Ui_
 from commons.BaseStepView import BaseStepView
 
 
+REPORT_CYCLE_LIMIT_TOPIC = 'd960b844-0e61-4c0a-a583-65fa1d716377.get_report_cycle_limit'
+
+
 class HoursCyclesStep(BaseStepView, Ui_HoursCyclesStep, QtWidgets.QWidget):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -22,6 +25,13 @@ class HoursCyclesStep(BaseStepView, Ui_HoursCyclesStep, QtWidgets.QWidget):
         self.spinBox_hours.setValue(9)
         self._constants_topic = 'd960b844-0e61-4c0a-a583-65fa1d716377.report_constants'
         self.report_constants = None
+        self._pub_sub_manager.subscribe(self, REPORT_CYCLE_LIMIT_TOPIC)
+
+    def on_topic_update(self, topic, message, sender):
+        if topic == REPORT_CYCLE_LIMIT_TOPIC:
+            sender.on_topic_response(topic, self.spinBox_cycles.value(), self)
+        else:
+            super().on_topic_update(topic, message, sender)
 
     def load_settings(self):
         self._pub_sub_manager.publish(self, self._constants_topic, 'ping')

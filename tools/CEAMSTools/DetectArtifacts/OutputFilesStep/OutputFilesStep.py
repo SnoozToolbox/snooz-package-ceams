@@ -1,12 +1,14 @@
-"""Optional cohort and event exports for DetectArtifacts.
+"""Optional reports and channel exclusion for DetectArtifacts."""
 
-2.9.1: Preview channel exclusion settings without changing processing.
-"""
+import ast
 
 from qtpy import QtWidgets
 
 from commons.BaseStepView import BaseStepView
+from widgets.WarningDialog import WarningDialog
 from flowpipe.ActivationState import ActivationState
+from CEAMSModules.ArtifactDetails.ChannelExclusion import LABEL, parse_settings, validate_cycles
+from CEAMSTools.DetectArtifacts.HoursCyclesStep.HoursCyclesStep import REPORT_CYCLE_LIMIT_TOPIC
 from CEAMSTools.DetectArtifacts.OutputFilesStep.Ui_ChannelExclusion import Ui_ChannelExclusion
 
 
@@ -52,6 +54,11 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
         self._view.content_layout.addWidget(self._exclusion_widget)
         self._view.checkBox_cohort_file.toggled.connect(self._set_exclusion_available)
         self._set_exclusion_available(self._view.checkBox_cohort_file.isChecked())
+        self._exclusion_topic = f'{DETAILS_ID}.channel_exclusion'
+        self._pub_sub_manager.subscribe(self, self._exclusion_topic)
+        self._constants_topic = f'{DETAILS_ID}.report_constants'
+        self._pub_sub_manager.subscribe(self, self._constants_topic)
+        self._report_cycle_limit = None
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self._view)
@@ -114,9 +121,25 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
 
     def load_settings(self):
         self._view.load_settings()
+        self._pub_sub_manager.publish(self, self._exclusion_topic, 'ping')
 
     def on_topic_response(self, topic, message, sender):
-        if topic in self._parameter_topics:
+        if topic == REPORT_CYCLE_LIMIT_TOPIC:
+            self._report_cycle_limit = message
+        elif topic == self._constants_topic:
+            constants = ast.literal_eval(message) if isinstance(message, str) else message
+            self._report_cycle_limit = int(constants['N_CYCLES'])
+        elif topic == self._exclusion_topic:
+            settings, _ = parse_settings(message)
+            view = self._exclusion_view
+            view.threshold_spinBox.setValue(settings['threshold'])
+            view.cycles_lineEdit.setText(settings['cycles'])
+            for stage, checkbox in self._stage_controls().items():
+                checkbox.setChecked(stage in settings['stages'])
+            view.exclude_channels_checkBox.setChecked(
+                settings['enabled'] and self._view.checkBox_cohort_file.isChecked()
+            )
+        elif topic in self._parameter_topics:
             column = self._parameter_topics[topic]
             if column == 'power_line_frequency':
                 try:
@@ -128,22 +151,70 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
                 message = int(low_freq + 1)
             self._parameters[column] = message
 
+    def _stage_controls(self):
+        view = self._exclusion_view
+        return {
+            'W': view.stage_w_checkBox, 'N1': view.stage_n1_checkBox,
+            'N2': view.stage_n2_checkBox, 'N3': view.stage_n3_checkBox,
+            'N2N3': view.stage_n2n3_checkBox, 'NREM': view.stage_nrem_checkBox,
+            'R': view.stage_r_checkBox, 'Unscored': view.stage_unscored_checkBox,
+        }
+
+    def _exclusion_settings(self):
+        view = self._exclusion_view
+        settings, cycles = parse_settings({
+            'enabled': view.exclude_channels_checkBox.isChecked(),
+            'threshold': view.threshold_spinBox.value(),
+            'stages': [stage for stage, checkbox in self._stage_controls().items() if checkbox.isChecked()],
+            'cycles': view.cycles_lineEdit.text(),
+        })
+        if cycles:
+            # Run validation precedes Apply: use the current sub-step value.
+            self._report_cycle_limit = None
+            self._pub_sub_manager.publish(self, REPORT_CYCLE_LIMIT_TOPIC, 'ping')
+            if self._report_cycle_limit is None:
+                self._pub_sub_manager.publish(self, self._constants_topic, 'ping')
+            if self._report_cycle_limit is None:
+                raise RuntimeError('Cannot read the artifact report cycle limit.')
+            validate_cycles(cycles, self._report_cycle_limit)
+        return settings
+
     def on_validate_settings(self):
-        return self._view.on_validate_settings()
+        if not self._view.on_validate_settings():
+            return False
+        try:
+            self._exclusion_settings()
+        except ValueError as error:
+            WarningDialog(str(error))
+            return False
+        return True
 
     def on_apply_settings(self):
+        exclusion = self._exclusion_settings()
         self._view.on_apply_settings()
+        self._pub_sub_manager.publish(self, self._exclusion_topic, repr(exclusion))
         enabled = self._view.checkBox_cohort_file.isChecked() or self._view.checkBox_artifact_file.isChecked()
         state = ActivationState.ACTIVATED if enabled else ActivationState.DEACTIVATED
+        # This is the last step: all detector sub-steps have applied their settings.
+        self._parameters = {}
+        topics = {
+            topic: column for topic, column in self._parameter_topics.items()
+            if enabled or 'event_group' in column or 'event_name' in column
+        }
+        for topic in topics:
+            message = None if topic.endswith('.get_activation_state') else 'ping'
+            self._pub_sub_manager.publish(self, topic, message)
+        missing = set(topics.values()) - self._parameters.keys()
+        if missing:
+            raise RuntimeError(f"Cannot collect artifact report parameters: {sorted(missing)}")
+        for key, group in self._parameters.items():
+            if group == LABEL and key.endswith('event_group'):
+                name_key = key[:-len('group')] + 'name'
+                names = [value for column, value in self._parameters.items()
+                         if column == name_key or column.startswith(name_key + '_')]
+                if LABEL in names:
+                    raise RuntimeError(f'The group and name {LABEL} are reserved for channel exclusions.')
         if enabled:
-            # This is the last step: all detector sub-steps have applied their settings.
-            self._parameters = {}
-            for topic in self._parameter_topics:
-                message = None if topic.endswith('.get_activation_state') else 'ping'
-                self._pub_sub_manager.publish(self, topic, message)
-            missing = set(self._parameter_topics.values()) - self._parameters.keys()
-            if missing:
-                raise RuntimeError(f"Cannot collect artifact report parameters: {sorted(missing)}")
             self._pub_sub_manager.publish(self, f'{DETAILS_ID}.artifact_parameters', repr(self._parameters))
         for identifier in (DETAILS_ID, CYCLES_ID):
             self._pub_sub_manager.publish(self, f'{identifier}.activation_state_change', state)

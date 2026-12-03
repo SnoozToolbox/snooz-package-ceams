@@ -395,6 +395,12 @@ class SpectralDetector(SciNode):
                 if len(tot_win_act)>3:
                     # Remove nan from the tot_win_act (possible when run after the Reset Signal Artifact )
                     tot_win_act = tot_win_act[~np.isnan(tot_win_act)]
+                    if len(tot_win_act) < max(2, self._n_gauss_components):
+                        raise NodeRuntimeException(
+                            self.identifier, "psds",
+                            "Not enough valid spectral windows remain after excluding invalid events "
+                            "to fit the Gaussian mixture."
+                        )
                     # The weights favorize one gaussien if only one component is needed.
                     def_weights_gauss = np.ones((self._n_gauss_components,1))
                     def_weights_gauss = def_weights_gauss*10**(-10)

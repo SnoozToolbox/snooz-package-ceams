@@ -98,7 +98,7 @@
          <item>
           <widget class="QLabel" name="cycles_help_label">
            <property name="font"><font><pointsize>10</pointsize></font></property>
-           <property name="text"><string>Enter cycle numbers separated by commas, for example: 1, 2, 4.</string></property>
+           <property name="text"><string>Enter cycle numbers separated by commas, up to the report limit set in Hours and Cycles. Leave blank to use only the total for each selected stage.</string></property>
            <property name="wordWrap"><bool>true</bool></property>
            <property name="variant" stdset="0"><string notr="true">help</string></property>
           </widget>
@@ -126,7 +126,7 @@
       </item>
       <item>
        <widget class="QLabel" name="excluded_annotation_help">
-        <property name="text"><string>Excluded channels are marked with group and name art_snooz_channel. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.</string></property>
+        <property name="text"><string>Excluded channels are marked with group and name art_snooz_channel. This label is reserved and cannot be used for artifact annotations. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.</string></property>
         <property name="wordWrap"><bool>true</bool></property>
         <property name="variant" stdset="0"><string notr="true">help</string></property>
        </widget>

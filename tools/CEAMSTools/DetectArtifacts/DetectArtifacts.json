@@ -236,9 +236,26 @@
                         "value": "False",
                         "sub_plugs": {},
                         "connections": {}
+                    },
+                    "channel_exclusion": {
+                        "name": "channel_exclusion",
+                        "value": "{'enabled': False, 'threshold': 10.0, 'stages': ['N2'], 'cycles': '1, 2'}",
+                        "sub_plugs": {},
+                        "connections": {}
                     }
                 },
-                "outputs": {},
+                "outputs": {
+                    "channel_exclusion_events": {
+                        "name": "channel_exclusion_events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": [
+                                "events2"
+                            ]
+                        }
+                    }
+                },
                 "module": "CEAMSModules.ArtifactDetails",
                 "identifier": "d960b844-0e61-4c0a-a583-65fa1d716377",
                 "activation_state": "deactivated",
@@ -698,8 +715,8 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "11d7f510-1e1b-454b-9634-1b595a591f14": [
-                                "new_events"
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": [
+                                "events1"
                             ],
                             "d960b844-0e61-4c0a-a583-65fa1d716377": [
                                 "artifact_events"
@@ -1818,7 +1835,7 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "42772d40-9212-42e0-a80f-d71d6188618d": "splitted_events"
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": "events"
                         }
                     },
                     "events_to_remove": {
@@ -1845,6 +1862,101 @@
                 "identifier": "11d7f510-1e1b-454b-9634-1b595a591f14",
                 "pos_x": 1800.0324558539064,
                 "pos_y": -1221.1173567625,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "EventCombine",
+                "name": "EventCombine",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Artifacts and channel exclusions",
+                "module_category": "",
+                "module_options": null,
+                "inputs": {
+                    "events1": {
+                        "name": "events1",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "42772d40-9212-42e0-a80f-d71d6188618d": "splitted_events"
+                        }
+                    },
+                    "event1_name": {
+                        "name": "event1_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "events2": {
+                        "name": "events2",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": "channel_exclusion_events"
+                        }
+                    },
+                    "event2_name": {
+                        "name": "event2_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "channel1_name": {
+                        "name": "channel1_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "channel2_name": {
+                        "name": "channel2_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "behavior": {
+                        "name": "behavior",
+                        "value": "append",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "new_event_group": {
+                        "name": "new_event_group",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "new_event_name": {
+                        "name": "new_event_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "new_event_chan": {
+                        "name": "new_event_chan",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "events": {
+                        "name": "events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "11d7f510-1e1b-454b-9634-1b595a591f14": [
+                                "new_events"
+                            ]
+                        }
+                    }
+                },
+                "module": "CEAMSModules.EventCombine",
+                "identifier": "9fc526c1-399b-4efb-82da-86bfb5f918eb",
+                "pos_x": 1800,
+                "pos_y": -1005,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"

@@ -8,11 +8,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from flowpipe import SciNode, InputPlug
+from flowpipe import SciNode, InputPlug, OutputPlug
 from commons.NodeInputException import NodeInputException
 from commons.NodeRuntimeException import NodeRuntimeException
 from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import EVENT_DESCRIPTIONS, write_info_file
 from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import compute_quality_stats
+from CEAMSModules.ArtifactDetails.ChannelExclusion import (
+    LABEL, EVENT_COLUMNS, make_events, parse_settings, validate_cycles,
+)
 from CEAMSModules.PSGReader import commons
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 from CEAMSModules.SleepReport import SleepReport
@@ -71,9 +74,18 @@ class ArtifactDetails(SciNode):
             Whether to export one TSV of individual artifact characteristics
             per recording. String values "True" and "False" are also accepted.
             At least one of the cohort and individual exports must be enabled.
+        "channel_exclusion": dict or str
+            Dictionary or Python literal with enabled (bool), threshold (0-100),
+            stages (list of stage labels) and cycles (comma-separated positive
+            cycle numbers). Requires a cohort report when enabled. Empty cycles
+            use only stage totals. Cycle numbers cannot exceed N_CYCLES.
 
     Outputs:
-        No output plugs. The cohort TSV contains one row per selected EEG
+        "channel_exclusion_events": pandas DataFrame
+            New full-channel exclusions plus existing annotations of the same
+            group/name on all channels, for replacement by PSGWriter. Empty
+            when no new exclusions are needed.
+        The cohort TSV contains one row per selected EEG
         channel, with analyzed and artifact durations and percentages by stage,
         cycle and clock hour, plus event-level summary measures. Overlapping
         artifact time is counted once in the duration and percentage statistics.
@@ -92,9 +104,10 @@ class ArtifactDetails(SciNode):
             'stages_cycles', 'detection_periods', 'events',
             'excluded_groups', 'excluded_names', 'report_constants',
             'sleep_cycle_param', 'artifact_parameters', 'cohort_filename',
-            'export_artifacts',
+            'export_artifacts', 'channel_exclusion',
         ):
             InputPlug(name, self)
+        OutputPlug('channel_exclusion_events', self)
 
     def _input_error(self, plug, message):
         self._log_manager.log(self.identifier, message)
@@ -241,8 +254,14 @@ class ArtifactDetails(SciNode):
     def compute(self, recording_path, subject_info, signals, artifact_events,
                 stages_cycles, detection_periods, events, excluded_groups,
                 excluded_names, report_constants, sleep_cycle_param, artifact_parameters,
-                cohort_filename, export_artifacts):
+                cohort_filename, export_artifacts, channel_exclusion=None):
 
+        try:
+            exclusion, exclusion_cycles = parse_settings(channel_exclusion)
+        except ValueError as error:
+            self._input_error('channel_exclusion', str(error))
+        if exclusion['enabled'] and not cohort_filename:
+            self._input_error('channel_exclusion', 'Automatic channel exclusion requires a cohort report.')
         if isinstance(export_artifacts, str) and export_artifacts in ('True', 'False'):
             export_artifacts = export_artifacts == 'True'
         if not isinstance(export_artifacts, bool):
@@ -261,6 +280,8 @@ class ArtifactDetails(SciNode):
         required = {'group', 'name', 'channels', 'start_sec', 'duration_sec'}
         if not isinstance(artifact_events, pd.DataFrame) or not required.issubset(artifact_events.columns):
             self._input_error('artifact_events', "Artifact events must contain group, name, channels, start_sec and duration_sec.")
+        if ((artifact_events['group'] == LABEL) & (artifact_events['name'] == LABEL)).any():
+            self._input_error('artifact_events', f'The group and name {LABEL} are reserved for channel exclusions.')
         for channel in artifact_events['channels']:
             if not isinstance(channel, str) or not channel.strip() or ',' in channel:
                 self._input_error('artifact_events', f"Each artifact must have exactly one channel: {channel!r}.")
@@ -287,8 +308,19 @@ class ArtifactDetails(SciNode):
             max_hours = int(hour_value)
         except (KeyError, TypeError, ValueError) as error:
             self._input_error('report_constants', f"Invalid report constants: {error}")
+        try:
+            validate_cycles(exclusion_cycles, max_cycles)
+        except ValueError as error:
+            self._input_error('channel_exclusion', str(error))
         sleep_cycle_param = self._parameters(sleep_cycle_param, 'sleep_cycle_param')
         artifact_parameters = self._parameters(artifact_parameters, 'artifact_parameters')
+        artifact_parameters = {
+            **artifact_parameters,
+            'channel_exclusion_enabled': exclusion['enabled'],
+            'channel_exclusion_threshold_percent': exclusion['threshold'] if exclusion['enabled'] else '',
+            'channel_exclusion_stages': ', '.join(exclusion['stages']) if exclusion['enabled'] else '',
+            'channel_exclusion_cycles': ', '.join(map(str, exclusion_cycles)) if exclusion['enabled'] else '',
+        }
         try:
             cycle_info = SleepReport.get_sleep_cycle_parameters(self, sleep_cycle_param)
             cycle_info['cyc_def_include_all_incomplete'] = sleep_cycle_param['Include_all_incompl']
@@ -300,6 +332,12 @@ class ArtifactDetails(SciNode):
             events, excluded_groups, excluded_names, max_cycles, max_hours,
             cycle_info, artifact_parameters,
         )
+        new_exclusions = pd.DataFrame(columns=EVENT_COLUMNS)
+        if exclusion['enabled']:
+            try:
+                new_exclusions = make_events(cohort, signals, events, exclusion, exclusion_cycles)
+            except (TypeError, ValueError) as error:
+                self._input_error('channel_exclusion', str(error))
         try:
             if cohort_filename:
                 path = Path(cohort_filename)
@@ -325,4 +363,4 @@ class ArtifactDetails(SciNode):
             message = f"Cannot write artifact reports. Check the output path and whether the file is open: {error}"
             self._log_manager.log(self.identifier, message)
             raise NodeRuntimeException(self.identifier, 'ArtifactDetails', message) from error
-        return {}
+        return {'channel_exclusion_events': new_exclusions}

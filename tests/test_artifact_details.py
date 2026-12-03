@@ -16,12 +16,17 @@ import pandas as pd
 from qtpy import QtWidgets
 
 from commons.NodeInputException import NodeInputException
+from commons.NodeRuntimeException import NodeRuntimeException
 from CEAMSModules.AliasSignals import AliasSignals
 from CEAMSModules.ArtifactDetails import ArtifactDetails, ArtifactDetailsSettingsView
+from CEAMSModules.ArtifactDetails.ChannelExclusion import LABEL, make_events
 from CEAMSModules.FilterSignal import FilterSignal
+from CEAMSModules.EventCombine import EventCombine
 from CEAMSModules.PSGReader.SignalModel import SignalModel
+from CEAMSModules.PSGWriter import PSGWriter
 from CEAMSModules.Resample import Resample
 from CEAMSModules.ResetSignalArtefact import ResetSignalArtefact
+from CEAMSModules.SpectralDetector.SpectralDetector import SpectralDetector
 from CEAMSTools.DetectArtifacts.HoursCyclesStep.HoursCyclesStep import HoursCyclesStep
 from CEAMSTools.DetectArtifacts.OutputFilesStep.OutputFilesStep import (
     OutputFilesStep, DETAILS_ID, CYCLES_ID, DETECTORS, EVENT_OUTPUTS,
@@ -449,6 +454,40 @@ class ArtifactDetailsTests(unittest.TestCase):
 
 
 class GraphIntegrationTests(unittest.TestCase):
+    def test_writer_exclusion_connection_with_and_without_reports(self):
+        from ProcessWorker import ProcessWorkerMixin
+        from CEAMSModules.PSGReader.PSGReaderManager import PSGReaderManager
+
+        worker = SimpleNamespace(_managers=SimpleNamespace(
+            pub_sub_manager=Mock(), cache_manager=Mock(), log_manager=Mock(),
+        ))
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled):
+                process = deepcopy(TOOL)
+                for node in process['process_params']['nodes']:
+                    if node['identifier'] in (DETAILS_ID, CYCLES_ID):
+                        node['activation_state'] = 'activated' if enabled else 'deactivated'
+                with patch.object(PSGReaderManager, '_init_readers'):
+                    graph, _ = ProcessWorkerMixin._init_graph(worker, process)
+                writer = next(node for node in graph.nodes if node.__class__ is PSGWriter)
+                combiner = next(node for node in graph.nodes
+                                if node.identifier == '9fc526c1-399b-4efb-82da-86bfb5f918eb')
+                self.assertNotIn('append_events', writer.inputs)
+                self.assertNotIn('append_only_labels', writer.inputs)
+                artifacts = events(('art', 'noise', 0, 1, 'C4'))
+                splitter = next(node for node in graph.nodes
+                                if node.identifier == '42772d40-9212-42e0-a80f-d71d6188618d')
+                splitter.outputs['splitted_events'].value = artifacts
+                expected = artifacts
+                if enabled:
+                    details = next(node for node in graph.nodes if node.identifier == DETAILS_ID)
+                    new_events = events((LABEL, LABEL, 0, 10, 'C3'))
+                    details.outputs['channel_exclusion_events'].value = new_events
+                    expected = pd.concat([artifacts, new_events], ignore_index=True)
+                result = combiner.compute(**{name: plug.value for name, plug in combiner.inputs.items()})
+                combiner.outputs['events'].value = result['events']
+                pd.testing.assert_frame_equal(writer.inputs['new_events'].value, expected, check_dtype=False)
+
     def test_worker_loads_graph_and_delimiter_supplies_report_parameters(self):
         from ProcessWorker import ProcessWorkerMixin
         from CEAMSModules.PSGReader.PSGReaderManager import PSGReaderManager
@@ -503,8 +542,9 @@ class GraphIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(cohort.iloc[0]['cyc_def_option'], 'Aeschbach 1993')
 
-    def test_new_graph_edges_are_reciprocal_and_writer_still_receives_same_events(self):
-        new_ids = {DETAILS_ID, CYCLES_ID, 'e58f1d51-195c-40a7-93bc-549321ecf3fd'}
+    def test_new_graph_edges_are_reciprocal_and_writer_receives_combined_events(self):
+        combine_id = '9fc526c1-399b-4efb-82da-86bfb5f918eb'
+        new_ids = {DETAILS_ID, CYCLES_ID, 'e58f1d51-195c-40a7-93bc-549321ecf3fd', combine_id}
         for source in NODES.values():
             for output, plug in source['outputs'].items():
                 for target, inputs in plug['connections'].items():
@@ -518,7 +558,9 @@ class GraphIntegrationTests(unittest.TestCase):
                 for source, output in plug['connections'].items():
                     self.assertIn(input_name, NODES[source]['outputs'][output]['connections'][target])
         writer = next(node for node in NODES.values() if node['cls'] == 'PSGWriter')
-        self.assertEqual(writer['inputs']['new_events']['connections'], NODES[DETAILS_ID]['inputs']['artifact_events']['connections'])
+        self.assertEqual(writer['inputs']['new_events']['connections'], {combine_id: 'events'})
+        self.assertEqual(NODES[combine_id]['inputs']['events1']['connections'],
+                         NODES[DETAILS_ID]['inputs']['artifact_events']['connections'])
 
     def test_reset_preserves_unmasked_filtered_eeg(self):
         reset_id = 'e58f1d51-195c-40a7-93bc-549321ecf3fd'
@@ -599,18 +641,220 @@ class GraphIntegrationTests(unittest.TestCase):
                 self.assertIs(result['signals'], original)
 
 
+class ChannelExclusionTests(unittest.TestCase):
+    def setUp(self):
+        self.node = ArtifactDetails(graph=None)
+        self.node._log_manager = Mock()
+        self.signals = [signal(channel, [1] * 100, fs=1) for channel in ('C3', 'C4', 'C5', 'C6')]
+        self.stages_cycles = events(
+            ('stage', '2', 0, 100, ''), ('cycle', 'cycle', 0, 20, ''),
+            ('cycle', 'cycle', 20, 10, ''), ('cycle', 'cycle', 30, 10, ''),
+        )
+        self.artifacts = events(
+            ('art', 'noise', 0, 10, 'C3'), ('art', 'noise', 20, 2, 'C4'),
+            ('art', 'noise', 30, 2, 'C5'),
+        )
+        self.existing = events((LABEL, LABEL, 0, 100, 'C6'))
+
+    def run_exclusion(self, settings, path):
+        return self.node.compute(
+            recording_path='', subject_info={'filename': 'sample', 'id1': '', 'id2': ''},
+            signals=self.signals, artifact_events=self.artifacts, stages_cycles=self.stages_cycles,
+            detection_periods=events(('stage', 'run_det', 0, 100, '')),
+            events=self.existing, excluded_groups=LABEL, excluded_names=LABEL,
+            report_constants={'N_CYCLES': 3, 'N_HOURS': 1}, sleep_cycle_param=CYCLES,
+            artifact_parameters={}, cohort_filename=str(path), export_artifacts=False,
+            channel_exclusion=settings,
+        )
+
+    def test_selected_cycles_within_report_and_masked_channel(self):
+        settings = {'enabled': True, 'threshold': 10, 'stages': ['N2'], 'cycles': '2, 3'}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            result = self.run_exclusion(settings, path)
+            cohort = pd.read_csv(path, sep='\t').set_index('chan_label')
+            self.assertEqual(result['channel_exclusion_events']['channels'].tolist(), ['C6', 'C3', 'C4', 'C5'])
+            self.assertEqual(result['channel_exclusion_events']['duration_sec'].tolist(), [100] * 4)
+            self.assertEqual(cohort.loc['C3', 'total_N2_artifact_percent'], 10)
+            self.assertEqual(cohort.loc['C4', 'total_N2_artifact_percent'], 2)
+            self.assertEqual(cohort.loc['C6', 'total_analyzed_sec'], 0)
+            self.assertTrue(pd.isna(cohort.loc['C6', 'total_N2_artifact_percent']))
+            self.assertEqual(cohort.loc['C4', 'cyc2_N2_artifact_percent'], 20)
+            self.assertEqual(cohort.loc['C5', 'cyc3_N2_artifact_percent'], 20)
+            self.assertEqual(cohort.loc['C3', 'channel_exclusion_cycles'], '2, 3')
+            info = pd.read_csv(path.with_name('cohort_info.tsv'), sep='\t').set_index('column')
+            self.assertIn('threshold', info.loc['channel_exclusion_threshold_percent', 'description'])
+            self.run_exclusion({**settings, 'enabled': False}, path)
+            self.assertEqual(len(pd.read_csv(path, sep='\t')), 8)
+
+    def test_empty_cycles_uses_totals_and_exact_threshold(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = self.run_exclusion(
+                {'enabled': True, 'threshold': 10, 'stages': ['N2'], 'cycles': ''},
+                Path(folder) / 'cohort.tsv',
+            )
+        self.assertEqual(result['channel_exclusion_events']['channels'].tolist(), ['C6', 'C3'])
+
+    def test_combined_stages_and_missing_cycle(self):
+        self.stages_cycles = events(
+            ('stage', '2', 0, 50, ''), ('stage', '3', 50, 50, ''),
+            ('cycle', 'cycle', 0, 100, ''),
+        )
+        self.artifacts = events(('art', 'noise', 50, 10, 'C3'))
+        for stage in ('N2N3', 'NREM'):
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as folder:
+                result = self.run_exclusion(
+                    {'enabled': True, 'threshold': 10, 'stages': [stage], 'cycles': '3'},
+                    Path(folder) / 'cohort.tsv',
+                )
+                self.assertEqual(result['channel_exclusion_events']['channels'].tolist(), ['C6', 'C3'])
+
+    def test_cycles_beyond_report_are_rejected_before_computation_or_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            with patch.object(self.node, 'compile_reports') as compile_reports:
+                with self.assertRaisesRegex(NodeInputException, 'report limit'):
+                    self.run_exclusion(
+                        {'enabled': True, 'threshold': 10, 'stages': ['N2'], 'cycles': '4'},
+                        path,
+                    )
+                compile_reports.assert_not_called()
+            self.assertFalse(path.exists())
+
+    def test_zero_threshold_does_not_exclude_missing_data(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = self.run_exclusion(
+                {'enabled': True, 'threshold': 0, 'stages': ['N2'], 'cycles': ''},
+                Path(folder) / 'cohort.tsv',
+            )
+        self.assertEqual(result['channel_exclusion_events']['channels'].tolist(), ['C6', 'C3', 'C4', 'C5'])
+
+    def test_invalid_settings_and_cohort_requirement(self):
+        for settings in (
+            {'enabled': True, 'threshold': 10, 'stages': [], 'cycles': ''},
+            {'enabled': True, 'threshold': 10, 'stages': ['N2'], 'cycles': '1, 0'},
+            {'enabled': True, 'threshold': 101, 'stages': ['N2'], 'cycles': ''},
+        ):
+            with self.subTest(settings=settings), tempfile.TemporaryDirectory() as folder:
+                with self.assertRaises(NodeInputException):
+                    self.run_exclusion(settings, Path(folder) / 'cohort.tsv')
+        with self.assertRaises(NodeInputException):
+            self.node.compute(
+                '', {'filename': 's', 'id1': '', 'id2': ''}, self.signals, self.artifacts,
+                self.stages_cycles, self.stages_cycles, self.existing, '', '',
+                {'N_CYCLES': 1, 'N_HOURS': 1}, CYCLES, {}, '', True,
+                {'enabled': True, 'threshold': 10, 'stages': ['N2'], 'cycles': ''},
+            )
+
+    def test_artifact_label_cannot_replace_channel_exclusions(self):
+        self.artifacts = events((LABEL, LABEL, 0, 10, 'C3'))
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(NodeInputException, 'reserved'):
+                self.run_exclusion({'enabled': False}, Path(folder) / 'cohort.tsv')
+
+    def test_no_new_exclusions_does_not_rewrite_existing_annotations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = self.run_exclusion(
+                {'enabled': True, 'threshold': 100, 'stages': ['N2'], 'cycles': ''},
+                Path(folder) / 'cohort.tsv',
+            )
+        self.assertTrue(result['channel_exclusion_events'].empty)
+
+    def test_existing_full_annotations_are_not_duplicated(self):
+        cohort = pd.DataFrame([
+            {'chan_label': 'C3', 'total_N2_artifact_percent': 20},
+            {'chan_label': 'C4', 'total_N2_artifact_percent': 20},
+        ])
+        previous = events((LABEL, LABEL, 0, 100, 'C3'), (LABEL, LABEL, 0, 20, 'C4'))
+        result = make_events(cohort, self.signals, previous,
+                             {'threshold': 10, 'stages': ['N2']}, [])
+        pd.testing.assert_frame_equal(result.iloc[:2].reset_index(drop=True), previous, check_dtype=False)
+        self.assertEqual(result['channels'].tolist(), ['C3', 'C4', 'C4'])
+        self.assertEqual(result.iloc[-1]['duration_sec'], 100)
+        repeated = make_events(cohort, self.signals, result,
+                               {'threshold': 10, 'stages': ['N2']}, [])
+        self.assertTrue(repeated.empty)
+
+
+class ExclusionWriterTests(unittest.TestCase):
+    def test_external_append_preserves_old_annotations_and_replaces_artifacts(self):
+        with patch.object(sys.modules[PSGWriter.__module__], 'PSGReaderManager') as manager_class:
+            writer = PSGWriter(graph=None)
+        manager = manager_class.return_value
+        manager.open_file.return_value = (True, None)
+        manager.add_event.return_value = True
+        writer._cache_manager = Mock()
+        existing = [
+            {'group': LABEL, 'name': LABEL, 'start_sec': 0, 'duration_sec': 100, 'channels': 'C3'},
+            {'group': LABEL, 'name': LABEL, 'start_sec': 0, 'duration_sec': 100, 'channels': 'C9'},
+            {'group': 'art', 'name': 'noise', 'start_sec': 0, 'duration_sec': 1, 'channels': 'C3'},
+        ]
+        previous = events(*[tuple(event[column] for column in
+                                 ('group', 'name', 'start_sec', 'duration_sec', 'channels'))
+                            for event in existing])
+        def remove(name, group):
+            existing[:] = [event for event in existing if (event['group'], event['name']) != (group, name)]
+        manager.remove_events_by_name.side_effect = remove
+        manager.add_event.side_effect = lambda **event: existing.append(event) or True
+        c4 = signal('C4', [1] * 100, fs=1)
+        c4.montage_index = 4
+        cohort = pd.DataFrame([{'chan_label': 'C4', 'total_N2_artifact_percent': 20}])
+        exclusions = make_events(cohort, [c4], previous, {'threshold': 10, 'stages': ['N2']}, [])
+        combiner = EventCombine(graph=None)
+        combiner._cache_manager = Mock()
+        combined = combiner.compute(events(('art', 'noise', 0, 1, 'C4')), '', exclusions, '',
+                                    '', '', 'append', '', '', '')['events']
+        writer.compute(
+            'sample.edf', 'sample.edf', [c4], combined, [], True, False,
+        )
+        self.assertEqual([event['channels'] for event in existing if event['group'] == LABEL],
+                         ['C3', 'C9', 'C4'])
+        self.assertEqual([(event['channels'], event['duration_sec']) for event in existing
+                          if event['group'] == LABEL], [('C3', 100), ('C9', 100), ('C4', 100)])
+        self.assertEqual({call.args for call in manager.remove_events_by_name.call_args_list},
+                         {('noise', 'art'), (LABEL, LABEL)})
+        before = deepcopy(existing)
+        manager.remove_events_by_name.reset_mock()
+        writer.compute('sample.edf', 'sample.edf', [c4], events(), [], True, False)
+        self.assertEqual(existing, before)
+        manager.remove_events_by_name.assert_not_called()
+
+
+class ExcludedSpectralWindowsTests(unittest.TestCase):
+    def test_too_few_unmasked_windows_raise_explicit_error(self):
+        detector = SpectralDetector(graph=None)
+        detector.activation_state = 'activated'
+        detector._cache_manager = Mock()
+        detector._log_manager = Mock()
+        psd = {'psd': np.ones((10, 2)), 'freq_bins': np.array([1, 2]),
+               'start_time': 0, 'end_time': 10, 'win_step': 1, 'win_len': 1}
+        with patch.object(detector, 'extract_psd_from_event',
+                          return_value=(np.full(10, np.nan), np.arange(10))):
+            with self.assertRaisesRegex(NodeRuntimeException, 'valid spectral windows'):
+                detector.compute(
+                    [psd], 'art', 'noise', '1', '2', '0', '', '', '2',
+                    'x epochs STD', 'above', events(('stage', '2', 0, 10, '')),
+                    '', events(), '',
+                )
+
+
 class GraphBus:
     """Synchronous input-port ping behavior used by Snooz's pub/sub manager."""
 
     def __init__(self):
         self.nodes = deepcopy(NODES)
+        self.subscribers = {}
 
-    def subscribe(self, *args):
-        pass
+    def subscribe(self, subscriber, topic):
+        self.subscribers.setdefault(topic, []).append(subscriber)
 
     def publish(self, sender, topic, message):
         identifier, field = topic.split('.', 1)
-        if field == 'get_activation_state':
+        if field == 'get_report_cycle_limit':
+            for subscriber in self.subscribers.get(topic, []):
+                if subscriber is not sender:
+                    subscriber.on_topic_update(topic, message, sender)
+        elif field == 'get_activation_state':
             sender.on_topic_response(topic, self.nodes[identifier]['activation_state'], self)
         elif field == 'activation_state_change':
             self.nodes[identifier]['activation_state'] = message
@@ -792,6 +1036,94 @@ class OutputFilesTests(unittest.TestCase):
         self.bus.nodes[DETAILS_ID]['inputs']['cohort_filename']['value'] = 'cohort.tsv'
         self.step.load_settings()
         self.assertTrue(self.step._exclusion_view.exclude_channels_checkBox.isEnabled())
+
+    def test_exclusion_settings_round_trip_and_empty_cycles(self):
+        self.step._view.checkBox_cohort_file.setChecked(True)
+        self.step._view.cohort_lineedit.setText('cohort.tsv')
+        view = self.step._exclusion_view
+        view.exclude_channels_checkBox.setChecked(True)
+        view.threshold_spinBox.setValue(12.5)
+        view.stage_nrem_checkBox.setChecked(True)
+        view.cycles_lineEdit.clear()
+        self.assertTrue(self.step.on_validate_settings())
+        self.step.on_apply_settings()
+        saved = ast.literal_eval(self.bus.nodes[DETAILS_ID]['inputs']['channel_exclusion']['value'])
+        self.assertEqual(saved, {'enabled': True, 'threshold': 12.5, 'stages': ['N2', 'NREM'], 'cycles': ''})
+        view.exclude_channels_checkBox.setChecked(False)
+        view.threshold_spinBox.setValue(5)
+        view.stage_nrem_checkBox.setChecked(False)
+        view.cycles_lineEdit.setText('3')
+        self.step.load_settings()
+        self.assertTrue(view.exclude_channels_checkBox.isChecked())
+        self.assertEqual(view.threshold_spinBox.value(), 12.5)
+        self.assertTrue(view.stage_nrem_checkBox.isChecked())
+        self.assertEqual(view.cycles_lineEdit.text(), '')
+
+    def test_invalid_exclusion_settings_are_rejected(self):
+        self.step._view.checkBox_cohort_file.setChecked(True)
+        self.step._view.cohort_lineedit.setText('cohort.tsv')
+        view = self.step._exclusion_view
+        view.exclude_channels_checkBox.setChecked(True)
+        with patch.object(sys.modules[OutputFilesStep.__module__], 'WarningDialog'):
+            view.cycles_lineEdit.setText('1, 0')
+            self.assertFalse(self.step.on_validate_settings())
+            view.cycles_lineEdit.clear()
+            view.stage_n2_checkBox.setChecked(False)
+            self.assertFalse(self.step.on_validate_settings())
+
+    def test_exclusion_cycles_are_limited_by_report_before_run(self):
+        self.step.load_settings()
+        self.step._view.checkBox_cohort_file.setChecked(True)
+        self.step._view.cohort_lineedit.setText('cohort.tsv')
+        view = self.step._exclusion_view
+        view.exclude_channels_checkBox.setChecked(True)
+        view.cycles_lineEdit.setText('1, 2')
+        constants = self.bus.nodes[DETAILS_ID]['inputs']['report_constants']
+        constants['value'] = {'N_CYCLES': 1, 'N_HOURS': 9}
+        with patch.object(sys.modules[OutputFilesStep.__module__], 'WarningDialog') as warning:
+            self.assertFalse(self.step.on_validate_settings())
+            self.assertIn('report limit (1)', warning.call_args.args[0])
+        constants['value'] = "{'N_CYCLES': 2, 'N_HOURS': 9}"
+        self.assertTrue(self.step.on_validate_settings())
+        view.cycles_lineEdit.clear()
+        constants['value'] = {'N_CYCLES': 1, 'N_HOURS': 9}
+        self.assertTrue(self.step.on_validate_settings())
+        view.cycles_lineEdit.setText('99')
+        view.exclude_channels_checkBox.setChecked(False)
+        self.assertTrue(self.step.on_validate_settings())
+
+    def test_exclusion_validation_uses_unapplied_hours_cycles_limit(self):
+        hours_step = HoursCyclesStep(
+            parent_node=None, pub_sub_manager=self.bus,
+            context_manager=SimpleNamespace(topic='context'), process_manager=None,
+            asset_manager=None,
+        )
+        try:
+            hours_step.load_settings()
+            self.step.load_settings()
+            self.step._view.checkBox_cohort_file.setChecked(True)
+            self.step._view.cohort_lineedit.setText('cohort.tsv')
+            self.step._exclusion_view.exclude_channels_checkBox.setChecked(True)
+            self.step._exclusion_view.cycles_lineEdit.setText('1, 2')
+            hours_step.spinBox_cycles.setValue(1)
+            with patch.object(sys.modules[OutputFilesStep.__module__], 'WarningDialog'):
+                self.assertFalse(self.step.on_validate_settings())
+            hours_step.spinBox_cycles.setValue(2)
+            self.assertTrue(self.step.on_validate_settings())
+            self.assertEqual(
+                ast.literal_eval(
+                    self.bus.nodes[DETAILS_ID]['inputs']['report_constants']['value']
+                )['N_CYCLES'], 6,
+            )
+        finally:
+            hours_step.close()
+
+    def test_reserved_exclusion_label_is_rejected_without_reports(self):
+        inputs = self.bus.nodes[EVENT_OUTPUTS['artifact_output']]['inputs']
+        inputs['new_event_group']['value'] = LABEL
+        inputs['new_event_name']['value'] = LABEL
+        with self.assertRaisesRegex(RuntimeError, 'reserved'):
+            self.step.on_apply_settings()
 
     def test_saved_settings_real_thresholds_and_independent_exports(self):
         self.step._view.checkBox_cohort_file.setChecked(True)
