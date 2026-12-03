@@ -11,8 +11,13 @@ See the file LICENCE for full license details.
     It also selects the recording scope, which routes the pipeline: the
     analysis runs either on sleep stages, on specific annotations, or on the
     unscored recording (optionally trimmed). Each scope has its own chain
-    (events, epoching and complexity), and only the chain of the current scope
-    is activated. The scope is shared with the other steps through the context.
+    (events and epoching), and only the chain of the current scope is
+    activated. The scope is shared with the other steps through the context.
+
+    The complexity modules at the end of the chains (LempZiv Complexity and
+    Statistical Complexity) are activated by the Complexity Settings step,
+    which knows the selected measure : it activates the module of the measure
+    in the chain of the scope.
 
     Restoring vs applying : the constructor only builds the interface.
     load_settings() reads the process (activation states of the chains,
@@ -35,8 +40,8 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
         FilterStep
         Class to send messages between the step-by-step interface and the plugins.
         The goal is to inform the Filter Signal module of the selected cutoff and
-        to activate the chain (Sleep Stage Events, Signals From Events, Epoch
-        Signal and LempZiv Complexity) matching the selected recording scope.
+        to activate the chain (Sleep Stage Events, Signals From Events and Epoch
+        Signal) matching the selected recording scope.
     """
 
     # Keys for the context shared with the other steps of the preset
@@ -44,6 +49,15 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
     context_Con_sleep_stages = "sleep_stages_selection"
     # Recording scope : "sleep_stages" | "specific_annotations" | "unscored"
     context_Con_scope = "complexity_scope"
+    # Duration (s) of the trimmed window of the unscored scope, None when the
+    # recording is not trimmed. Read by Complexity Settings to check that the
+    # window holds at least one epoch.
+    context_Con_trim_duration = "complexity_trim_duration"
+
+    # Longest window that can be trimmed (start time + duration) : 10 h covers
+    # an overnight sleep recording and an anesthesia recording. A longer
+    # recording can still be analysed whole (without trimming).
+    MAX_TRIM_SEC = 10 * 3600
 
     # Cutoff sent to the Filter Signal module for each standard band
     BAND_CUTOFFS = {
@@ -69,18 +83,17 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
         self._node_id_bandpass_filter = "02efc124-b260-4b42-b45f-9e56e800908a"
         self._node_id_trim_signal = "d2c2451f-9888-4ce0-8809-0af5a30baaae"
 
-        # Chain analysing the selected sleep stages.
+        # Chain analysing the selected sleep stages. Its complexity modules
+        # are activated by the Complexity Settings step.
         self._sleep_chain = {
             "stage_events": "3119a475-6f61-471e-86bb-00e90c6dbbb3",  # Sleep Stage Events
             "signals": "f9750bb2-b03c-4c0c-8504-823fb1f22c05",       # Signals From Events
             "epoch": "332c530d-6115-4b6b-82c6-6e9e739430d5",         # Epoch Signal
-            "complexity": "7ab4b952-e314-420d-b70c-a52f1b3febc6",    # LempZiv Complexity
         }
         # Chain analysing the selected annotations or the unscored recording.
         self._annotation_chain = {
             "signals": "d322fe3a-7e09-474b-aee5-9f202836dee4",       # Signals From Events
             "epoch": "4397e29a-9dd8-46d4-83a4-798d45af21eb",         # Epoch Signal
-            "complexity": "7799144a-6620-45c7-bcd4-015d270c9c68",    # LempZiv Complexity
         }
 
         # Subscribe to the topics of the nodes we want to talk to
@@ -110,11 +123,14 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
         self.specific_annotations_radioButton.toggled.connect(self.on_scope_changed)
         for _, stage_checkbox in self._stage_checkboxes:
             stage_checkbox.toggled.connect(self.on_sleep_stages_changed)
+        self.start_time_doubleSpinBox.valueChanged.connect(self.on_trim_window_changed)
+        self.duration_doubleSpinBox.valueChanged.connect(self.on_trim_window_changed)
 
         # Only the widgets are initialized here : the process may already hold
         # saved settings, it is read in load_settings.
         self.enable_custom_cutoff_widgets(self.custom_radioButton.isChecked())
         self.enable_scope_widgets()
+        self.update_trim_units()
 
     # -------------------------------------------------------------------------
     # Recording scope
@@ -153,9 +169,10 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
         """ Activate the whole chain of the selected scope and deactivate the
             chain of the other scope.
 
-            The chain includes the events modules, the Epoch Signal module and
-            the LempZiv Complexity module, in order to avoid running a branch
-            without input.
+            The chain includes the events modules and the Epoch Signal module,
+            in order to avoid running a branch without input. The Complexity
+            Settings step follows the scope (context) to activate the
+            complexity module of the selected measure in the same chain.
 
             For the unscored scope, the Signals From Events module of the
             annotation chain is bypassed : the (trimmed) recording is passed
@@ -182,6 +199,51 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
             1 if scope == "specific_annotations" else 0
         self._context_manager[FilterStep.context_Con_sleep_stages] = \
             self.sleep_stages_names if scope == "sleep_stages" else ''
+        self._context_manager[FilterStep.context_Con_trim_duration] = \
+            self.get_trim_duration()
+
+    # -------------------------------------------------------------------------
+    # Trimmed window of the unscored scope
+    # -------------------------------------------------------------------------
+    def is_trimmed(self):
+        """ True when the unscored recording is trimmed to a window. """
+        return self.get_current_scope() == "unscored" and self.checkBox.isChecked()
+
+    def get_trim_duration(self):
+        """ Return the duration (s) of the trimmed window, None when the
+            recording is not trimmed.
+        """
+        return self.duration_doubleSpinBox.value() if self.is_trimmed() else None
+
+    @staticmethod
+    def format_hours(seconds):
+        """ Return a duration in s written in hours and minutes, ex. "1 h 30 min". """
+        seconds = int(round(seconds))
+        hours, rest = divmod(seconds, 3600)
+        minutes, seconds = divmod(rest, 60)
+        parts = [f"{hours} h"] if hours else []
+        if minutes:
+            parts.append(f"{minutes} min")
+        if seconds or not parts:
+            parts.append(f"{seconds} s")
+        return " ".join(parts)
+
+    def update_trim_units(self):
+        """ Show the start time and the duration in hours and minutes next to
+            the seconds, to check a value typed in seconds.
+        """
+        for spin_box, unit_label in (
+                (self.start_time_doubleSpinBox, self.start_time_unit_label),
+                (self.duration_doubleSpinBox, self.duration_time_unit_label)):
+            value = spin_box.value()
+            unit_label.setText("s" if value < 60 else f"s ({FilterStep.format_hours(value)})")
+
+    # Called when the user changes the start time or the duration of the window
+    def on_trim_window_changed(self, value):
+        self.update_trim_units()
+        if self._settings_loaded:
+            self._context_manager[FilterStep.context_Con_trim_duration] = \
+                self.get_trim_duration()
 
     # -------------------------------------------------------------------------
     # Activation state of the modules
@@ -261,6 +323,7 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
             self.activate_node(self._node_id_trim_signal)
         else:
             self.bypass_node(self._node_id_trim_signal)
+        self._context_manager[FilterStep.context_Con_trim_duration] = self.get_trim_duration()
 
     # -------------------------------------------------------------------------
     # Communication with the pipeline
@@ -372,17 +435,27 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
         elif topic == self._trim_start_time_topic:
             # The trim checkbox follows the activation state of the module,
             # not the presence of a start time.
-            if message not in (None, ''):
-                try:
-                    self.start_time_doubleSpinBox.setValue(float(message))
-                except (TypeError, ValueError):
-                    self._restore_errors.append(f"invalid trim start time '{message}'")
+            self._restore_trim_value(message, self.start_time_doubleSpinBox, "trim start time")
         elif topic == self._trim_duration_time_topic:
-            if message not in (None, ''):
-                try:
-                    self.duration_doubleSpinBox.setValue(float(message))
-                except (TypeError, ValueError):
-                    self._restore_errors.append(f"invalid trim duration '{message}'")
+            self._restore_trim_value(message, self.duration_doubleSpinBox, "trim duration")
+
+    def _restore_trim_value(self, message, spin_box, label):
+        """ Show a saved start time or duration. A value outside the range of
+            the spin box (0 to 10 h) is reported, not silently changed.
+        """
+        if message in (None, ''):
+            return
+        try:
+            value = float(message)
+        except (TypeError, ValueError):
+            self._restore_errors.append(f"invalid {label} '{message}'")
+            return
+        if not spin_box.minimum() <= value <= spin_box.maximum():
+            self._restore_errors.append(
+                f"the {label} {value:g} s must be between 0 and {spin_box.maximum():g} s "
+                f"({FilterStep.format_hours(spin_box.maximum())})")
+            return
+        spin_box.setValue(value)
 
     def select_band_from_cutoff(self, cutoff):
         """ Check the radio button matching the cutoff read from the pipeline. """
@@ -424,14 +497,28 @@ class FilterStep(BaseStepView, Ui_FilterStep, QtWidgets.QWidget):
                     or self.n2_checkBox.isChecked() or self.n3_checkBox.isChecked()
                     or self.rem_checkBox.isChecked()):
                 WarningDialog(
-                    "If you have selected <<Sleep Stages>> for the scope of analysis, "
-                    "select at least one sleep stage in the step 'Filter Settings'.")
+                    'In "Filter Settings", select at least one sleep stage for the '
+                    'recording scope "Sleep stages".')
+                return False
+        if self.is_trimmed():
+            start = self.start_time_doubleSpinBox.value()
+            duration = self.duration_doubleSpinBox.value()
+            if duration <= 0:
+                WarningDialog(
+                    'In "Filter Settings", set the "Duration" of the window to analyse, '
+                    'or uncheck "Trim the signal".')
+                return False
+            if start + duration > FilterStep.MAX_TRIM_SEC:
+                WarningDialog(
+                    f'In "Filter Settings", the window ends at {FilterStep.format_hours(start + duration)} '
+                    f'("Start time" + "Duration"). It must end within '
+                    f'{FilterStep.format_hours(FilterStep.MAX_TRIM_SEC)}.')
                 return False
         if self.custom_radioButton.isChecked():
             if self.high_cutoff_doubleSpinBox.value() <= self.low_cutoff_doubleSpinBox.value():
                 WarningDialog(
-                    "In the step 'Filter Settings', the high cutoff of the custom "
-                    "frequency band must be higher than the low cutoff.")
+                    'In "Filter Settings", the "High cutoff" of the custom frequency '
+                    'band must be higher than the "Low cutoff".')
                 return False
         return True
 

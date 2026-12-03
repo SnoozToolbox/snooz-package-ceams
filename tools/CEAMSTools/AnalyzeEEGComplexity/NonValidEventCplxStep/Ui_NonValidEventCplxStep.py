@@ -23,7 +23,6 @@ class Ui_NonValidEventCplxStep(object):
     def setupUi(self, NonValidEventCplxStep):
         if not NonValidEventCplxStep.objectName():
             NonValidEventCplxStep.setObjectName(u"NonValidEventCplxStep")
-        NonValidEventCplxStep.setStyleSheet(u"font: 12pt \"Roboto\";")
         NonValidEventCplxStep.resize(730, 590)
         self.verticalLayout = QVBoxLayout(NonValidEventCplxStep)
         self.verticalLayout.setSpacing(25)

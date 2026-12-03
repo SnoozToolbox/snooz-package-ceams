@@ -23,7 +23,6 @@ class Ui_InputFilesCplxStep(object):
     def setupUi(self, InputFilesCplxStep):
         if not InputFilesCplxStep.objectName():
             InputFilesCplxStep.setObjectName(u"InputFilesCplxStep")
-        InputFilesCplxStep.setStyleSheet(u"font: 12pt \"Roboto\";")
         InputFilesCplxStep.resize(730, 590)
         self.verticalLayout = QVBoxLayout(InputFilesCplxStep)
         self.verticalLayout.setSpacing(25)

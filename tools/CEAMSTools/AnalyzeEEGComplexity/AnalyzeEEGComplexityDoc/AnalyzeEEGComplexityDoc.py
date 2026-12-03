@@ -4,7 +4,8 @@
 See the file LICENCE for full license details.
 
     AnalyzeEEGComplexityDoc
-    TODO CLASS DESCRIPTION
+    Introduction of the tool : what it computes, the steps, the accepted
+    files, and the methods and references (shown on demand).
 """
 
 from qtpy import QtWidgets

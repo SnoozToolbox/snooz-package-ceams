@@ -22,7 +22,6 @@ class Ui_LempZivComplexityResultsView(object):
     def setupUi(self, LempZivComplexityResultsView):
         if not LempZivComplexityResultsView.objectName():
             LempZivComplexityResultsView.setObjectName(u"LempZivComplexityResultsView")
-        LempZivComplexityResultsView.setStyleSheet(u"font: 12pt \"Roboto\";")
         LempZivComplexityResultsView.resize(483, 360)
         self.verticalLayout = QVBoxLayout(LempZivComplexityResultsView)
         self.verticalLayout.setObjectName(u"verticalLayout")
