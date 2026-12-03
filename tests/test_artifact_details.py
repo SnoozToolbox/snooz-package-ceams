@@ -733,6 +733,34 @@ class OutputFilesTests(unittest.TestCase):
     def tearDown(self):
         self.step.close()
 
+    def test_channel_exclusion_preview_defaults_and_does_not_change_processing(self):
+        preview = self.step._exclusion_view
+        self.assertIn('not saved', preview.exclusion_preview_label.text())
+        self.assertFalse(preview.exclude_channels_checkBox.isChecked())
+        self.assertFalse(preview.exclusion_settings.isEnabled())
+        self.assertEqual(preview.threshold_spinBox.value(), 10)
+        self.assertEqual(preview.cycles_lineEdit.text(), '1, 2')
+        self.assertEqual(
+            [preview.stage_w_checkBox.isChecked(), preview.stage_n1_checkBox.isChecked(),
+             preview.stage_n2_checkBox.isChecked(), preview.stage_n3_checkBox.isChecked(),
+             preview.stage_r_checkBox.isChecked(), preview.stage_unscored_checkBox.isChecked(),
+             preview.stage_n2n3_checkBox.isChecked(), preview.stage_nrem_checkBox.isChecked()],
+            [False, False, True, False, False, False, False, False],
+        )
+        preview.exclude_channels_checkBox.setChecked(True)
+        self.assertTrue(preview.exclusion_settings.isEnabled())
+        preview.stage_n2n3_checkBox.setChecked(True)
+        preview.stage_nrem_checkBox.setChecked(True)
+        self.assertTrue(preview.stage_n2n3_checkBox.isChecked())
+        self.assertTrue(preview.stage_nrem_checkBox.isChecked())
+        preview.threshold_spinBox.setValue(20)
+        preview.cycles_lineEdit.setText('2, 4')
+        self.step.on_apply_settings()
+        self.assertEqual(self.bus.nodes[DETAILS_ID]['activation_state'], 'deactivated')
+        self.assertEqual(self.bus.nodes[CYCLES_ID]['activation_state'], 'deactivated')
+        preview.exclude_channels_checkBox.setChecked(False)
+        self.assertFalse(preview.exclusion_settings.isEnabled())
+
     def test_saved_settings_real_thresholds_and_independent_exports(self):
         self.step._view.checkBox_cohort_file.setChecked(True)
         self.step._view.cohort_lineedit.setText('cohort')

@@ -1,9 +1,13 @@
-"""Optional cohort and event exports for DetectArtifacts."""
+"""Optional cohort and event exports for DetectArtifacts.
+
+2.9.1: Preview channel exclusion settings without changing processing.
+"""
 
 from qtpy import QtWidgets
 
 from commons.BaseStepView import BaseStepView
 from flowpipe.ActivationState import ActivationState
+from CEAMSTools.DetectArtifacts.OutputFilesStep.Ui_ChannelExclusion import Ui_ChannelExclusion
 
 
 DETAILS_ID = 'd960b844-0e61-4c0a-a583-65fa1d716377'
@@ -39,6 +43,10 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
         self._view = node.create_settings_view()
         self._view.title_label.setText('Output Files')
         self._view.title_label.show()
+        self._exclusion_widget = QtWidgets.QWidget(self._view.content_widget)
+        self._exclusion_view = Ui_ChannelExclusion()
+        self._exclusion_view.setupUi(self._exclusion_widget)
+        self._view.content_layout.addWidget(self._exclusion_widget)
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self._view)

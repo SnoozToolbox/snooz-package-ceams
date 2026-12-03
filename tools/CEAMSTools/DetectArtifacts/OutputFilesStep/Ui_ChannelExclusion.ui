@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ChannelExclusion</class>
+ <widget class="QWidget" name="ChannelExclusion">
+  <layout class="QVBoxLayout" name="exclusion_container">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QFrame" name="exclusion_card">
+     <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+     <property name="frameShadow"><enum>QFrame::Raised</enum></property>
+     <layout class="QVBoxLayout" name="exclusion_layout">
+      <property name="spacing"><number>10</number></property>
+      <property name="leftMargin"><number>10</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>10</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item>
+       <widget class="QCheckBox" name="exclude_channels_checkBox">
+        <property name="font"><font><bold>true</bold></font></property>
+        <property name="text"><string>Automatically exclude highly corrupted channels</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="exclusion_preview_label">
+        <property name="text"><string>Preview only: these settings are not saved and channels are not excluded yet.</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+        <property name="variant" stdset="0"><string notr="true">help</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="exclusion_settings" native="true">
+        <property name="enabled"><bool>false</bool></property>
+        <layout class="QVBoxLayout" name="exclusion_settings_layout">
+         <property name="spacing"><number>10</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>0</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QLabel" name="exclusion_rule_label">
+           <property name="text"><string>For each selected stage, a channel meets the exclusion criterion when its artifact percentage reaches the threshold over the entire analyzed recording or in any selected cycle.</string></property>
+           <property name="wordWrap"><bool>true</bool></property>
+           <property name="variant" stdset="0"><string notr="true">help</string></property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QGridLayout" name="exclusion_fields">
+           <property name="horizontalSpacing"><number>12</number></property>
+           <property name="verticalSpacing"><number>10</number></property>
+           <item row="0" column="0"><widget class="QLabel" name="threshold_label"><property name="text"><string>Artifact threshold</string></property><property name="buddy"><cstring>threshold_spinBox</cstring></property></widget></item>
+           <item row="0" column="1">
+            <widget class="QDoubleSpinBox" name="threshold_spinBox">
+             <property name="maximumSize"><size><width>100</width><height>16777215</height></size></property>
+             <property name="maximum"><double>100.000000000000000</double></property>
+             <property name="value"><double>10.000000000000000</double></property>
+            </widget>
+           </item>
+           <item row="0" column="2"><widget class="QLabel" name="threshold_unit_label"><property name="text"><string>%</string></property><property name="variant" stdset="0"><string notr="true">help</string></property></widget></item>
+           <item row="0" column="3"><spacer name="threshold_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QLabel" name="stages_label"><property name="font"><font><bold>true</bold></font></property><property name="text"><string>Sleep stages</string></property></widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="stages_layout">
+           <item><widget class="QCheckBox" name="stage_w_checkBox"><property name="text"><string>Awake</string></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_n1_checkBox"><property name="text"><string>N1</string></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_n2_checkBox"><property name="text"><string>N2</string></property><property name="checked"><bool>true</bool></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_n3_checkBox"><property name="text"><string>N3</string></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_n2n3_checkBox"><property name="toolTip"><string>Evaluate N2 and N3 together.</string></property><property name="text"><string>N2N3</string></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_nrem_checkBox"><property name="toolTip"><string>Evaluate N1, N2 and N3 together.</string></property><property name="text"><string>NREM</string></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_r_checkBox"><property name="text"><string>R</string></property></widget></item>
+           <item><widget class="QCheckBox" name="stage_unscored_checkBox"><property name="text"><string>Unscored</string></property></widget></item>
+           <item><spacer name="stages_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QLabel" name="cycles_label"><property name="font"><font><bold>true</bold></font></property><property name="text"><string>Sleep cycles</string></property><property name="buddy"><cstring>cycles_lineEdit</cstring></property></widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="cycles_lineEdit">
+           <property name="maximumSize"><size><width>240</width><height>16777215</height></size></property>
+           <property name="text"><string>1, 2</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="cycles_help_label">
+           <property name="font"><font><pointsize>10</pointsize></font></property>
+           <property name="text"><string>Enter cycle numbers separated by commas, for example: 1, 2, 4.</string></property>
+           <property name="wordWrap"><bool>true</bool></property>
+           <property name="variant" stdset="0"><string notr="true">help</string></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>exclude_channels_checkBox</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>exclusion_settings</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints><hint type="sourcelabel"><x>0</x><y>0</y></hint><hint type="destinationlabel"><x>0</x><y>0</y></hint></hints>
+  </connection>
+ </connections>
+</ui>
