@@ -7,6 +7,13 @@ See the file LICENCE for full license details.
     Class to analyse and report the PSD output. 
     Average the PSD per channel, stage, cycle, hour...
     Append all subjects in the same output file.
+    Mini-band values are sums of the time-averaged FFT bins and retain the
+    normalization of the input spectrum; no conversion is applied here.
+    Analyze EEG Spectral Power uses Hann-windowed STFT with RMS normalization
+    for comparison with the legacy software. PSA Review multiplies absolute
+    band power by 2/3 to convert it to integrated power. If legacy comparison
+    is no longer needed, STFT could use integrate normalization instead and
+    PSA Review's correction would need to be removed for those reports.
     Time divisions use shared NumPy masks; stage accumulation preserves window
     order and concatenates total-stage blocks only once.
 """
@@ -328,16 +335,14 @@ class PSACompilation(SciNode):
                 my_label = 'total'
                 PSD_avg_total, PSD_avg_per_stage = self.compute_fft_win_div(psd_data, psd_stage, my_label)
 
-                self.PSD_act_param[f"total_act"] = \
-                    [np.nansum(PSD_avg_total[miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
+                self.PSD_act_param[f"total_act"] = self._sum_minibands(
+                    PSD_avg_total, miniband_indices,
+                    self.PSD_act_param['total_fft_win_valid_count'])
 
                 for i, stage_label in enumerate(self.stage_stats_labels):
-                    if (self.PSD_act_param[f'total_{stage_label}_fft_win_count']>0):
-                        # The fft normalisation is made to integrate (sum) through frequency bins
-                        self.PSD_act_param[f"total_{stage_label}_act"] = \
-                            [np.nansum(PSD_avg_per_stage[i][miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                    else:
-                        self.PSD_act_param[f"total_{stage_label}_act"] = np.array([np.NaN]*len(miniband_indices)) 
+                    self.PSD_act_param[f"total_{stage_label}_act"] = self._sum_minibands(
+                        PSD_avg_per_stage[i], miniband_indices,
+                        self.PSD_act_param[f'total_{stage_label}_fft_win_valid_count'])
 
             # PSD data per hour
             if int(dist_hour)==1: 
@@ -367,37 +372,28 @@ class PSACompilation(SciNode):
                     #         i.e. hour1_act_W, hour1_act_N1 ...
                     PSD_avg_hour, PSD_stage_avg_hour = self.compute_fft_win_div(psd_data_div, psd_stage_div, f'{my_label1}{cur_div+1}')
 
-                    if self.PSD_act_param[f'{my_label1}{cur_div+1}_fft_win_count']>0:
-                        self.PSD_act_param[f"{my_label1}{cur_div+1}_act"] = \
-                            [np.nansum(PSD_avg_hour[miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                    else:
-                        self.PSD_act_param[f"{my_label1}{cur_div+1}_act"] = np.array([np.NaN]*len(miniband_indices))               
+                    self.PSD_act_param[f"{my_label1}{cur_div+1}_act"] = self._sum_minibands(
+                        PSD_avg_hour, miniband_indices,
+                        self.PSD_act_param[f'{my_label1}{cur_div+1}_fft_win_valid_count'])
                     for i, stage_label in enumerate(self.stage_stats_labels):
-                        if (self.PSD_act_param[f'{my_label1}{cur_div+1}_{stage_label}_fft_win_count']>0):
-                            # The fft normalisation is made to integrate (sum) through frequency bins
-                            self.PSD_act_param[f"{my_label1}{cur_div+1}_{stage_label}_act"] = \
-                                [np.nansum(PSD_stage_avg_hour[i][miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                        else:
-                            self.PSD_act_param[f"{my_label1}{cur_div+1}_{stage_label}_act"] = np.array([np.NaN]*len(miniband_indices))  
+                        self.PSD_act_param[f"{my_label1}{cur_div+1}_{stage_label}_act"] = self._sum_minibands(
+                            PSD_stage_avg_hour[i], miniband_indices,
+                            self.PSD_act_param[f'{my_label1}{cur_div+1}_{stage_label}_fft_win_valid_count'])
                     
                     # Calculate FFT window counts and PSD averages for stage_h data
                     PSD_avg_stage_hour, PSD_stage_avg_stage_hour = self.compute_stage_hour_statistics(\
-                        psd_data, stage_window_data, stage_window_counts, stage_valid_counts, win_len, cur_div)
+                        psd_data, stage_window_data, stage_window_counts, stage_valid_counts,
+                        PSD_info_params['fft_step_sec'], cur_div)
                     
                     # Calculate spectral activity for stage_h columns using the returned PSD averages
                     # Apply miniband summation to the PSD averages from compute_fft_win_per_hour_stage
-                    if self.PSD_act_param[f'{my_label2}{cur_div+1}_fft_win_count']>0:
-                        self.PSD_act_param[f"{my_label2}{cur_div+1}_act"] = \
-                            [np.nansum(PSD_avg_stage_hour[miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                    else:
-                        self.PSD_act_param[f"{my_label2}{cur_div+1}_act"] = np.array([np.NaN]*len(miniband_indices))               
+                    self.PSD_act_param[f"{my_label2}{cur_div+1}_act"] = self._sum_minibands(
+                        PSD_avg_stage_hour, miniband_indices,
+                        self.PSD_act_param[f'{my_label2}{cur_div+1}_fft_win_valid_count'])
                     for i, stage_label in enumerate(self.stage_stats_labels):
-                        if (self.PSD_act_param[f'{my_label2}{cur_div+1}_{stage_label}_fft_win_count']>0):
-                            # The fft normalisation is made to integrate (sum) through frequency bins
-                            self.PSD_act_param[f"{my_label2}{cur_div+1}_{stage_label}_act"] = \
-                                [np.nansum(PSD_stage_avg_stage_hour[i][miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                        else:
-                            self.PSD_act_param[f"{my_label2}{cur_div+1}_{stage_label}_act"] = np.array([np.NaN]*len(miniband_indices))
+                        self.PSD_act_param[f"{my_label2}{cur_div+1}_{stage_label}_act"] = self._sum_minibands(
+                            PSD_stage_avg_stage_hour[i], miniband_indices,
+                            self.PSD_act_param[f'{my_label2}{cur_div+1}_{stage_label}_fft_win_valid_count'])
 
             # PSD data per sleep cycle
             if int(dist_cycle)==1:
@@ -430,18 +426,13 @@ class PSACompilation(SciNode):
                     #         i.e. cycle1_act_W, cycle1_act_N1 ...
                     PSD_avg_cycle, PSD_stage_avg_cycle = self.compute_fft_win_div(psd_data_div, psd_stage_div, f'{my_label}{cur_div+1}')
 
-                    if self.PSD_act_param[f'cyc{cur_div+1}_fft_win_count']>0:
-                        self.PSD_act_param[f"cyc{cur_div+1}_act"] = \
-                            [np.nansum(PSD_avg_cycle[miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                    else:
-                        self.PSD_act_param[f"cyc{cur_div+1}_act"] = np.array([np.NaN]*len(miniband_indices))               
+                    self.PSD_act_param[f"cyc{cur_div+1}_act"] = self._sum_minibands(
+                        PSD_avg_cycle, miniband_indices,
+                        self.PSD_act_param[f'cyc{cur_div+1}_fft_win_valid_count'])
                     for i, stage_label in enumerate(self.stage_stats_labels):
-                        if (self.PSD_act_param[f'cyc{cur_div+1}_{stage_label}_fft_win_count']>0):
-                            # The fft normalisation is made to integrate (sum) through frequency bins
-                            self.PSD_act_param[f"cyc{cur_div+1}_{stage_label}_act"] = \
-                                [np.nansum(PSD_stage_avg_cycle[i][miniband_index[0]:miniband_index[1]+1]) for miniband_index in miniband_indices]
-                        else:
-                            self.PSD_act_param[f"cyc{cur_div+1}_{stage_label}_act"] = np.array([np.NaN]*len(miniband_indices))       
+                        self.PSD_act_param[f"cyc{cur_div+1}_{stage_label}_act"] = self._sum_minibands(
+                            PSD_stage_avg_cycle[i], miniband_indices,
+                            self.PSD_act_param[f'cyc{cur_div+1}_{stage_label}_fft_win_valid_count'])
 
             # --------------------------------------------------------------------------
             # Organize data to Write the file
@@ -562,6 +553,17 @@ class PSACompilation(SciNode):
         return psd_stage
 
 
+    @staticmethod
+    def _sum_minibands(spectrum, miniband_indices, valid_count):
+        if valid_count == 0:
+            return np.full(len(miniband_indices), np.nan)
+        result = []
+        for start, end in miniband_indices:
+            band = spectrum[start:end+1]
+            result.append(np.nansum(band) if not np.isnan(band).all() else np.nan)
+        return result
+
+
     def compute_fft_win_div(self, psd_data, psd_stage, label_stat_div):
         """
             Compute the total and the valid number of fft windows for each sleep stage
@@ -624,7 +626,7 @@ class PSACompilation(SciNode):
             self.PSD_act_param[n_fft_valid_label] = div_n_fft_win_valid
             # Average the activity through the recording
             #self.PSD_avg_per_stage[f"{label_stat_div}_{self.stage_stats_labels[i_list]}_act"] = np.nanmean(psd_data_cur_stage,axis=0)
-            PSD_avg_per_stage.append(np.nanmean(psd_data_cur_stage,axis=0) if len(psd_data_cur_stage) else np.NaN)
+            PSD_avg_per_stage.append(np.nanmean(psd_data_cur_stage,axis=0) if div_n_fft_win_valid else np.NaN)
 
         # Compute the total number of valid fft windows (find out if there is a nan for each window)
         psd_data_tot = np.vstack(total_blocks) if total_blocks else np.empty([0, 0])
@@ -635,7 +637,7 @@ class PSACompilation(SciNode):
         self.PSD_act_param[f'{label_stat_div}_fft_win_count'] = tot_n_fft_win
         self.PSD_act_param[f'{label_stat_div}_fft_win_valid_count'] = tot_n_fft_win_valid
         # Average the activity through the recording
-        PSD_avg_total = np.nanmean(psd_data_tot,axis=0)
+        PSD_avg_total = np.nanmean(psd_data_tot,axis=0) if tot_n_fft_win_valid else np.full(psd_data_tot.shape[1], np.nan)
         self.PSD_avg_per_stage[f'{label_stat_div}_act'] = PSD_avg_total
 
         return PSD_avg_total, PSD_avg_per_stage
@@ -742,7 +744,7 @@ class PSACompilation(SciNode):
         return stage_window_data, stage_window_counts, stage_valid_counts
 
 
-    def compute_stage_hour_statistics(self, psd_data, stage_window_data, stage_window_counts, stage_valid_counts, win_len, hour_label):
+    def compute_stage_hour_statistics(self, psd_data, stage_window_data, stage_window_counts, stage_valid_counts, win_step, hour_label):
         """
         Calculate FFT window statistics and PSD averages for a specific hour based on 
         pre-collected stage data.
@@ -757,8 +759,8 @@ class PSACompilation(SciNode):
             Dictionary with stage codes as keys and total window counts as values
         stage_valid_counts : dict
             Dictionary with stage codes as keys and valid window counts as values
-        win_len : float
-            Window length in seconds
+        win_step : float
+            Time in seconds between successive FFT windows.
         hour_label : int
             Label for the current hour (0-based: 0, 1, 2, etc.)
 
@@ -769,76 +771,39 @@ class PSACompilation(SciNode):
         PSD_avg_per_stage : list
             The average PSD per sleep stage for selected windows for this hour
         """
-        expected_windows_per_hour = 3600.0 / win_len
+        if not np.isfinite(win_step) or win_step <= 0:
+            raise NodeRuntimeException(self.identifier, "win_step",
+                                       "PSACompilation: FFT window step must be positive and finite.")
+        # Assign windows to [hour start, hour end) using their accumulated step.
+        start_idx = int(np.ceil(hour_label * 3600.0 / win_step))
+        end_idx = int(np.ceil((hour_label + 1) * 3600.0 / win_step))
         PSD_avg_per_stage = []
-        psd_data_tot = []
         
         # Process each stage defined in self.sleep_stage_to_stats and self.stage_stats_labels
-        for i_list, cur_stage_list in enumerate(self.sleep_stage_to_stats):
-            stage_label = self.stage_stats_labels[i_list]
+        for stage_label in self.stage_stats_labels:
             psd_data_cur_stage = stage_window_data.get(stage_label, [])
+            psd_data_cur_stage_cur_hour = psd_data_cur_stage[start_idx:end_idx]
+            self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = len(psd_data_cur_stage_cur_hour)
             
-            # Calculate total counts for current stage(s)
-            cur_stage_win_count = 0
-            valid_cur_stage_win_count = 0
-            for stage_code in cur_stage_list:
-                if stage_code in stage_window_counts:
-                    cur_stage_win_count += stage_window_counts[stage_code]
-                if stage_code in stage_valid_counts:
-                    valid_cur_stage_win_count += stage_valid_counts[stage_code]
-            
-            # Apply hour segmentation logic
-            psd_data_cur_stage_cur_hour = []
-            if cur_stage_win_count // ((hour_label + 1) * expected_windows_per_hour) > 0:
-                self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = expected_windows_per_hour
-                start_idx = int(hour_label * expected_windows_per_hour)
-                end_idx = int((hour_label + 1) * expected_windows_per_hour)
-                psd_data_cur_stage_cur_hour = psd_data_cur_stage[start_idx:end_idx]
-            elif cur_stage_win_count > hour_label * expected_windows_per_hour:
-                self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = cur_stage_win_count - (hour_label * expected_windows_per_hour)
-                start_idx = int(hour_label * expected_windows_per_hour)
-                psd_data_cur_stage_cur_hour = psd_data_cur_stage[start_idx:]
-            else:
-                self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = 0
-            
-            # Apply hour segmentation logic for valid stage windows
-            if valid_cur_stage_win_count // ((hour_label + 1) * expected_windows_per_hour) > 0:
-                self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = expected_windows_per_hour
-            elif valid_cur_stage_win_count > hour_label * expected_windows_per_hour:
-                self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = valid_cur_stage_win_count - (hour_label * expected_windows_per_hour)
-            else:
-                self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = 0
+            valid_cur_stage_win_count = sum(
+                not np.isnan(window).any() for window in psd_data_cur_stage_cur_hour)
+            self.PSD_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = valid_cur_stage_win_count
             
             # Calculate average PSD for this stage and hour
-            if len(psd_data_cur_stage_cur_hour) > 0:
+            if valid_cur_stage_win_count > 0:
                 PSD_avg_per_stage.append(np.nanmean(psd_data_cur_stage_cur_hour, axis=0))
             else:
                 PSD_avg_per_stage.append(np.array([np.NaN] * len(psd_data_cur_stage[0]) if len(psd_data_cur_stage) > 0 else []))
         
         # Calculate total statistics for this hour
-        total_windows = sum(stage_window_counts.values())
-        total_valid_windows = sum(stage_valid_counts.values())
+        psd_data_tot = psd_data[start_idx:end_idx]
+        self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_count'] = len(psd_data_tot)
         
-        # Apply hour segmentation for totals
-        if total_windows // ((hour_label + 1) * expected_windows_per_hour) > 0:
-            self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_count'] = expected_windows_per_hour
-            psd_data_tot = psd_data[int(hour_label * expected_windows_per_hour):int((hour_label + 1) * expected_windows_per_hour)]
-        elif total_windows > (hour_label * expected_windows_per_hour):
-            self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_count'] = total_windows - (hour_label * expected_windows_per_hour)
-            psd_data_tot = psd_data[int(hour_label * expected_windows_per_hour):]
-        else:
-            self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_count'] = 0
-        
-        # Similar logic for valid counts
-        if total_valid_windows // ((hour_label + 1) * expected_windows_per_hour) > 0:
-            self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = expected_windows_per_hour
-        elif total_valid_windows > hour_label * expected_windows_per_hour:
-            self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = total_valid_windows - (hour_label * expected_windows_per_hour)
-        else:
-            self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = 0
+        total_valid_windows = sum(not np.isnan(window).any() for window in psd_data_tot)
+        self.PSD_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = total_valid_windows
 
         # Calculate total average PSD for this hour
-        if len(psd_data_tot) > 0:
+        if total_valid_windows > 0:
             PSD_avg_total = np.nanmean(psd_data_tot, axis=0)
         else: # fill all the freq bins with NaN
             PSD_avg_total = np.array([np.NaN] * len(psd_data[0]) if len(psd_data) > 0 else [])

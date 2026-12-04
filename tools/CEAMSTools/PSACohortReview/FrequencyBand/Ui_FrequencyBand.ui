@@ -178,7 +178,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Fill only the numerator for absolute power, or the numerator and the denominator for relative power.</string>
+           <string>Fill only the numerator for absolute power, or the numerator and the denominator for relative power. Absolute power is multiplied by 2/3, assuming the input reports were computed with a Hann window and RMS normalization. Relative power and the clean report are unchanged. Reports using other STFT settings will not be corrected properly.</string>
           </property>
           <property name="wordWrap">
            <bool>true</bool>

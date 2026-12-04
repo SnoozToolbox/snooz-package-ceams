@@ -422,7 +422,7 @@ class PSACompilationFOOOF(SciNode):
                     
                     # Calculate FFT window counts and PSD averages for stage_h data
                     PSD_rhythmic_avg_stage_hour, PSD_arhythmic_avg_stage_hour, PSD_rhythmic_stage_avg_stage_hour, PSD_arhythmic_stage_avg_stage_hour = \
-                        self.compute_stage_hour_statistics(psd_data, stage_window_data, stage_window_counts, stage_valid_counts, win_len, cur_div,
+                        self.compute_stage_hour_statistics(psd_data, stage_window_data, stage_window_counts, stage_valid_counts, PSD_info_params['fft_step_sec'], cur_div,
                                                           first_freq, last_freq, freq_bins, self.PSD_rhythmic_act_param, self.PSD_arhythmic_act_param)
                     
                     # Calculate spectral activity for stage_h columns using the returned PSD averages - rhythmic
@@ -889,7 +889,7 @@ class PSACompilationFOOOF(SciNode):
         return stage_window_data, stage_window_counts, stage_valid_counts
 
 
-    def compute_stage_hour_statistics(self, psd_data, stage_window_data, stage_window_counts, stage_valid_counts, win_len, hour_label,
+    def compute_stage_hour_statistics(self, psd_data, stage_window_data, stage_window_counts, stage_valid_counts, win_step, hour_label,
                                       first_freq, last_freq, freq_bins, rhythmic_act_param, arhythmic_act_param):
         """
         Calculate FFT window statistics and PSD averages for a specific hour based on 
@@ -905,8 +905,8 @@ class PSACompilationFOOOF(SciNode):
             Dictionary with stage codes as keys and total window counts as values
         stage_valid_counts : dict
             Dictionary with stage codes as keys and valid window counts as values
-        win_len : float
-            Window length in seconds
+        win_step : float
+            Time in seconds between successive FFT windows.
         hour_label : int
             Label for the current hour (0-based: 0, 1, 2, etc.)
         rhythmic_act_param : dict
@@ -925,54 +925,24 @@ class PSACompilationFOOOF(SciNode):
         PSD_arhythmic_avg_per_stage : list
             The average arhythmic PSD per sleep stage for selected windows for this hour
         """
-        expected_windows_per_hour = 3600.0 / win_len
+        if not np.isfinite(win_step) or win_step <= 0:
+            raise NodeRuntimeException(self.identifier, "win_step",
+                                       "PSACompilationFOOOF: FFT window step must be positive and finite.")
+        # Assign windows to [hour start, hour end) using their accumulated step.
+        start_idx = int(np.ceil(hour_label * 3600.0 / win_step))
+        end_idx = int(np.ceil((hour_label + 1) * 3600.0 / win_step))
         PSD_rhythmic_avg_per_stage = []
         PSD_arhythmic_avg_per_stage = []
-        psd_data_tot = []
         
         # Process each stage defined in self.sleep_stage_to_stats and self.stage_stats_labels
-        for i_list, cur_stage_list in enumerate(self.sleep_stage_to_stats):
-            stage_label = self.stage_stats_labels[i_list]
+        for stage_label in self.stage_stats_labels:
             psd_data_cur_stage = stage_window_data.get(stage_label, [])
-            
-            # Calculate total counts for current stage(s)
-            cur_stage_win_count = 0
-            valid_cur_stage_win_count = 0
-            for stage_code in cur_stage_list:
-                if stage_code in stage_window_counts:
-                    cur_stage_win_count += stage_window_counts[stage_code]
-                if stage_code in stage_valid_counts:
-                    valid_cur_stage_win_count += stage_valid_counts[stage_code]
-            
-            # Apply hour segmentation logic
-            psd_data_cur_stage_cur_hour = []
-            if cur_stage_win_count // ((hour_label + 1) * expected_windows_per_hour) > 0:
-                rhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = expected_windows_per_hour
-                arhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = expected_windows_per_hour
-                start_idx = int(hour_label * expected_windows_per_hour)
-                end_idx = int((hour_label + 1) * expected_windows_per_hour)
-                psd_data_cur_stage_cur_hour = psd_data_cur_stage[start_idx:end_idx]
-            elif cur_stage_win_count > hour_label * expected_windows_per_hour:
-                count = cur_stage_win_count - (hour_label * expected_windows_per_hour)
-                rhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = count
-                arhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = count
-                start_idx = int(hour_label * expected_windows_per_hour)
-                psd_data_cur_stage_cur_hour = psd_data_cur_stage[start_idx:]
-            else:
-                rhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = 0
-                arhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = 0
-            
-            # Apply hour segmentation logic for valid stage windows
-            if valid_cur_stage_win_count // ((hour_label + 1) * expected_windows_per_hour) > 0:
-                rhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = expected_windows_per_hour
-                arhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = expected_windows_per_hour
-            elif valid_cur_stage_win_count > hour_label * expected_windows_per_hour:
-                count = valid_cur_stage_win_count - (hour_label * expected_windows_per_hour)
-                rhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = count
-                arhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = count
-            else:
-                rhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = 0
-                arhythmic_act_param[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = 0
+            psd_data_cur_stage_cur_hour = psd_data_cur_stage[start_idx:end_idx]
+            count = len(psd_data_cur_stage_cur_hour)
+            valid_count = sum(not np.isnan(window).any() for window in psd_data_cur_stage_cur_hour)
+            for params in (rhythmic_act_param, arhythmic_act_param):
+                params[f'stage_h{hour_label+1}_{stage_label}_fft_win_count'] = count
+                params[f'stage_h{hour_label+1}_{stage_label}_fft_win_valid_count'] = valid_count
             
             # Calculate average PSD for this stage and hour, then apply FOOOF
             if len(psd_data_cur_stage_cur_hour) > 0 and not np.all(np.isnan(psd_data_cur_stage_cur_hour)):
@@ -987,34 +957,12 @@ class PSACompilationFOOOF(SciNode):
                 PSD_arhythmic_avg_per_stage.append(empty_array)
         
         # Calculate total statistics for this hour
-        total_windows = sum(stage_window_counts.values())
-        total_valid_windows = sum(stage_valid_counts.values())
-        
-        # Apply hour segmentation for totals
-        if total_windows // ((hour_label + 1) * expected_windows_per_hour) > 0:
-            rhythmic_act_param[f'stage_h{hour_label+1}_fft_win_count'] = expected_windows_per_hour
-            arhythmic_act_param[f'stage_h{hour_label+1}_fft_win_count'] = expected_windows_per_hour
-            psd_data_tot = psd_data[int(hour_label * expected_windows_per_hour):int((hour_label + 1) * expected_windows_per_hour)]
-        elif total_windows > (hour_label * expected_windows_per_hour):
-            count = total_windows - (hour_label * expected_windows_per_hour)
-            rhythmic_act_param[f'stage_h{hour_label+1}_fft_win_count'] = count
-            arhythmic_act_param[f'stage_h{hour_label+1}_fft_win_count'] = count
-            psd_data_tot = psd_data[int(hour_label * expected_windows_per_hour):]
-        else:
-            rhythmic_act_param[f'stage_h{hour_label+1}_fft_win_count'] = 0
-            arhythmic_act_param[f'stage_h{hour_label+1}_fft_win_count'] = 0
-        
-        # Similar logic for valid counts
-        if total_valid_windows // ((hour_label + 1) * expected_windows_per_hour) > 0:
-            rhythmic_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = expected_windows_per_hour
-            arhythmic_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = expected_windows_per_hour
-        elif total_valid_windows > hour_label * expected_windows_per_hour:
-            count = total_valid_windows - (hour_label * expected_windows_per_hour)
-            rhythmic_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = count
-            arhythmic_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = count
-        else:
-            rhythmic_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = 0
-            arhythmic_act_param[f'stage_h{hour_label+1}_fft_win_valid_count'] = 0
+        psd_data_tot = psd_data[start_idx:end_idx]
+        count = len(psd_data_tot)
+        valid_count = sum(not np.isnan(window).any() for window in psd_data_tot)
+        for params in (rhythmic_act_param, arhythmic_act_param):
+            params[f'stage_h{hour_label+1}_fft_win_count'] = count
+            params[f'stage_h{hour_label+1}_fft_win_valid_count'] = valid_count
 
         # Calculate total average PSD for this hour and apply FOOOF
         if len(psd_data_tot) > 0 and not np.all(np.isnan(psd_data_tot)):

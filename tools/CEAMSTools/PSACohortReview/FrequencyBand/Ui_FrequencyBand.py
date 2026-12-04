@@ -210,7 +210,7 @@ class Ui_FrequencyBand(object):
 #endif // QT_CONFIG(tooltip)
         self.label_5.setText(QCoreApplication.translate("FrequencyBand", u"Frequency bins available [low, high[", None))
         self.label_6.setText(QCoreApplication.translate("FrequencyBand", u"Frequency bands to compute", None))
-        self.bands_help_label.setText(QCoreApplication.translate("FrequencyBand", u"Fill only the numerator for absolute power, or the numerator and the denominator for relative power.", None))
+        self.bands_help_label.setText(QCoreApplication.translate("FrequencyBand", u"Fill only the numerator for absolute power, or the numerator and the denominator for relative power. Absolute power is multiplied by 2/3, assuming the input reports were computed with a Hann window and RMS normalization. Relative power and the clean report are unchanged. Reports using other STFT settings will not be corrected properly.", None))
         self.add_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"Add", None))
         self.rem_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"Remove", None))
         self.load_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"&Load", None))

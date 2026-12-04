@@ -342,7 +342,10 @@ class PSACohortReview(SciNode):
 
 
     def _compute_rel_band_act( self, data_sjt_chan, data_row, freq_start, freq_stop):
-        ''' Compute the power activity for each freq band.
+        '''Compute band power from reports produced with Hann-windowed RMS STFT.
+
+            Absolute power is converted to the integrated normalization.
+            Relative power is unchanged because the conversion factor cancels.
             Return :
                 mask_abs_band : frequency bin indexes for band numerator
                 mask_rel_band : frequency bin indexes for band denumerator
@@ -416,7 +419,8 @@ class PSACohortReview(SciNode):
                     # Compute the relative freq band
                     rel_freq_band_act = num_band_sum/den_band_sum*100
             else:
-                rel_freq_band_act = num_band_sum
+                # Hann coherent_gain**2 / noise_gain converts RMS to integrated power.
+                rel_freq_band_act = num_band_sum * (2.0 / 3.0)
         return mask_abs_band, mask_rel_band, rel_freq_band_act
 
 
