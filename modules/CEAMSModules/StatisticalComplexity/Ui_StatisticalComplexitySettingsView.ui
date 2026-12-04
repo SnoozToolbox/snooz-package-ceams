@@ -6,123 +6,402 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>711</width>
-    <height>333</height>
+    <width>700</width>
+    <height>900</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin">
+    <number>19</number>
+   </property>
+   <property name="topMargin">
+    <number>12</number>
+   </property>
+   <property name="rightMargin">
+    <number>19</number>
+   </property>
+   <property name="bottomMargin">
+    <number>12</number>
+   </property>
    <item>
-    <layout class="QHBoxLayout" name="recording_path_horizontalLayout">
+    <layout class="QHBoxLayout" name="content_row" stretch="1,0">
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
      <item>
-      <widget class="QLabel" name="recording_path_label">
-       <property name="text">
-        <string>recording_path</string>
+      <widget class="QWidget" name="content_widget" native="true">
+       <property name="maximumSize">
+        <size>
+         <width>800</width>
+         <height>16777215</height>
+        </size>
        </property>
+       <layout class="QVBoxLayout" name="content_layout">
+        <property name="spacing">
+         <number>16</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QFrame" name="patterns_card">
+          <property name="frameShape">
+           <enum>QFrame::Shape::StyledPanel</enum>
+          </property>
+          <property name="frameShadow">
+           <enum>QFrame::Shadow::Raised</enum>
+          </property>
+          <layout class="QVBoxLayout" name="patterns_card_layout">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <property name="leftMargin">
+            <number>10</number>
+           </property>
+           <property name="topMargin">
+            <number>10</number>
+           </property>
+           <property name="rightMargin">
+            <number>10</number>
+           </property>
+           <property name="bottomMargin">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="patterns_title_label">
+             <property name="font">
+              <font>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>Ordinal patterns</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QGridLayout" name="patterns_grid">
+             <property name="horizontalSpacing">
+              <number>12</number>
+             </property>
+             <property name="verticalSpacing">
+              <number>10</number>
+             </property>
+             <item row="0" column="0">
+              <widget class="QLabel" name="embedding_dimension_label">
+               <property name="toolTip">
+                <string>D, the number of samples of an ordinal pattern, from 3 to 7. There are D! possible patterns: 120 for D = 5.</string>
+               </property>
+               <property name="text">
+                <string>Embedding dimension (D)</string>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QSpinBox" name="embedding_dimension_spinBox">
+               <property name="maximumSize">
+                <size>
+                 <width>80</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="minimum">
+                <number>3</number>
+               </property>
+               <property name="maximum">
+                <number>7</number>
+               </property>
+               <property name="value">
+                <number>5</number>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="2">
+              <widget class="QLabel" name="embedding_dimension_unit_label">
+               <property name="text">
+                <string>samples</string>
+               </property>
+               <property name="variant" stdset="0">
+                <string notr="true">help</string>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="3">
+              <spacer name="patterns_grid_spacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="embedding_delay_label">
+               <property name="toolTip">
+                <string>τ, the number of samples between two samples of an ordinal pattern. With 1, the samples of a pattern are consecutive, 4 ms apart at 250 Hz.</string>
+               </property>
+               <property name="text">
+                <string>Embedding delay (τ)</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QSpinBox" name="embedding_delay_spinBox">
+               <property name="maximumSize">
+                <size>
+                 <width>80</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="minimum">
+                <number>1</number>
+               </property>
+               <property name="maximum">
+                <number>100</number>
+               </property>
+               <property name="value">
+                <number>1</number>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="2">
+              <widget class="QLabel" name="embedding_delay_unit_label">
+               <property name="text">
+                <string>samples</string>
+               </property>
+               <property name="variant" stdset="0">
+                <string notr="true">help</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="cohort_card">
+          <property name="frameShape">
+           <enum>QFrame::Shape::StyledPanel</enum>
+          </property>
+          <property name="frameShadow">
+           <enum>QFrame::Shadow::Raised</enum>
+          </property>
+          <layout class="QVBoxLayout" name="cohort_card_layout">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <property name="leftMargin">
+            <number>10</number>
+           </property>
+           <property name="topMargin">
+            <number>10</number>
+           </property>
+           <property name="rightMargin">
+            <number>10</number>
+           </property>
+           <property name="bottomMargin">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="cohort_title_label">
+             <property name="font">
+              <font>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>Cohort report</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="cohort_help_label">
+             <property name="text">
+              <string>Optional. One row per recording and per channel, with the permutation entropy and the statistical complexity.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="cohort_file_layout">
+             <property name="spacing">
+              <number>8</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="cohort_filename_lineedit">
+               <property name="placeholderText">
+                <string>Select a .tsv file</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="cohort_pushButton">
+               <property name="text">
+                <string>Choose</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="cohort_append_help_label">
+             <property name="font">
+              <font>
+               <pointsize>10</pointsize>
+              </font>
+             </property>
+             <property name="text">
+              <string>The results are appended at the end of the file at each run. A file describing the columns (_info) is created with it. One measure per cohort report.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="cohort_line">
+             <property name="frameShape">
+              <enum>QFrame::Shape::HLine</enum>
+             </property>
+             <property name="frameShadow">
+              <enum>QFrame::Shadow::Plain</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="export_details_layout">
+             <property name="spacing">
+              <number>2</number>
+             </property>
+             <item>
+              <widget class="QCheckBox" name="export_details_checkBox">
+               <property name="text">
+                <string>Save the detailed tables</string>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="export_details_help_label">
+               <property name="font">
+                <font>
+                 <pointsize>10</pointsize>
+                </font>
+               </property>
+               <property name="text">
+                <string>One file per recording with the values of each epoch and channel, in the folder complexity_details next to the cohort report (without one, next to the recording).</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+               <property name="indent">
+                <number>26</number>
+               </property>
+               <property name="variant" stdset="0">
+                <string notr="true">help</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="patterns_warning">
+          <property name="frameShape">
+           <enum>QFrame::Shape::NoFrame</enum>
+          </property>
+          <property name="variant" stdset="0">
+           <string notr="true">warning</string>
+          </property>
+          <layout class="QHBoxLayout" name="patterns_warning_layout">
+           <property name="leftMargin">
+            <number>14</number>
+           </property>
+           <property name="topMargin">
+            <number>10</number>
+           </property>
+           <property name="rightMargin">
+            <number>14</number>
+           </property>
+           <property name="bottomMargin">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="patterns_warning_label">
+             <property name="text">
+              <string>&lt;b&gt;Length of the epochs and sampling rate&lt;/b&gt;&lt;br/&gt;Each epoch must hold at least 5 × D! ordinal patterns, 2.4 s for D = 5 and 14.4 s for D = 6 with τ = 1 at 250 Hz. Shorter epochs underestimate the permutation entropy and overestimate the statistical complexity. D and τ count samples, so resample the recordings to the same rate to compare them.</string>
+             </property>
+             <property name="textFormat">
+              <enum>Qt::TextFormat::RichText</enum>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="recording_path_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="subject_info_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="subject_info_label">
-       <property name="text">
-        <string>subject_info</string>
+      <spacer name="content_spacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="subject_info_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="epochs_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="epochs_label">
-       <property name="text">
-        <string>epochs</string>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
        </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="epochs_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="events_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="events_label">
-       <property name="text">
-        <string>events</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="events_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="embedding_dimension_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="embedding_dimension_label">
-       <property name="text">
-        <string>embedding_dimension</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="embedding_dimension_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="embedding_delay_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="embedding_delay_label">
-       <property name="text">
-        <string>embedding_delay</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="embedding_delay_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="cohort_filename_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="cohort_filename_label">
-       <property name="text">
-        <string>cohort_filename</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="cohort_filename_lineedit"/>
-     </item>
-    </layout>
-   </item><item>
-    <layout class="QHBoxLayout" name="export_details_horizontalLayout">
-     <item>
-      <widget class="QLabel" name="export_details_label">
-       <property name="text">
-        <string>export_details</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QLineEdit" name="export_details_lineedit"/>
+      </spacer>
      </item>
     </layout>
    </item>
    <item>
     <spacer name="verticalSpacer">
      <property name="orientation">
-      <enum>Qt::Vertical</enum>
+      <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
@@ -137,5 +416,25 @@
  <resources>
   <include location="../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
- <connections/>
- </ui>
+ <connections>
+  <connection>
+   <sender>cohort_pushButton</sender>
+   <signal>clicked()</signal>
+   <receiver>StatisticalComplexitySettingsView</receiver>
+   <slot>on_choose_cohort_file()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>20</x>
+     <y>20</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>20</x>
+     <y>20</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+ <slots>
+  <slot>on_choose_cohort_file()</slot>
+ </slots>
+</ui>

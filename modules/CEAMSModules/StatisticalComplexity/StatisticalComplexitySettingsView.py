@@ -9,10 +9,16 @@ from qtpy import QtWidgets
 
 from CEAMSModules.StatisticalComplexity.Ui_StatisticalComplexitySettingsView import Ui_StatisticalComplexitySettingsView
 from commons.BaseSettingsView import BaseSettingsView
+from widgets.WarningDialog import WarningDialog
 
 class StatisticalComplexitySettingsView(BaseSettingsView, Ui_StatisticalComplexitySettingsView, QtWidgets.QWidget):
     """
-        StatisticalComplexityView set the StatisticalComplexity settings
+        StatisticalComplexityView set the StatisticalComplexity settings :
+        the embedding dimension D and the embedding delay tau (spin boxes with
+        the limits of the module), the cohort report and the detailed tables.
+
+        The other inputs (recording_path, subject_info, epochs and events) are
+        connected to other modules in the process, they are not shown.
     """
     def __init__(self, parent_node, pub_sub_manager, **kwargs):
         super().__init__(**kwargs)
@@ -21,21 +27,12 @@ class StatisticalComplexitySettingsView(BaseSettingsView, Ui_StatisticalComplexi
 
         # init UI
         self.setupUi(self)
-        # Hints for the parameters typed in the process editor (empty means
-        # the default value of the module).
-        self.embedding_dimension_lineedit.setPlaceholderText('D, from 3 to 7 (default 5)')
-        self.embedding_delay_lineedit.setPlaceholderText('tau in samples, >= 1 (default 1)')
-        self.export_details_lineedit.setPlaceholderText('True | False')
+
+        # Saved values that the spin boxes can not show (reported when the
+        # settings are loaded).
+        self._restore_errors = []
 
         # Subscribe to the proper topics to send/get data from the node
-        self._recording_path_topic = f'{self._parent_node.identifier}.recording_path'
-        self._pub_sub_manager.subscribe(self, self._recording_path_topic)
-        self._subject_info_topic = f'{self._parent_node.identifier}.subject_info'
-        self._pub_sub_manager.subscribe(self, self._subject_info_topic)
-        self._epochs_topic = f'{self._parent_node.identifier}.epochs'
-        self._pub_sub_manager.subscribe(self, self._epochs_topic)
-        self._events_topic = f'{self._parent_node.identifier}.events'
-        self._pub_sub_manager.subscribe(self, self._events_topic)
         self._embedding_dimension_topic = f'{self._parent_node.identifier}.embedding_dimension'
         self._pub_sub_manager.subscribe(self, self._embedding_dimension_topic)
         self._embedding_delay_topic = f'{self._parent_node.identifier}.embedding_delay'
@@ -44,37 +41,33 @@ class StatisticalComplexitySettingsView(BaseSettingsView, Ui_StatisticalComplexi
         self._pub_sub_manager.subscribe(self, self._cohort_filename_topic)
         self._export_details_topic = f'{self._parent_node.identifier}.export_details'
         self._pub_sub_manager.subscribe(self, self._export_details_topic)
-        
 
 
     def load_settings(self):
         """ Called when the settingsView is opened by the user
-        Ask for the settings to the publisher to display on the SettingsView 
+        Ask for the settings to the publisher to display on the SettingsView
         """
-        self._pub_sub_manager.publish(self, self._recording_path_topic, 'ping')
-        self._pub_sub_manager.publish(self, self._subject_info_topic, 'ping')
-        self._pub_sub_manager.publish(self, self._epochs_topic, 'ping')
-        self._pub_sub_manager.publish(self, self._events_topic, 'ping')
+        self._restore_errors = []
         self._pub_sub_manager.publish(self, self._embedding_dimension_topic, 'ping')
         self._pub_sub_manager.publish(self, self._embedding_delay_topic, 'ping')
         self._pub_sub_manager.publish(self, self._cohort_filename_topic, 'ping')
         self._pub_sub_manager.publish(self, self._export_details_topic, 'ping')
-        
+        if self._restore_errors:
+            WarningDialog("\n".join(self._restore_errors))
 
 
     def on_apply_settings(self):
         """ Called when the user clicks on "Run" or "Save workspace"
         """
         # Send the settings to the publisher for inputs to StatisticalComplexity
-        self._pub_sub_manager.publish(self, self._recording_path_topic, str(self.recording_path_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._subject_info_topic, str(self.subject_info_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._epochs_topic, str(self.epochs_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._events_topic, str(self.events_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._embedding_dimension_topic, str(self.embedding_dimension_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._embedding_delay_topic, str(self.embedding_delay_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._cohort_filename_topic, str(self.cohort_filename_lineedit.text()))
-        self._pub_sub_manager.publish(self, self._export_details_topic, str(self.export_details_lineedit.text()))
-        
+        self._pub_sub_manager.publish(self, self._embedding_dimension_topic,
+                                      str(self.embedding_dimension_spinBox.value()))
+        self._pub_sub_manager.publish(self, self._embedding_delay_topic,
+                                      str(self.embedding_delay_spinBox.value()))
+        self._pub_sub_manager.publish(self, self._cohort_filename_topic,
+                                      self.cohort_filename_lineedit.text())
+        self._pub_sub_manager.publish(self, self._export_details_topic,
+                                      str(self.export_details_checkBox.isChecked()))
 
 
     def on_topic_update(self, topic, message, sender):
@@ -84,36 +77,62 @@ class StatisticalComplexitySettingsView(BaseSettingsView, Ui_StatisticalComplexi
 
 
     def on_topic_response(self, topic, message, sender):
-        """ Called by the publisher to init settings in the SettingsView 
+        """ Called by the publisher to init settings in the SettingsView
         """
-        if topic == self._recording_path_topic:
-            self.recording_path_lineedit.setText(message)
-        if topic == self._subject_info_topic:
-            self.subject_info_lineedit.setText(message)
-        if topic == self._epochs_topic:
-            self.epochs_lineedit.setText(message)
-        if topic == self._events_topic:
-            self.events_lineedit.setText(message)
         if topic == self._embedding_dimension_topic:
-            self.embedding_dimension_lineedit.setText(message)
+            self._show_integer(message, self.embedding_dimension_spinBox, '"Embedding dimension (D)"')
         if topic == self._embedding_delay_topic:
-            self.embedding_delay_lineedit.setText(message)
+            self._show_integer(message, self.embedding_delay_spinBox, '"Embedding delay (τ)"')
         if topic == self._cohort_filename_topic:
-            self.cohort_filename_lineedit.setText(message)
+            self.cohort_filename_lineedit.setText(str(message) if message is not None else '')
         if topic == self._export_details_topic:
-            self.export_details_lineedit.setText(message)
-        
+            # Same conversion as the module (complexity_utils.to_bool).
+            self.export_details_checkBox.setChecked(
+                str(message).strip().lower() in ('true', '1', 'yes'))
+
+
+    def _show_integer(self, message, spin_box, label):
+        """ Show a saved integer in its spin box. An empty value means the
+            default value of the module, which is the default of the spin box.
+            A value the spin box can not show is reported, the spin box keeps
+            its default value.
+        """
+        if message is None or str(message).strip() == '':
+            return
+        try:
+            number = float(message)
+        except (TypeError, ValueError):
+            number = None
+        if number is not None and number.is_integer() \
+                and spin_box.minimum() <= number <= spin_box.maximum():
+            spin_box.setValue(int(number))
+        else:
+            self._restore_errors.append(
+                f'Statistical Complexity: the saved value "{message}" of {label} is not an integer '
+                f'from {spin_box.minimum()} to {spin_box.maximum()}. {spin_box.value()} is shown instead.')
+
+
+    def on_choose_cohort_file(self):
+        """ Slot called when the user presses Choose to define the cohort report.
+
+        The user types a new file name or selects an existing report. The file
+        is not created here, the module creates it during the run. The
+        overwrite warning is turned off since an existing report is not
+        replaced, the new results are appended to it.
+        """
+        filename, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, 'Save file as', self.cohort_filename_lineedit.text(), 'TSV (*.tsv)',
+            options=QtWidgets.QFileDialog.DontConfirmOverwrite)
+        if filename:
+            if not filename.endswith('.tsv'):
+                filename = filename + '.tsv'
+            self.cohort_filename_lineedit.setText(filename)
 
 
    # Called when the user delete an instance of the plugin
     def __del__(self):
         if self._pub_sub_manager is not None:
-            self._pub_sub_manager.unsubscribe(self, self._recording_path_topic)
-            self._pub_sub_manager.unsubscribe(self, self._subject_info_topic)
-            self._pub_sub_manager.unsubscribe(self, self._epochs_topic)
-            self._pub_sub_manager.unsubscribe(self, self._events_topic)
             self._pub_sub_manager.unsubscribe(self, self._embedding_dimension_topic)
             self._pub_sub_manager.unsubscribe(self, self._embedding_delay_topic)
             self._pub_sub_manager.unsubscribe(self, self._cohort_filename_topic)
             self._pub_sub_manager.unsubscribe(self, self._export_details_topic)
-            
