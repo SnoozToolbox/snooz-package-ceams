@@ -25,6 +25,11 @@ Scientific provenance
 * Surrogate generators (FT and others):
     Lancaster, Iatsenko et al., Physics Reports, 2018
     (see license header on surrogate()).
+* Reproducibility: as in Toker's fJLZC.m, each channel of each window is
+  normalized by one random FT surrogate. Its random phases come from a
+  generator seeded from the recording, the channel and the epoch
+  (surrogate_seed), so a rerun gives the same values, as Toker's MATLAB code
+  does from a new MATLAB session (fixed default seed).
 
 Why C via ctypes?
 ---------------------------------------------
@@ -67,13 +72,44 @@ import os
 import platform
 import struct
 import warnings
+import zlib
 
 from CEAMSModules.LempZivComplexity.complexity_utils import average_per_channel
 
 
-    
+
 # Must match MAX_CH_PER_GROUP in calculate_complexity.c
 MAX_CH_PER_GROUP = 50
+
+# Base seed of the random surrogates. Each surrogate has its own seed, built
+# from this base seed, the recording, the channel and the start time of the
+# epoch (surrogate_seed) : a recording always gives the same values, whatever
+# the order of the recordings, the selected channels or the number of
+# processors. Toker et al. (2022) draw the surrogates with the random generator
+# of MATLAB, which starts from a fixed seed (0) at each MATLAB session.
+SURROGATE_BASE_SEED = 0
+
+
+def text_key(text):
+    """ Return a stable integer key of a text (same value at every run and
+        on every computer, unlike hash()).
+    """
+    return zlib.crc32(str(text).encode('utf-8'))
+
+
+def surrogate_seed(recording, channel, epoch_start_sec, epoch_index):
+    """
+    Return the seed (numpy SeedSequence entropy) of the surrogate of one
+    channel in one epoch of a recording.
+
+    The epoch is identified by its start time, or by its index when the start
+    time is not known (NaN).
+    """
+    if epoch_start_sec is not None and np.isfinite(epoch_start_sec):
+        epoch_key = text_key(f'{float(epoch_start_sec):.3f}')
+    else:
+        epoch_key = text_key(f'epoch {int(epoch_index)}')
+    return [SURROGATE_BASE_SEED, text_key(recording), text_key(channel), epoch_key]
 
 # Compiled calculate_complexity.c for each (operating system, CPU architecture)
 # pair, as named by the build workflow of the lzc_complexity repository.
@@ -222,7 +258,7 @@ def JoinDisc(M, alpha=2):
 # GNU General Public License for more details.
 #
 # See <http://www.gnu.org/licenses/>.
-def surrogate(sig, N, method, fs):
+def surrogate(sig, N, method, fs, rng=None):
     """
     Generate N surrogate copies of a 1D signal.
 
@@ -233,7 +269,13 @@ def surrogate(sig, N, method, fs):
 
     Other methods (RP, AAFT, tshift, CSS) are kept from Lancaster et al.
     for completeness but are not used by FJZC().
+
+    rng : numpy.random.Generator, optional
+        Random generator of the surrogate (FJZC gives a seeded one, see
+        surrogate_seed). None : a new unseeded generator.
     """
+    if rng is None:
+        rng = np.random.default_rng()
     L = np.max(sig.shape)
     L2 = int(np.ceil(L / 2))
 
@@ -241,13 +283,13 @@ def surrogate(sig, N, method, fs):
         # Random permutation of samples (destroys all temporal structure).
         surr = np.zeros((N, np.max(sig.shape)))
         for k in range(N):
-            surr[k, :] = sig[np.random.permutation(np.arange(L))]
+            surr[k, :] = sig[rng.permutation(np.arange(L))]
 
     elif method == 'FT':
         # Phase-randomized FT surrogate (used by Toker / FJZC).
         a = 0
         b = 2 * np.pi
-        eta = (b - a) * np.random.rand(N, L2 - 1).astype(np.float64)
+        eta = (b - a) * rng.random((N, L2 - 1)).astype(np.float64)
         ftsig = fft(sig)
         ftrp = np.zeros((N, np.max(ftsig.shape))).astype(np.complex128)
         ftrp[:, 0] = ftsig[0]
@@ -264,13 +306,13 @@ def surrogate(sig, N, method, fs):
         # Amplitude-adjusted FT surrogate.
         a = 0
         b = 2 * np.pi
-        eta = (b - a) * np.random.rand(N, L2 - 1)
+        eta = (b - a) * rng.random((N, L2 - 1))
         val = np.sort(sig)
         ind = np.argsort(sig)
         rankind = np.zeros_like(ind)
         rankind[ind] = np.arange(L)
 
-        gn = np.sort(np.random.randn(N, np.max(sig.shape)))
+        gn = np.sort(rng.standard_normal((N, np.max(sig.shape))))
         for j in range(N):
             gn[j, :] = gn[j, rankind]
 
@@ -293,7 +335,7 @@ def surrogate(sig, N, method, fs):
         # Circular time shift.
         surr = np.zeros((N, np.max(sig.shape)))
         for sn in range(N):
-            startp = np.random.randint(1, high=L - 1)
+            startp = rng.integers(1, L - 1)
             surr[sn, :] = np.concatenate((sig[startp:], sig[:startp]))
 
     elif method == 'CSS':
@@ -312,7 +354,7 @@ def surrogate(sig, N, method, fs):
         for k in range(N):
             surr[k, :] = np.unwrap(np.concatenate(
                 ([st]
-                 + [parts[randi] for randi in np.random.permutation(len(inds) - 1)]
+                 + [parts[randi] for randi in rng.permutation(len(inds) - 1)]
                  + [en])))
 
     else:
@@ -435,7 +477,7 @@ def _call_complexity_joint(lib, bin_data):
     return out.value
 
 
-def FJZC(signal, info, mode='joint', flat_channels=None):
+def FJZC(signal, info, mode='joint', flat_channels=None, seeds=None):
     """
     Normalized Lempel-Ziv complexity for one window (Toker-style).
 
@@ -453,6 +495,10 @@ def FJZC(signal, info, mode='joint', flat_channels=None):
         'univariate' only : the channels that are flat during the window
         (complexity_utils.flat_channel_mask), they are not computed (NaN).
         None : the channels that are exactly constant.
+    seeds : list, optional
+        One seed per channel (surrogate_seed) for the random phases of its
+        surrogate : the same seed always gives the same surrogate. None : the
+        surrogates are not reproducible.
 
     Returns
     -------
@@ -484,9 +530,11 @@ def FJZC(signal, info, mode='joint', flat_channels=None):
     fs = info['sampling_frequency']
 
     # --- Null model: phase-randomized surrogate, independently per channel ---
+    # Each channel has its own random generator, seeded when seeds is given.
     rand_data = np.zeros_like(signal)
     for ch in range(num_channels):
-        rand_data[ch, :] = surrogate(signal[ch, :], 1, 'FT', fs)
+        rng = np.random.default_rng(seeds[ch] if seeds is not None else None)
+        rand_data[ch, :] = surrogate(signal[ch, :], 1, 'FT', fs, rng=rng)
 
     # --- Toker binarization on the real signal ---
     data = detrend(signal)
@@ -544,7 +592,8 @@ def FJZC(signal, info, mode='joint', flat_channels=None):
     return LZC / rand_LZC
 
 
-def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1, flat_mask=None):
+def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1, flat_mask=None,
+                  recording=None, epoch_start_sec=None):
     """
     Apply FJZC to each window (joblib-parallel) and summarize.
 
@@ -560,6 +609,14 @@ def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1, flat_mask=None
     flat_mask : ndarray of bool, shape (n_windows, n_channels), optional
         'univariate' only : the channels that are flat during each window,
         see FJZC().
+    recording : str, optional
+        Name of the recording. Given, the surrogates are seeded from the
+        recording, the channel (info['channel_names']) and the epoch
+        (surrogate_seed) : the values are reproducible. None : the surrogates
+        are not reproducible.
+    epoch_start_sec : array-like, shape (n_windows,), optional
+        Start time of each window, used to identify the epoch in the seed.
+        None or NaN : the index of the window is used.
 
     Returns
     -------
@@ -580,12 +637,22 @@ def FJZC_parallel(windowed_signal, info, mode='joint', n_jobs=-1, flat_mask=None
                 where the channel is flat (NaN) are left out.
         For joint/concat those two keys are None.
     """
-    num_windows = windowed_signal.shape[0]
+    num_windows, num_channels = windowed_signal.shape[:2]
+
+    # Seeds of the surrogates of each window and channel, computed before the
+    # parallel loop : they do not depend on the order of the computation.
+    window_seeds = [None] * num_windows
+    if recording is not None:
+        channel_names = info.get('channel_names') or [str(ch) for ch in range(num_channels)]
+        starts = [None] * num_windows if epoch_start_sec is None else list(epoch_start_sec)
+        window_seeds = [
+            [surrogate_seed(recording, channel, starts[win_i], win_i) for channel in channel_names]
+            for win_i in range(num_windows)]
 
     def process_window(win_i):
         flat_channels = None if flat_mask is None else flat_mask[win_i]
         return FJZC(windowed_signal[win_i, :, :], info, mode=mode,
-                    flat_channels=flat_channels)
+                    flat_channels=flat_channels, seeds=window_seeds[win_i])
 
     effective_n_jobs = normalize_n_jobs(n_jobs, num_windows)
 

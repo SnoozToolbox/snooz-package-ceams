@@ -12,6 +12,13 @@ epochs contaminated by artefacts (NaN or Inf, as the connectivity modules do),
 computes the complexity of the remaining epochs and summarizes it over the
 recording.
 
+As in Toker's code (fJLZC.m), each channel of each epoch is normalized by one
+random phase-randomized surrogate. The random phases are seeded from the
+recording, the channel and the start time of the epoch
+(FJZC_utils.surrogate_seed) : running the module again on the same recording
+gives the same values, whatever the other recordings, their order or the
+number of processors.
+
 A channel that is flat during an epoch (constant, or varying 1000 times less
 than the typical variation of the recording, see
 complexity_utils.flat_channel_mask) holds no brain activity,
@@ -332,11 +339,18 @@ class LempZivComplexity(SciNode):
             'sample_rate': fs,
             'channel_names': channel_names,
         }
+        # Index and times of the analysed epochs within the whole recording.
+        kept_epoch_index = np.flatnonzero(valid_epochs)
+        start_sec_all, end_sec_all = epoch_time_vectors(epochs, n_epochs_total)
+        # The random surrogates are seeded from the recording, the channel and
+        # the start time of the epoch : a rerun gives the same values.
+        recording_name = subject_base(subject_info, recording_path, 'lzc')
 
         try:
             fjzc_out = FJZC_parallel(
                 clean_windowed_signal, info, mode=mode, n_jobs=-1,
-                flat_mask=clean_flat_mask
+                flat_mask=clean_flat_mask, recording=recording_name,
+                epoch_start_sec=start_sec_all[kept_epoch_index]
             )
         except OSError as e:
             raise NodeRuntimeException(
@@ -352,11 +366,10 @@ class LempZivComplexity(SciNode):
         # -------------------------------------------------------------------
         # 4. Describe every analysed epoch
         # -------------------------------------------------------------------
-        # Index of the analysed epochs within the whole recording, the
-        # rejected ones are missing, the user can then see which epochs were
-        # dropped instead of reading a renumbered table.
-        kept_epoch_index = np.flatnonzero(valid_epochs)
-        start_sec_all, end_sec_all = epoch_time_vectors(epochs, n_epochs_total)
+        # The index of the analysed epochs within the whole recording is
+        # written (kept_epoch_index), the rejected ones are missing, the user
+        # can then see which epochs were dropped instead of reading a
+        # renumbered table.
         event_group_all, event_name_all = label_epochs(
             events, start_sec_all, end_sec_all)
 
