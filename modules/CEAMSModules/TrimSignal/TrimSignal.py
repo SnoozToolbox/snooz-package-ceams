@@ -127,8 +127,6 @@ class TrimSignal(SciNode):
         except Exception as e:
             raise NodeInputException(self.identifier, "start_sec/duration_sec",
                 f"Could not convert start_sec or duration_sec to float: {e}")
-        
-        self._log_manager.log(self.identifier, "This module Trimmed signals and events based on input start_sec and duration_sec.")
 
         initial_start_time = signals[0].start_time
         initial_end_time = signals[0].end_time

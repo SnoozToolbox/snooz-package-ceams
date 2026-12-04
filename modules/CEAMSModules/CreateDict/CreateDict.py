@@ -90,9 +90,6 @@ class CreateDict(SciNode):
         
         Dictionary = {Key:Value}
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module creates a dictionary.")
-
         return {
             'Dict': str(Dictionary), 
             'Value': Value

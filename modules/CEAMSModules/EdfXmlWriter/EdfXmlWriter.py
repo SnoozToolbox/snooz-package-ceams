@@ -136,8 +136,5 @@ class EdfXmlWriter(SciNode):
         cache['events'] = events
         self._cache_manager.write_mem_cache(self.identifier, cache)
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module does nothing.")
-
         return {
         }

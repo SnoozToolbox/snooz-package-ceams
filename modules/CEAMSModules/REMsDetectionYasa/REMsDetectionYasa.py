@@ -257,8 +257,6 @@ class REMsDetectionYasa(SciNode):
         cache['events'] = rems_detection_df
         self._cache_manager.write_mem_cache(self.identifier, cache)
 
-        self._log_manager.log(self.identifier, "This module detects Rapid Eye Movements.")
-
         return {'events_details': rems_detection_df, 'events': snooz_rem}
     
     def prepare_raw_data(self, raw):

@@ -190,9 +190,6 @@ class TSVValidatorMaster(SciNode):
                 else:
                     log_file.write("Validation successful. No issues found.")
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module validates the TSV files by checking their encoding and structure.")
-
         return {
             'output_logs': None
         }

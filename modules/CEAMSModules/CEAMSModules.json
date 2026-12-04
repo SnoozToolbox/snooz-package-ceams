@@ -37,7 +37,7 @@
         {
             "item_name": "PSGReader",
             "item_type": "module",
-            "item_version": "2.5.4",
+            "item_version": "2.5.5",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -485,7 +485,7 @@
         {
             "item_name": "EdfXmlWriter",
             "item_type": "module",
-            "item_version": "2.0.0",
+            "item_version": "2.0.1",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -723,7 +723,7 @@
         {
             "item_name": "DefineEventGroup",
             "item_type": "module",
-            "item_version": "2.0.0",
+            "item_version": "2.0.1",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -933,7 +933,7 @@
         {
             "item_name": "SignalStats",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -989,7 +989,7 @@
         {
             "item_name": "CreateDict",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1003,7 +1003,7 @@
         {
             "item_name": "CreateListofGroupName",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1017,7 +1017,7 @@
         {
             "item_name": "TSVValidatorMaster",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1031,7 +1031,7 @@
         {
             "item_name": "REMsDetectionYasa",
             "item_type": "module",
-            "item_version": "4.0.1",
+            "item_version": "4.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1045,7 +1045,7 @@
         {
             "item_name": "CreateTuple",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1059,7 +1059,7 @@
         {
             "item_name": "JsonPathEditorMaster",
             "item_type": "module",
-            "item_version": "2.0.2",
+            "item_version": "2.0.3",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1171,7 +1171,7 @@
         {
             "item_name": "TrimSignal",
             "item_type": "module",
-            "item_version": "2.0.1",
+            "item_version": "2.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1227,7 +1227,7 @@
         {
             "item_name": "NetworkProperties",
             "item_type": "module",
-            "item_version": "0.0.1",
+            "item_version": "0.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1269,7 +1269,7 @@
         {
             "item_name": "EventSubdivision",
             "item_type": "module",
-            "item_version": "1.0.1",
+            "item_version": "1.0.2",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",

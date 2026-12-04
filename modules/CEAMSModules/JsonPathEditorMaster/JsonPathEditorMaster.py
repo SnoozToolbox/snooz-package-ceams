@@ -105,9 +105,6 @@ class JsonPathEditorMaster(SciNode):
 
             self.update_json_paths_interactive(filename, path_mapping, suffix, newfilespath)
 
-            # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module changes the paths to the desired path inside a Json file.")
-
         return {
             'newfiles': None
         }

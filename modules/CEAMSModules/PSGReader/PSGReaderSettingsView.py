@@ -34,6 +34,28 @@ from CEAMSModules.PSGReader.ChannelsProxyModel import ChannelsProxyModel
 
 DEBUG = False
 
+# What to do when a PSG file cannot be opened (load_file_info)
+OPEN_ERROR_HINT = ("Check that it is an accepted PSG file (EDF, Stellate .sig and .sts, NATUS) and "
+                   "that its annotation file has the same name in the same folder. For an EDF file, "
+                   "the annotation file is a .tsv file in the Snooz format. “Validate Snooz "
+                   "Annotation File” (Preprocessing) checks the annotation files.")
+
+
+def _open_error_reason(error, filename):
+    """ Why a PSG file could not be opened, in plain words, from the message of the reader. """
+    extension = os.path.splitext(filename)[1]
+    text = (error or "").strip()
+    if text == "":
+        return "The file or its annotation file is not in a format that Snooz can read."
+    if "could not find reader" in text:
+        return f"Snooz has no reader for the {extension or 'files without extension'} files."
+    if "could not open file" in text:
+        return "The file or its annotation file could not be read."
+    # Message written by a reader: without the level and the name of the module
+    for prefix in ("ERROR", "Error", ":", "PSGReaderManager"):
+        text = text[len(prefix):].strip() if text.startswith(prefix) else text
+    return text[:1].upper() + text[1:]
+
 
 class _FileNameDelegate(QtWidgets.QStyledItemDelegate):
     """ The column Filename of the tables shows the name of the file, like the list of the
@@ -1280,13 +1302,14 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         success, error = self._psg_reader_manager.open_file(filename)
         if not success:
             if show_error_dialog:
+                # Which file, why in plain words and what to do; the message of the
+                # reader is kept in the details
                 msg = QtWidgets.QMessageBox()
                 msg.setIcon(QtWidgets.QMessageBox.Critical)
-                if error is not None:
-                    msg.setText(error)
-                else:
-                    msg.setText(f"Could not open the PSG or the accessory file. The format is not valid for {filename}")
-                msg.setWindowTitle("File load error")
+                msg.setWindowTitle("File not opened")
+                msg.setText(f"Snooz could not open {os.path.basename(filename)}.")
+                msg.setInformativeText(f"{_open_error_reason(error, filename)}\n\n{OPEN_ERROR_HINT}")
+                msg.setDetailedText(f"{filename}\n\n{error}" if error else filename)
                 msg.exec()
             return False
 

@@ -87,9 +87,6 @@ class CreateListofGroupName(SciNode):
         else:
             group_name_list = [(events['group'][i], events['name'][i]) for i, stage in enumerate(events['group']) if stage != 'stage'] #everyrhing except the gold standard will be removed.
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module creates a list of tuples to remove unwanted events.")
-
         return {
             'group_name_list': group_name_list
         }
