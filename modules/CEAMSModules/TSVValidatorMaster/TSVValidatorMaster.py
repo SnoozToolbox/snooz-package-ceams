@@ -83,6 +83,8 @@ class TSVValidatorMaster(SciNode):
             raise NodeInputException(self.identifier, "files", \
                 "TSV Validator input files parameter must be set.")
         
+        # The number of files: the progress of the run and its log ("1 of 7 files")
+        self.iteration_count = len(files)
         filename = files[self._iteration_counter]
 
         # Set the iteration_identifier in case there is a problem during the process.
