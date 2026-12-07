@@ -6,7 +6,7 @@
     "item_author": "Karine Lacourse",
     "item_description": "Compare 2 sets of events (experts and detections) to evaluate the performance of detections. ",
     "tool_params": {
-        "tool_version": "2.5.2",
+        "tool_version": "2.5.3",
         "tool_label": "Evaluate Detected Events",
         "tool_category": "3-Postprocessing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Evaluate Detected Events",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },

@@ -6,7 +6,7 @@
     "item_author": "Karine Lacourse",
     "item_description": "",
     "tool_params": {
-        "tool_version": "2.5.1",
+        "tool_version": "2.5.2",
         "tool_label": "Visualize Slow Waves",
         "tool_category": "3-Postprocessing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Visualize Slow Waves",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "SWImages",
                 "show_index": false
             },

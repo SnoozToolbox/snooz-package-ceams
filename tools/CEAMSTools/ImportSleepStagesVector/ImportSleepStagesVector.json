@@ -9,12 +9,12 @@
         "tool_author": "CIUSSS-NIM",
         "tool_url": "",
         "tool_description": "To import sleep stages files into Snooz.",
-        "tool_version": "2.3.2",
+        "tool_version": "2.3.3",
         "package_name": "CEAMSTools",
         "steps": [
             {
                 "name": "Sleep Stages Importer",
-                "description": "For details on importing sleep stage vector, click <strong>Read more!</strong> below.",
+                "description": "For details on importing sleep stage vector, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },

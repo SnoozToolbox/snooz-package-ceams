@@ -4,7 +4,7 @@
     "item_api_version": "3.0.0",
     "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/EditPathsInSnoozWorkspace.html",
     "tool_params": {
-        "tool_version": "2.0.2",
+        "tool_version": "2.0.3",
         "tool_label": "Edit Paths In Snooz Workspace",
         "tool_category": "1-Preprocessing",
         "tool_author": "Mohammad Hasan Azad",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Edit Paths In Snooz Workspace",
-                "description": "For details on editing paths in Snooz workspace, click <strong>Read more!</strong> below.",
+                "description": "For details on editing paths in Snooz workspace, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "EditPathsInSnoozWorkspaceDescriptionStep",
                 "show_index": false
             },

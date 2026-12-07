@@ -1,6 +1,7 @@
 {
     "item_name": "ImportTextAnnotations",
     "item_type": "tool",
+    "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/Import_Annotations_from_Text.html",
     "item_api_version": "3.0.0",
     "tool_params": {
         "tool_label": "Import Annotations from Text",
@@ -8,12 +9,12 @@
         "tool_author": "CEAMS",
         "tool_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/Import_Annotations_from_Text.html#import-annotations-from-text",
         "tool_description": "To import annotations from a text file into the Snooz annotations file.",
-        "tool_version": "2.3.3",
+        "tool_version": "2.3.4",
         "package_name": "CEAMSTools",
         "steps": [
             {
                 "name": "Import Text Files",
-                "description": "For details on importing annotations from text file, click <strong>Read more!</strong> below.",
+                "description": "For details on importing annotations from text file, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },

@@ -6,7 +6,7 @@
     "item_author": "Karine Lacourse",
     "item_description": "To extract annotations from EDF(.tsv), Natus(.ent) or Stellate(.sts) and write them in a .tsv file.",
     "tool_params": {
-        "tool_version": "2.4.2",
+        "tool_version": "2.4.3",
         "tool_label": "Extract Snooz Annotations",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Extract Annotations",
-                "description": "For details on extracting Snooz annotations, click <strong>Read more!</strong> below.",
+                "description": "For details on extracting Snooz annotations, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },

@@ -9,12 +9,12 @@
         "tool_author": "CEAMS",
         "tool_url": "",
         "tool_description": "To import the annotations from the EDF+ format.",
-        "tool_version": "2.1.2",
+        "tool_version": "2.1.3",
         "package_name": "CEAMSTools",
         "steps": [
             {
                 "name": "EDF Annotations Importer",
-                "description": "For details on importing EDF+ annotations, click <strong>Read more!</strong> below.",
+                "description": "For details on importing EDF+ annotations, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },

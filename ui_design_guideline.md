@@ -250,11 +250,11 @@ A page of lists (files, events, channels, reports):
 - **Files:** name the kind of file (the PSG file, the sleep stage file, the accessory file). Never a bare "file" when the tool has several kinds of files.
 - **One place for each text:** a callout or an About block is on one page, the step where it applies. An important warning (the orange callout) can stay on the introduction too.
 - **Examples:** explain a setting with a worked example (a path before and after, a file name with its suffix), and check it against the code.
-- **Introduction:** only what is needed to use the tool and understand how it works. File examples, long lists and column-by-column details go to the documentation of the tool, and the page points to it (the documentation of the tool, "Read more!" below).
+- **Introduction:** only what is needed to use the tool and understand how it works. File examples, long lists and column-by-column details go to the documentation of the tool, and the page points to it (the documentation of the tool, "Tool documentation" below).
 - **Step description** (`description` of the step in the json file of the tool, shown in the steps column, left of the pages): what the user does in the step, in one or two short sentences (30 words at most), with the meaning of the step's row in What you will do.
   - Plain text: no blank lines, lists, HTML layout or file formats (the accepted files are in the introduction, the details on the page).
   - No "Click", "i.e." or "your study"; no "To define..." (write "Define..."). Start with a capital letter, end with a period.
-  - Rewrite the description of every step of the tool you redesign, the first step (the page of the tool) excepted: it keeps its link to Read more!.
+  - Rewrite the description of every step of the tool you redesign, the first step (the page of the tool) excepted: it keeps its link to "Tool documentation".
   - A step description is a display text: a workspace keeps the one it was saved with.
 - **Abbreviations:** write them out in full ("power spectral analysis", not "PSA"), except the usual units and formats (Hz, EDF, FFT).
 - **Tooltips:**

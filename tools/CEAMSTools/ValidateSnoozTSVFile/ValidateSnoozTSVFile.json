@@ -4,7 +4,7 @@
     "item_api_version": "3.0.0",
     "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/ValidateSnoozTSVFile.html",
     "tool_params": {
-        "tool_version": "2.0.2",
+        "tool_version": "2.0.3",
         "tool_label": "Validate Snooz Annotation File",
         "tool_category": "1-Preprocessing",
         "tool_author": "Mohammad Hasan Azad",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Validate Snooz TSV File",
-                "description": "For details on validating Snooz annotation files, click <strong>Read more!</strong> below.",
+                "description": "For details on validating Snooz annotation files, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "DescriptionStep",
                 "show_index": false
             },

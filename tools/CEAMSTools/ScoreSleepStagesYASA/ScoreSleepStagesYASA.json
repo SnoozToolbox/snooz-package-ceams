@@ -9,12 +9,12 @@
         "tool_author": "Mohammad Hasan Azad",
         "tool_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/YASA_Automatic_Sleep_Scoring.html",
         "tool_description": "This is a tool to score sleep stages automaticly",
-        "tool_version": "2.6.2",
+        "tool_version": "2.6.3",
         "package_name": "CEAMSTools",
         "steps": [
             {
                 "name": "Score Sleep Stages",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "AlgoIntroStep",
                 "show_index": false
             },

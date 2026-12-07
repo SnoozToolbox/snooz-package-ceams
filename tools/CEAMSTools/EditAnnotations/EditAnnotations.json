@@ -6,7 +6,7 @@
     "item_author": "CEAMS",
     "item_description": "Tool to remove and rename annotations.",
     "tool_params": {
-        "tool_version": "2.4.2",
+        "tool_version": "2.4.3",
         "tool_label": "Edit Annotations",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Edit Snooz Annotations",
-                "description": "For details on editing Snooz annotations, click <strong>Read more!</strong> below.",
+                "description": "For details on editing Snooz annotations, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "AnnotIntroStep",
                 "show_index": false
             },
