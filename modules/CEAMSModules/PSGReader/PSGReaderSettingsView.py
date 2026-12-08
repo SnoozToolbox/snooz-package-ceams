@@ -108,6 +108,12 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
         self.files_listview.setModel(self.files_model)
         self.events_treeView.setModel(self.files_model)
+        # "Remove" is enabled only when at least one file is selected in the list.
+        # Files removed or a list cleared do not always send selectionChanged, so the model signals update it too.
+        self.files_listview.selectionModel().selectionChanged.connect(self._update_remove_button)
+        self.files_model.rowsRemoved.connect(self._update_remove_button)
+        self.files_model.modelReset.connect(self._update_remove_button)
+        self._update_remove_button()
         self.init_montage_table_model()
         self.init_channels_table_model()
         self._alias_topic = f'{self._parent_node.identifier}.alias'
@@ -951,6 +957,11 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             # Generate signals to inform that Montage and Channel tables have been updated and the check state has changed
             self.montages_table_model.dataChangedWithCheckState.emit(self.montages_table_model.checkedItemCount())
             self.channels_table_model.dataChangedWithCheckState.emit(self.channels_table_model.checkedItemCount())
+
+
+    def _update_remove_button(self, *args):
+        """ Enable "Remove" only when at least one file is selected in the list. """
+        self.remove_entries_pushbutton.setEnabled(self.files_listview.selectionModel().hasSelection())
 
 
     def on_validate_settings(self):
