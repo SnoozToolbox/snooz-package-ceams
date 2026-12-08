@@ -128,6 +128,7 @@ class EpochSignal(SciNode):
 
 
         epochs = []
+        channels_without_epoch = []
         for ch_name, segments in channel_segments.items():
             if not segments:
                 raise NodeRuntimeException(
@@ -139,11 +140,29 @@ class EpochSignal(SciNode):
             epoch_samples = []
             start_times = []
             end_times = []
+            n_short, short_sec = 0, 0.0
             for segment in segments:
+                # A piece of signal shorter than one epoch (e.g. a short selected annotation)
+                # has no epoch: skip it and keep the other pieces of the recording.
+                if len(segment.samples) < int(epoch_length_sec * segment.sample_rate):
+                    n_short += 1
+                    short_sec += len(segment.samples) / segment.sample_rate
+                    continue
                 segmented_samples = self.segment_epochs(segment.samples, segment.sample_rate, epoch_length_sec, overlap_sec, droplast)
                 epoch_samples.append(segmented_samples)
-                start_times += list(np.arange(segmented_samples.shape[0])*epoch_length_sec + segment.start_time)
-                end_times += list(np.arange(1, segmented_samples.shape[0]+1)*epoch_length_sec + segment.start_time)
+                # The epochs start every step (epoch length minus overlap), the step in
+                # samples as segment_epochs cuts the signal.
+                step_sec = np.floor((epoch_length_sec - overlap_sec) * segment.sample_rate) / segment.sample_rate
+                offsets = np.arange(segmented_samples.shape[0]) * step_sec
+                start_times += list(offsets + segment.start_time)
+                end_times += list(offsets + epoch_length_sec + segment.start_time)
+            if n_short > 0:
+                self._log_manager.log(self.identifier,
+                    f"[EpochSignal] channel '{ch_name}': {n_short} piece(s) of signal shorter than "
+                    f"one epoch ({epoch_length_sec:g} s) skipped, {short_sec:.1f} s in total.")
+            if not epoch_samples:
+                channels_without_epoch.append(ch_name)
+                continue
 
             em.start_time = start_times
             em.end_time = end_times
@@ -155,14 +174,25 @@ class EpochSignal(SciNode):
             em.is_modified    = getattr(segments[0], 'is_modified', False)
             em.montage_index  = getattr(segments[0], 'montage_index', 0)
             epochs.append(em)
-            
+
+        if not epochs:
+            # Problem of this recording only: NodeRuntimeException skips it and the tool
+            # continues with the next recording of the cohort.
+            raise NodeRuntimeException(self.identifier, "epoch_length_sec",
+                f"No epoch: every selected piece of signal is shorter than one epoch "
+                f"({epoch_length_sec:g} s). Use a shorter epoch length.")
+        if channels_without_epoch:
+            self._log_manager.log(self.identifier,
+                f"[EpochSignal] channel(s) {', '.join(channels_without_epoch)} left out: "
+                f"every selected piece of signal is shorter than one epoch ({epoch_length_sec:g} s).")
+
         if DEBUG:
             for em in epochs:
                 print(f'epoch for channel {em.channel} shape:{em.samples.shape} sample rate:{em.sample_rate} start_time:{em.start_time[:10]} end_time:{em.end_time[:10]} duration:{em.duration}')
 
         self._log_manager.log(
             self.identifier,
-            f"[EpochSignal] processed {len(epochs)} channels, {em.num_epochs} for each channel"
+            f"[EpochSignal] processed {len(epochs)} channels, {epochs[-1].num_epochs} for each channel"
         )
 
         cache = {
