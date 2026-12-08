@@ -495,15 +495,18 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             progress.show()
 
             removed_files = []
+            files_read = False
 
             # Add the file only if is it not already added
             for i, filename in enumerate(filenames):
                 progress.setValue(i)
                 matches = self.files_model.findItems(os.path.basename(filename),QtCore.Qt.MatchExactly)
                 if len(matches) == 0:
-                    success = self.load_file_info(filename, show_error_dialog=False) # self._psg_reader_manager is used
+                    # The montage and channel tables are refreshed once, after the last file
+                    success = self.load_file_info(filename, show_error_dialog=False, refresh_tables=False) # self._psg_reader_manager is used
 
                     if success:
+                        files_read = True
                         # tree item : parent=file, child=group and count, child=name and count
                         item, item_stages = self.create_file_item_count(filename, show_error_dialog=False) # The file is read
                         if item is None or item_stages is None:
@@ -515,6 +518,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                         self.files_stages_model.appendRow(item_stages)  
                     else:
                         removed_files.append(f"{filename} (could not open file)")
+
+            if files_read and self._options['file_selection_only']['value'] == "0":
+                self.refresh_montage_and_channel_tables()
 
             progress.setValue(n_files)
             progress.close()
@@ -858,6 +864,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         if file_dialog.exec():
             folders = file_dialog.selectedFiles()
             removed_files = []
+            files_read = False
 
             # Add a QProgressDialog to show the progression bar
             n_files = len(folders)
@@ -882,9 +889,11 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                     matches = self.files_model.findItems(os.path.basename(filename),QtCore.Qt.MatchExactly)
                     if len(matches) == 0:
                         if filename is not None:
-                            success = self.load_file_info(filename, show_error_dialog=False) # self._psg_reader_manager is used
+                            # The montage and channel tables are refreshed once, after the last file
+                            success = self.load_file_info(filename, show_error_dialog=False, refresh_tables=False) # self._psg_reader_manager is used
 
                             if success:
+                                files_read = True
                                 # tree item : parent=file, child=group and count, child=name and count
                                 item, item_stages = self.create_file_item_count(filename, show_error_dialog=False) # The file is read
                                 if item is None or item_stages is None:
@@ -900,6 +909,8 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                             #TODO Log empty folders
                             # Couldnt find PSG file in folder:{folder}
                             pass
+            if files_read and self._options['file_selection_only']['value'] == "0":
+                self.refresh_montage_and_channel_tables()
             if n_files > 1:
                 progress.setValue(n_files)
             else:
@@ -1293,11 +1304,14 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             self._pub_sub_manager.publish(self, self._alias_topic, 'ping')
 
 
-    def load_file_info(self, filename, show_error_dialog=True):
+    def load_file_info(self, filename, show_error_dialog=True, refresh_tables=True):
         """ Function to read the file, init the table montage model, the channel model and self.files_details.
 
             self.files_details[filename] = 
                 'event_groups':event_groups,
+
+            refresh_tables : False when the caller adds several files: it refreshes the montage
+                and channel tables once, after the last file (refresh_montage_and_channel_tables).
         """
         success, error = self._psg_reader_manager.open_file(filename)
         if not success:
@@ -1374,13 +1388,8 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
             self.channels_table_model._data = pd.concat([self.channels_table_model._data, pd.DataFrame(data)], ignore_index=True)
 
-            self.montages_proxy_model.invalidate()
-            self.montages_tableview.resizeColumnsToContents() # Especially important for the check mark column or it will not appear properly
-
-            self.on_montages_selection_changed()
-
-            self.channels_proxy_model.invalidate()
-            self.channels_tableview.resizeColumnsToContents() # Especially important for the check mark column or it will not appear properly
+            if refresh_tables:
+                self.refresh_montage_and_channel_tables()
 
         event_groups = []
         for event_group in self._psg_reader_manager.get_event_groups():
@@ -1391,6 +1400,22 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
         self._psg_reader_manager.close_file()
         return True
+
+    def refresh_montage_and_channel_tables(self):
+        """ Filter the montage and channel tables again and fit their columns to the rows.
+
+            Each refresh goes over all the rows already in the tables. "Add files" and "Add folder"
+            call it once after the last file, not after each file: refreshing after each file made
+            the loading slower and slower with the number of files (minutes for 300 Stellate files).
+        """
+        self.montages_proxy_model.invalidate()
+        self.montages_tableview.resizeColumnsToContents() # Especially important for the check mark column or it will not appear properly
+
+        self.on_montages_selection_changed()
+
+        self.channels_proxy_model.invalidate()
+        self.channels_tableview.resizeColumnsToContents() # Especially important for the check mark column or it will not appear properly
+
 
     def update_channels_filter(self):
         self.channels_proxy_model.set_channels_search_pattern(self.search_channels_lineedit.text())
