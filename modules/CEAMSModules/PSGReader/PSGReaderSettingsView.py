@@ -194,6 +194,10 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         # Create file details and add filenames to the listWidget
         self.files_details = {}
         removed_files = []
+        # The rows of the montage and channel tables are collected here and added once, after the last file.
+        # Adding them one by one copied the whole table at each row, slower and slower with the number of files.
+        montage_rows = []
+        channel_rows = []
         for filename in data:
             # Check if the file exist
             if not os.path.isfile(filename):
@@ -230,7 +234,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                         'Channels':channels_text,
                         'Index':montage_index
                         }
-                    self.montages_table_model._data = pd.concat([self.montages_table_model._data,pd.DataFrame(data=montage_dict, index=[0])], ignore_index=True)
+                    montage_rows.append(montage_dict)
 
                     # For each montage, load its channels in the channels table model
                     for channel in data[filename]['montages'][montage]['channels']:
@@ -245,7 +249,12 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                         'Montage':montage,
                         'Filename':filename
                         }
-                        self.channels_table_model._data = pd.concat([self.channels_table_model._data,pd.DataFrame(data=channel_dict, index=[0])], ignore_index=True)
+                        channel_rows.append(channel_dict)
+
+        if montage_rows:
+            self.montages_table_model._data = pd.concat([self.montages_table_model._data, pd.DataFrame(montage_rows)], ignore_index=True)
+        if channel_rows:
+            self.channels_table_model._data = pd.concat([self.channels_table_model._data, pd.DataFrame(channel_rows)], ignore_index=True)
 
         self._show_batch_load_warnings(removed_files, title="Workspace loaded partially")
 
