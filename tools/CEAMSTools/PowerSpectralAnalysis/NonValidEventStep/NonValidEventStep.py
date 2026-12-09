@@ -10,13 +10,13 @@ See the file LICENCE for full license details.
     View : QAbstractItemView -> QTreeView
 """
 import ast
+import contextlib
 import os
 from qtpy import QtWidgets, QtCore, QtGui
 from qtpy.QtCore import Qt
 
 from commons.BaseStepView import BaseStepView
 from flowpipe.ActivationState import ActivationState
-from widgets.WarningDialog import WarningDialog
 
 from CEAMSTools.PowerSpectralAnalysis.InputFilesStep.InputFilesStep import InputFilesStep
 from CEAMSTools.PowerSpectralAnalysis.NonValidEventStep.Ui_NonValidEventStep import Ui_NonValidEventStep
@@ -55,6 +55,9 @@ class NonValidEventStep( BaseStepView,  Ui_NonValidEventStep, QtWidgets.QWidget)
         # Dict to keep track of selected events
         self.group_dict = {} # the key is the filename and the item a string of groups
         self.name_dict = {}  # the key is the filename and the item a string of names
+        # True while "Select all" or "Reset all files" checks or unchecks many items (see _many_item_changes)
+        self._many_items_changing = False
+        self._items_changed = False
 
         self.files_check_event_model = self.create_empty_files_model()
         self.event_proxy_model = EventsProxyModel(self)
@@ -173,19 +176,16 @@ class NonValidEventStep( BaseStepView,  Ui_NonValidEventStep, QtWidgets.QWidget)
     def on_reset_all_files(self):
         # Get the file list from the model
         n_files = len(self.reader_settings_view.get_files_list(self.files_check_event_model))
-        # For each file of the list
-        for i_file in range(n_files):
-            file_index = self.files_check_event_model.index(i_file,0)
-            # Set the CheckState to all groups and names of a file index selected
-            #   set_check_state_file(index, check_state, model)
-            #   and return the model updated
-            self.files_check_event_model = self.reader_settings_view.set_check_state_file(\
-                file_index, QtCore.Qt.CheckState.Unchecked, self.files_check_event_model)
-        # Read the event group and name from the model and update the local dict           
-        # 2 dictionaries :
-        # - group dictionary where the key is the filename and the item a string of groups
-        # - name dictionary where the key is the filename and the item a string of names
-        self.group_dict, self.name_dict = self._store_event_dict()
+        # The local dicts and the label are updated once, after the last item (see _many_item_changes)
+        with self._many_item_changes():
+            # For each file of the list
+            for i_file in range(n_files):
+                file_index = self.files_check_event_model.index(i_file,0)
+                # Set the CheckState to all groups and names of a file index selected
+                #   set_check_state_file(index, check_state, model)
+                #   and return the model updated
+                self.files_check_event_model = self.reader_settings_view.set_check_state_file(\
+                    file_index, QtCore.Qt.CheckState.Unchecked, self.files_check_event_model)
         # Uncheck the Select all checkbox
         self.select_all_checkBox.setChecked(False)
         
@@ -213,9 +213,12 @@ class NonValidEventStep( BaseStepView,  Ui_NonValidEventStep, QtWidgets.QWidget)
 
     # Called when the user finish editing the search_event line edit
     def search_pattern_slot(self):
-        self.event_proxy_model.invalidate()
+        # The new search replaces the old one, so the tree is filtered once
         search_pattern = self.search_lineEdit.text()
         self.event_proxy_model.set_groups_names_search_pattern(search_pattern)
+        # Open the tree to show the events found (it is closed until a file is selected)
+        self.event_treeview.expandAll()
+        self.event_treeview.resizeColumnToContents(0)
 
 
     # To read the local dicts in order to select the right events in the view.
@@ -284,6 +287,29 @@ class NonValidEventStep( BaseStepView,  Ui_NonValidEventStep, QtWidgets.QWidget)
         return group_dict, name_dict
 
 
+    @contextlib.contextmanager
+    def _many_item_changes(self):
+        """ To check or uncheck many items at once ("Select all", "Reset all files").
+            on_item_changed still updates the state of the groups and names item by item, but the local
+            dicts and the label are updated once, after the last item. Both go over all the files, so
+            updating them after each item took minutes with 200 files.
+        """
+        self._many_items_changing = True
+        self._items_changed = False
+        try:
+            yield
+        finally:
+            self._many_items_changing = False
+        # Read the event group and name from the model and update the local dict
+        # 2 dictionaries :
+        # - group dictionary where the key is the filename and the item a string of groups
+        # - name dictionary where the key is the filename and the item a string of names
+        self.group_dict, self.name_dict = self._store_event_dict()
+        if self._items_changed:
+            num_name_checked, num_group_checked = self.event_proxy_model.count_checked_items_cohort()
+            self.updateLabel_Events_cohort(num_name_checked, num_group_checked)
+
+
     # Called when the user checked\unchecked a group or a name
     # The input parameter item is the one changed
     def on_item_changed(self, item):
@@ -302,14 +328,19 @@ class NonValidEventStep( BaseStepView,  Ui_NonValidEventStep, QtWidgets.QWidget)
                 # Set the parent state depending of children
                 self.files_check_event_model = self.reader_settings_view.apply_state_to_parent_item(\
                     item, self.files_check_event_model)
-            # Update the self.group_dict and self.name_dict
-            self.group_dict, self.name_dict = self._store_event_dict()
+            # Update the self.group_dict and self.name_dict (once at the end when many items change)
+            if not self._many_items_changing:
+                self.group_dict, self.name_dict = self._store_event_dict()
             # Connect the signal to listen to modification
             self.files_check_event_model.itemChanged.connect(self.on_item_changed)
         if DEBUG :
             if not self._validate_model_from_ref(self.files_model, self.files_check_event_model):
                 print("Model corrupted after the on_item_changed")
-        
+
+        # The label is updated once at the end when many items change
+        if self._many_items_changing:
+            self._items_changed = True
+            return
         num_name_checked, num_group_checked = self.event_proxy_model.count_checked_items_cohort()
         self.updateLabel_Events_cohort(num_name_checked, num_group_checked)
 
@@ -354,17 +385,15 @@ class NonValidEventStep( BaseStepView,  Ui_NonValidEventStep, QtWidgets.QWidget)
         # Need to extract info from the proxy model since only the visible group or names has been selected all
         # How many rows available at the file_model pointer
         indexes = self.file_listview.selectedIndexes()
+        # No file selected: the events of all the files are shown, so they are checked in all the files
         if len(indexes)==0:
-            WarningDialog(f"You need to select files (from the PSG Files list) before 'selecting all'.")
-        for file_index in indexes:
-            proxy_index = self.event_proxy_model.mapFromSource(self.find_checkable_index(file_index))
-            self.set_check_state_file_via_proxy(proxy_index, self.select_all_checkBox.checkState())
-        # Read the event group and name from the model and update the local dict           
-        # 2 dictionaries :
-        # - group dictionary where the key is the filename and the item a string of groups
-        # - name dictionary where the key is the filename and the item a string of names
-        self.group_dict, self.name_dict = self._store_event_dict()
-            
+            indexes = [self.files_model.index(row, 0) for row in range(self.files_model.rowCount())]
+        # The local dicts and the label are updated once, after the last item (see _many_item_changes)
+        with self._many_item_changes():
+            for file_index in indexes:
+                proxy_index = self.event_proxy_model.mapFromSource(self.find_checkable_index(file_index))
+                self.set_check_state_file_via_proxy(proxy_index, self.select_all_checkBox.checkState())
+
 
     def set_check_state_file_via_proxy(self, file_index, check_state):
         """
