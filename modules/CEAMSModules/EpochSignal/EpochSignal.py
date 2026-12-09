@@ -4,22 +4,37 @@ See the file LICENCE for full license details.
 
 EpochSignal
 -----------
-This module segments EEG signals into overlapping or non-overlapping epochs
-of fixed duration, optionally discarding or padding the last segment.
-It takes the (potentially discontinuous) SignalModels from the
-SignalsFromEvents node, slices them into epochs, and then
-groups all epochs for each channel into one EpochModel.
+Cuts the signals into epochs of a fixed length, with or without overlap, and
+groups the epochs of each channel into one EpochModel.
+
+The signals usually come from SignalsFromEvents: one SignalModel per selected
+piece of signal (sleep stage, annotation...) and per channel. For each channel:
+    1. the pieces that touch each other are merged into one piece;
+    2. each piece is cut into epochs; a new epoch starts every
+       (epoch length - overlap) seconds, and the last partial epoch is dropped;
+    3. a piece shorter than one epoch has no epoch: it is skipped and logged.
+A channel with no epoch is left out. If no channel has an epoch, the recording
+is skipped (NodeRuntimeException) and the cohort continues.
 
 Inputs:
-    signals : list of SignalModel
-    events   : pandas.DataFrame
+    signals          : list of SignalModel
+        The pieces of signal to cut, for every channel.
+    events           : pandas.DataFrame
+        The events of the recording, passed through to the output.
     epoch_length_sec : float or str
+        The length of one epoch in seconds (> 0).
     overlap_sec      : float or str
+        The overlap between two consecutive epochs in seconds
+        (>= 0 and < epoch_length_sec).
     droplast         : bool or str
+        Not used: the last partial epoch is always dropped.
 
 Outputs:
-    epochs : list of EpochModel  (one per channel)
-    events : pandas.DataFrame    (one row per epoch)
+    epochs : list of EpochModel
+        One EpochModel per channel: samples (num_epochs x samples per epoch),
+        start_time and end_time of each epoch in seconds, sample_rate, channel...
+    events : pandas.DataFrame
+        The input events, unchanged.
 """
 from flowpipe import SciNode, InputPlug, OutputPlug
 from commons.NodeInputException import NodeInputException
@@ -45,7 +60,7 @@ class EpochSignal(SciNode):
 
     def compute(self, signals, events, epoch_length_sec, overlap_sec, droplast):
 
-        # --- 1) INPUT CHECKS ---
+        # --- 1) Input checks ---
         if not isinstance(signals, list):
             raise NodeInputException(self.identifier, "signals",
                 f"Expected list of SignalModel, got {type(signals)}")
@@ -76,18 +91,14 @@ class EpochSignal(SciNode):
         if overlap_sec >= epoch_length_sec:
             raise NodeInputException(self.identifier, "overlap_sec",
                 "Overlap must be less than epoch length.")
-        
-        # # --- 2) PARAM COERCION ---
-        # epoch_length_sec = float(epoch_length_sec)
-        # overlap_sec      = float(overlap_sec)
 
-        # Always drop the last partial epoch:
         if DEBUG:
             print("################################################################################################")
             for sigg in signals:
                 print(f"for channel:{sigg.channel} sample_rate is :{sigg.sample_rate} and shape is:{sigg.samples.shape}")
             print("################################################################################################")
 
+        # The last partial epoch is always dropped, whatever the droplast input.
         droplast = True
         if DEBUG:
             print("--------------------------------------------------------------------------------------------------------------")
@@ -97,7 +108,7 @@ class EpochSignal(SciNode):
             print(f"length signal model in the input of EpochSignal is {len(channels)}")
             print("--------------------------------------------------------------------------------------------------------------")
 
-        # >>>>>>>>>>>> <<<<<<<<<<<<<<
+        # Number of samples and of pieces per channel (only printed in DEBUG).
         total_points = {}
         total_epochs = {}
         for sig in signals:
@@ -113,8 +124,8 @@ class EpochSignal(SciNode):
             for ch, total in total_points.items():
                 print(f"Channel '{ch}' TOTAL: {total} points in {total_epochs[ch]} different segments")
             print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-            # >>>>>>>>>>>> <<<<<<<<<<<<<<
 
+        # --- 2) Group the pieces of signal by channel ---
         channel_segments = {}
         for sig in signals:
             ch_name = sig.channel
@@ -122,11 +133,12 @@ class EpochSignal(SciNode):
                 channel_segments[ch_name] = []
             channel_segments[ch_name].append(sig)
 
-
+        # Pieces that touch each other (e.g. consecutive sleep stages) become one piece,
+        # so the epochs can run across their border.
         for ch_name in channel_segments.keys():
             channel_segments[ch_name] = self.merge_back_to_back_segments(channel_segments[ch_name])
 
-
+        # --- 3) Cut each channel into epochs ---
         epochs = []
         channels_without_epoch = []
         for ch_name, segments in channel_segments.items():
@@ -150,8 +162,9 @@ class EpochSignal(SciNode):
                     continue
                 segmented_samples = self.segment_epochs(segment.samples, segment.sample_rate, epoch_length_sec, overlap_sec, droplast)
                 epoch_samples.append(segmented_samples)
-                # The epochs start every step (epoch length minus overlap), the step in
-                # samples as segment_epochs cuts the signal.
+                # The epochs start every step (epoch length minus overlap). The step is
+                # rounded down to a whole number of samples, as segment_epochs cuts the
+                # signal, so the times match the samples of each epoch.
                 step_sec = np.floor((epoch_length_sec - overlap_sec) * segment.sample_rate) / segment.sample_rate
                 offsets = np.arange(segmented_samples.shape[0]) * step_sec
                 start_times += list(offsets + segment.start_time)
@@ -161,6 +174,7 @@ class EpochSignal(SciNode):
                     f"[EpochSignal] channel '{ch_name}': {n_short} piece(s) of signal shorter than "
                     f"one epoch ({epoch_length_sec:g} s) skipped, {short_sec:.1f} s in total.")
             if not epoch_samples:
+                # Every piece of this channel is shorter than one epoch: the channel is left out.
                 channels_without_epoch.append(ch_name)
                 continue
 
@@ -175,6 +189,7 @@ class EpochSignal(SciNode):
             em.montage_index  = getattr(segments[0], 'montage_index', 0)
             epochs.append(em)
 
+        # --- 4) Recordings and channels without epoch ---
         if not epochs:
             # Problem of this recording only: NodeRuntimeException skips it and the tool
             # continues with the next recording of the cohort.
@@ -190,6 +205,7 @@ class EpochSignal(SciNode):
             for em in epochs:
                 print(f'epoch for channel {em.channel} shape:{em.samples.shape} sample rate:{em.sample_rate} start_time:{em.start_time[:10]} end_time:{em.end_time[:10]} duration:{em.duration}')
 
+        # --- 5) Log and cache for the results view ---
         self._log_manager.log(
             self.identifier,
             f"[EpochSignal] processed {len(epochs)} channels, {epochs[-1].num_epochs} for each channel"
@@ -198,27 +214,36 @@ class EpochSignal(SciNode):
         cache = {
             'n_channels'        : len(epochs),
             'epochs_per_channel': {em.channel: em.num_epochs for em in epochs},
-            # 'events_df'         : events_df
         }
         self._cache_manager.write_mem_cache(self.identifier, cache)
 
-        # --- 6) RETURN ---
+        # --- 6) Return ---
         return {
             'epochs': epochs,
             'events': events
         }
 
 
-
-
-
     def merge_back_to_back_segments(self, segments, *, tol=1e-3):
-        """Merge only segments that touch exactly (no gap, no overlap)."""
+        """ Merge the pieces of signal of one channel that touch each other.
+
+        Two pieces are merged when the second starts where the first ends (within
+        tol seconds). Pieces with a gap or an overlap between them stay separate.
+
+        Parameters
+        ----------
+        segments : list of SignalModel
+            The pieces of signal of one channel.
+        tol : float
+            The tolerance in seconds to consider that two pieces touch.
+
+        Returns
+        -------
+        list of SignalModel
+            The pieces sorted by start time, the touching ones merged.
+        """
         if not segments:
             return []
-
-        # segs = sorted(segments, key=lambda s: s.start_time)
-        # merged = [segs[0]]
 
         try:
             segs = sorted(segments, key=lambda s: s.start_time)
@@ -231,32 +256,49 @@ class EpochSignal(SciNode):
             prev = merged[-1]
             prev_end = prev.start_time + prev.duration
 
-            # REQUIRE: new segment starts *right after* previous ends (±tol)
+            # The new piece must start right where the previous one ends (± tol).
             delta = seg.start_time - prev_end
-            if -tol <= delta <= tol:                      # strictly consecutive
+            if -tol <= delta <= tol:                    # touching: merge
                 prev.samples   = np.concatenate([prev.samples, seg.samples])
                 prev.duration = prev.duration + seg.duration
-            else:                                       # gap or overlap → keep separate
+            else:                                       # gap or overlap: keep separate
                 merged.append(seg)
 
         return merged
 
 
-
-
-
     def segment_epochs(self, sig, sf, window_sec, overlap_sec, droplast):
+        """ Cut one piece of signal into epochs.
 
-        # This function is to get overlapping windowed data in points
-        # we assume data is a c*p matrix where c are number of channels and p is the number of points
+        A new epoch starts every (window_sec - overlap_sec) seconds, rounded down
+        to a whole number of samples.
+
+        Parameters
+        ----------
+        sig : numpy array
+            The samples of one piece of signal of one channel (1D).
+        sf : float
+            The sample rate in Hz.
+        window_sec : float
+            The length of one epoch in seconds.
+        overlap_sec : float
+            The overlap between two consecutive epochs in seconds.
+        droplast : bool
+            True to drop the last partial epoch (compute always passes True).
+
+        Returns
+        -------
+        numpy array
+            The epochs, one per row (num_epochs x samples per epoch).
+        """
         step_sec = window_sec - overlap_sec
-        window_size = int(window_sec * sf)     #in points
+        window_size = int(window_sec * sf)     # in samples
 
         if len(sig) < window_size:
             raise NodeRuntimeException(self.identifier, "segment_epochs",
                 f"Signal length {len(sig)} is shorter than window size {window_size}")
-        
-        step = np.floor(step_sec * sf)
+
+        step = np.floor(step_sec * sf)         # in samples
 
         if droplast:
             iterator = np.arange(0, len(sig)-window_size + 1, step).astype(int)  if (len(sig)-window_size) >= 0 else []
@@ -267,52 +309,3 @@ class EpochSignal(SciNode):
         for index, it in enumerate(iterator):
             segmented_sig[index, :] = sig[it:it+window_size]
         return segmented_sig
-
-
-    # Code examples
-
-    # Raise NodeInputException if the an input is wrong. This type of
-    # exception will stop the process with the error message given in parameter.
-    # raise NodeInputException(self.identifier, "my_input", \
-    #        f"EpochSignal this input is wrong.")
-
-    # Raise NodeRuntimeException if there is a critical error during runtime. 
-    # This will usually be a user error, a file that can't be read due to security reason,
-    # a parameter that is out of bound, etc. This exception will stop and skip the current
-    # process but will not stop the followin iterations if a master node is not done.
-    # Once the master node is completed, a dialog will appear to show all NodeRuntimeException
-    # to the user.
-    #
-    # Set the iteration_identifier if this module is a master node.
-    # This will be used to identify the problematic iteration if a runtime exception occurs
-    # in any module during this process. For example, a master node that reads one file at a 
-    # could set the identifier to the name of the file.
-    # self.iteration_identifier = current_filename
-    #
-    # Iteration count and counter are used to show a progress bar in percent.
-    # Update these when creating a master node to properly show the progress 
-    # for each iteration. This is optional and can be ignored but it's a good practice
-    # to do for your users.
-    #self.iteration_count = the total amout of iteration to make
-    #self.iteration_counter = the current iteration number
-
-    #
-    # Raise the runtime exception
-    # raise NodeRuntimeException(self.identifier, "files", \
-    #        f"Some file could not be open.")
-
-    #
-    #
-
-    # Write to the cache to use the data in the resultTab
-    # cache = {}
-    # cache['this_is_a_key'] = 42
-    # self._cache_manager.write_mem_cache(self.identifier, cache)
-
-    # Log message for the Logs tab
-    # self._log_manager.log(self.identifier, "This module does nothing.")
-
-    # return {
-    #     'epochs': None,
-    #     'events': None
-    # }
