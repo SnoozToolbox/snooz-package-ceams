@@ -25,9 +25,8 @@ class Ui_PSACohortReviewSettingsView(object):
     def setupUi(self, PSACohortReviewSettingsView):
         if not PSACohortReviewSettingsView.objectName():
             PSACohortReviewSettingsView.setObjectName(u"PSACohortReviewSettingsView")
-        PSACohortReviewSettingsView.resize(900, 700)
+        PSACohortReviewSettingsView.resize(981, 834)
         self.verticalLayout = QVBoxLayout(PSACohortReviewSettingsView)
-        self.verticalLayout.setSpacing(16)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.lists_layout = QHBoxLayout()
         self.lists_layout.setSpacing(16)
@@ -174,15 +173,11 @@ class Ui_PSACohortReviewSettingsView(object):
 
         self.verticalLayout.addWidget(self.information_card)
 
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.about_inputs_layout = QVBoxLayout()
         self.about_inputs_layout.setSpacing(6)
         self.about_inputs_layout.setObjectName(u"about_inputs_layout")
-        self.about_inputs_title_label = QLabel(PSACohortReviewSettingsView)
-        self.about_inputs_title_label.setObjectName(u"about_inputs_title_label")
-        self.about_inputs_title_label.setFont(font)
-
-        self.about_inputs_layout.addWidget(self.about_inputs_title_label)
-
         self.about_inputs_label = QLabel(PSACohortReviewSettingsView)
         self.about_inputs_label.setObjectName(u"about_inputs_label")
         self.about_inputs_label.setTextFormat(Qt.TextFormat.RichText)
@@ -192,7 +187,10 @@ class Ui_PSACohortReviewSettingsView(object):
         self.about_inputs_layout.addWidget(self.about_inputs_label)
 
 
-        self.verticalLayout.addLayout(self.about_inputs_layout)
+        self.horizontalLayout.addLayout(self.about_inputs_layout)
+
+
+        self.verticalLayout.addLayout(self.horizontalLayout)
 
 
         self.retranslateUi(PSACohortReviewSettingsView)
@@ -235,8 +233,7 @@ class Ui_PSACohortReviewSettingsView(object):
 #endif // QT_CONFIG(tooltip)
         self.add_ROI_pushButton.setText(QCoreApplication.translate("PSACohortReviewSettingsView", u"Add ROI", None))
         self.label_4.setText(QCoreApplication.translate("PSACohortReviewSettingsView", u"Report information", None))
-        self.about_inputs_title_label.setText(QCoreApplication.translate("PSACohortReviewSettingsView", u"About the reports, channels and ROIs", None))
-        self.about_inputs_label.setText(QCoreApplication.translate("PSACohortReviewSettingsView", u"<b>EEG spectral power reports</b><br/>\u2022 Add the EEG spectral power reports written by \"Analyze EEG Spectral Power\". You can add more than one report.<br/>\u2022 Each recording of the reports is a subject of \"Subjects\".<br/><br/><b>Channel labels</b><br/>\u2022 Double-click a channel label to edit it.<br/>\u2022 Edit it at the subject level, in \"Channels of the subject\", or at the cohort level, in \"Channels of the cohort\". A label edited at the cohort level changes for all the subjects loaded.<br/>\u2022 Uncheck a channel to remove it.<br/><br/><b>Regions of interest</b><br/>\u2022 Add a region of interest (ROI) at the cohort level to average several channels together.<br/>\u2022 Click \"Add ROI\", then check the channels to include in the ROI. The list holds the channels of the cohort loaded.<br/>\u2022 Check \"blank\" to leave the ROI empty when data are missing for the mean. Otherwise the missing data are ignored.<br/>\u2022 The ROI is named ROI_ followed by its channel labels, with _b at the en"
-                        "d when \"blank\" is checked. For example, ROI_C3C4 for the channels C3 and C4.<br/>\u2022 Rename your channel labels first. Adding the ROIs must be the final step.", None))
+        self.about_inputs_label.setText(QCoreApplication.translate("PSACohortReviewSettingsView", u"<html><head/><body><p><span style=\" font-weight:700;\">EEG spectral power reports</span><br/>Add the EEG spectral power reports written by &quot;Analyze EEG Spectral Power&quot;. <br/>You can add more than one report. <br/>Each recording of the reports is an item of &quot;<span style=\" text-decoration: underline;\">Subjects</span>&quot; list above.<br/><br/><span style=\" font-weight:700;\">Channel labels</span><br/>Double-click a channel label to edit it.<br/>Edit it at the subject level, in &quot;<span style=\" text-decoration: underline;\">Channels of the subject</span>&quot;, or at the cohort level, in &quot;<span style=\" text-decoration: underline;\">Channels of the cohort</span>&quot;. <br/>A label edited at the cohort level changes for all the subjects loaded. Uncheck a channel to remove it.<br/><br/><span style=\" font-weight:700;\">Regions of interest</span><br/>Add a region of interest (ROI) at the cohort level to average several channels together.<br/>\u2022 Click &quot;Add ROI&quot;<br/>\u2022 C"
+                        "heck the channels to include in the ROI. The list holds the channels of the cohort loaded.<br/>\u2022 Check &quot;blank&quot; to leave the ROI empty when data are missing for the mean. Otherwise the missing data are ignored.<br/>The ROI is named ROI_ followed by its channel labels, with _b at the end when &quot;blank&quot; is checked. <br/>For example, ROI_C3C4 for the channels C3 and C4.<br/>Rename your channel labels first. Adding the ROIs must be the final step.</p></body></html>", None))
     # retranslateUi
 

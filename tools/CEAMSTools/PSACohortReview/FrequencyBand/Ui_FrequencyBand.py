@@ -24,7 +24,7 @@ class Ui_FrequencyBand(object):
     def setupUi(self, FrequencyBand):
         if not FrequencyBand.objectName():
             FrequencyBand.setObjectName(u"FrequencyBand")
-        FrequencyBand.resize(900, 700)
+        FrequencyBand.resize(961, 906)
         self.verticalLayout = QVBoxLayout(FrequencyBand)
         self.verticalLayout.setSpacing(16)
         self.verticalLayout.setObjectName(u"verticalLayout")
@@ -111,12 +111,12 @@ class Ui_FrequencyBand(object):
 
         self.new_band_tableView = QTableView(self.bands_card)
         self.new_band_tableView.setObjectName(u"new_band_tableView")
-        self.new_band_tableView.setMinimumSize(QSize(0, 240))
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.new_band_tableView.sizePolicy().hasHeightForWidth())
         self.new_band_tableView.setSizePolicy(sizePolicy)
+        self.new_band_tableView.setMinimumSize(QSize(0, 240))
         self.new_band_tableView.setMaximumSize(QSize(16777215, 16777215))
         self.new_band_tableView.setFont(font2)
         self.new_band_tableView.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
@@ -171,15 +171,26 @@ class Ui_FrequencyBand(object):
 
         self.verticalLayout.addLayout(self.lists_layout)
 
+        self.absolute_power_warning = QFrame(FrequencyBand)
+        self.absolute_power_warning.setObjectName(u"absolute_power_warning")
+        self.absolute_power_warning.setFrameShape(QFrame.Shape.NoFrame)
+        self.absolute_power_warning.setProperty(u"variant", u"warning")
+        self.absolute_power_warning_layout = QHBoxLayout(self.absolute_power_warning)
+        self.absolute_power_warning_layout.setObjectName(u"absolute_power_warning_layout")
+        self.absolute_power_warning_layout.setContentsMargins(14, 10, 14, 10)
+        self.absolute_power_warning_label = QLabel(self.absolute_power_warning)
+        self.absolute_power_warning_label.setObjectName(u"absolute_power_warning_label")
+        self.absolute_power_warning_label.setTextFormat(Qt.TextFormat.RichText)
+        self.absolute_power_warning_label.setWordWrap(True)
+
+        self.absolute_power_warning_layout.addWidget(self.absolute_power_warning_label)
+
+
+        self.verticalLayout.addWidget(self.absolute_power_warning)
+
         self.about_bands_layout = QVBoxLayout()
         self.about_bands_layout.setSpacing(6)
         self.about_bands_layout.setObjectName(u"about_bands_layout")
-        self.about_bands_title_label = QLabel(FrequencyBand)
-        self.about_bands_title_label.setObjectName(u"about_bands_title_label")
-        self.about_bands_title_label.setFont(font1)
-
-        self.about_bands_layout.addWidget(self.about_bands_title_label)
-
         self.about_bands_label = QLabel(FrequencyBand)
         self.about_bands_label.setObjectName(u"about_bands_label")
         self.about_bands_label.setTextFormat(Qt.TextFormat.RichText)
@@ -210,13 +221,25 @@ class Ui_FrequencyBand(object):
 #endif // QT_CONFIG(tooltip)
         self.label_5.setText(QCoreApplication.translate("FrequencyBand", u"Frequency bins available [low, high[", None))
         self.label_6.setText(QCoreApplication.translate("FrequencyBand", u"Frequency bands to compute", None))
-        self.bands_help_label.setText(QCoreApplication.translate("FrequencyBand", u"Fill only the numerator for absolute power, or the numerator and the denominator for relative power. Absolute power is multiplied by 2/3, assuming the input reports were computed with a Hann window and RMS normalization. Relative power and the clean report are unchanged. Reports using other STFT settings will not be corrected properly.", None))
+        self.bands_help_label.setText(QCoreApplication.translate("FrequencyBand", u"Fill only the numerator for absolute power, or the numerator and the denominator for relative power. ", None))
         self.add_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"Add", None))
         self.rem_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"Remove", None))
         self.load_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"&Load", None))
         self.save_pushButton.setText(QCoreApplication.translate("FrequencyBand", u"&Save", None))
-        self.about_bands_title_label.setText(QCoreApplication.translate("FrequencyBand", u"About the frequency bands", None))
-        self.about_bands_label.setText(QCoreApplication.translate("FrequencyBand", u"<b>Frequency bands</b><br/>\u2022 Add a new band with \"Add\", or load an existing file with \"Load\". You can edit the bands loaded.<br/>\u2022 Double-click a cell to edit its value. The values must be within the frequency bins available, so add the reports in step 1, \"Input Files\", first.<br/>\u2022 \"Remove\" removes the selected band. \"Save\" saves the bands you edited in a .tsv file, which \"Load\" can read later.<br/><br/><b>Absolute and relative power</b><br/>\u2022 The spectral power can be absolute or relative.<br/>\u2022 For absolute power, fill only the numerator of the band, \"num-start(Hz)\" and \"num-end(Hz)\". Leave \"den-start(Hz)\" and \"den-end(Hz)\" as nan (not a number).<br/>\u2022 For relative power, fill the numerator and the denominator of the band. The relative power is the power of the numerator band divided by the power of the denominator band, in percent.<br/>\u2022 For example, 1 to 4 Hz over 0.5 to 32 Hz gives the power from 1 to 4 Hz as a percentage of the power from 0.5 to 32 "
-                        "Hz.<br/><br/><b>Frequency bins</b><br/>\u2022 A band includes its low frequency bin and excludes its high one, [low, high[. So the power of a frequency bin is never averaged twice in two adjacent bands.<br/>\u2022 For example, with bins of 0.5 Hz, the band 1 to 4 Hz holds the 6 bins that start at 1, 1.5, 2, 2.5, 3 and 3.5 Hz. The band 4 to 8 Hz starts with the bin at 4 Hz.<br/>\u2022 Use band limits that are limits of the frequency bins. A band whose bins are not all in a report is left empty for that channel.", None))
+        self.absolute_power_warning_label.setText(QCoreApplication.translate("FrequencyBand", u"<b>Absolute power correction</b><br/>Absolute band power sums the powers of its frequency bins and applies a 2/3 factor to obtain integrated band power. This factor is appropriate for the Hann window and RMS normalization used by <i>Analyze EEG Spectral Power</i>; other window or normalization settings may make it inaccurate. Relative power and the clean report are unchanged.", None))
+        self.about_bands_label.setText(QCoreApplication.translate(
+            "FrequencyBand",
+            u"<html><head/><body><p><span style=\" font-weight:700;\">Frequency bands</span></p>"
+            "<p>Add a band with &quot;Add&quot;, or load a saved band file with &quot;Load&quot;. Loaded bands can be edited."
+            "<br/>Double-click a cell to edit it. First add reports in step 1, &quot;Input Files&quot;, to load the available frequency bins."
+            "<br/>Select a band and choose &quot;Remove&quot; to delete it. Choose &quot;Save&quot; to save the edited bands to a .tsv file, which you can load later.</p>"
+            "<p><span style=\" font-weight:700;\">Absolute and relative power</span></p>"
+            "<p>For absolute power, enter only the numerator limits, &quot;num-start(Hz)&quot; and &quot;num-end(Hz)&quot;. Leave &quot;den-start(Hz)&quot; and &quot;den-end(Hz)&quot; as nan (not a number)."
+            "<br/>For relative power, enter both numerator and denominator limits. The result is the numerator band power divided by the denominator band power, expressed as a percentage."
+            "<br/>For example, 1 to 4 Hz over 0.5 to 32 Hz reports the power in the 1 to 4 Hz band as a percentage of the power in the 0.5 to 32 Hz band.</p>"
+            "<p><span style=\" font-weight:700;\">Frequency bins</span></p>"
+            "<p>A band includes its low-frequency bin and excludes its high-frequency bin, [low, high[. This prevents a bin from being counted in two adjacent bands."
+            "<br/>Use frequency-bin boundaries as band limits. If a report is missing any bin in a band, the result for that channel is left empty.</p></body></html>",
+            None))
     # retranslateUi
 

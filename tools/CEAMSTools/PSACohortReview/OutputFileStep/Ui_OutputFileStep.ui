@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>900</width>
-    <height>700</height>
+    <height>899</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -158,17 +158,17 @@
                </property>
                <item>
                 <widget class="QCheckBox" name="export_raw_checkBox">
-                 <property name="toolTip">
-                  <string>Check to export the spectral power of the selected channels only, in the same format as the input report.</string>
-                 </property>
-                 <property name="text">
-                  <string>Export the clean EEG spectral report</string>
-                 </property>
                  <property name="maximumSize">
                   <size>
                    <width>16777215</width>
                    <height>16777215</height>
                   </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Check to export the spectral power of the selected channels only, in the same format as the input report.</string>
+                 </property>
+                 <property name="text">
+                  <string>Export the clean EEG spectral report</string>
                  </property>
                 </widget>
                </item>
@@ -212,17 +212,17 @@
                </property>
                <item>
                 <widget class="QCheckBox" name="export_transpose_checkBox">
-                 <property name="toolTip">
-                  <string>Check to export the transposed report. It has one subject per row, with the selected channels (ROIs included) and the frequency bands as additional columns.</string>
-                 </property>
-                 <property name="text">
-                  <string>Export the transposed EEG spectral report</string>
-                 </property>
                  <property name="maximumSize">
                   <size>
                    <width>16777215</width>
                    <height>16777215</height>
                   </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Check to export the transposed report. It has one subject per row, with the selected channels (ROIs included) and the frequency bands as additional columns.</string>
+                 </property>
+                 <property name="text">
+                  <string>Export the transposed EEG spectral report</string>
                  </property>
                  <property name="checked">
                   <bool>true</bool>
@@ -384,9 +384,6 @@
              </item>
              <item>
               <widget class="QLineEdit" name="filename_lineEdit">
-               <property name="placeholderText">
-                <string>Choose a file to save the reports</string>
-               </property>
                <property name="maximumSize">
                 <size>
                  <width>16777215</width>
@@ -394,10 +391,13 @@
                 </size>
                </property>
                <property name="inputMask">
-                <string />
+                <string/>
                </property>
                <property name="text">
-                <string />
+                <string/>
+               </property>
+               <property name="placeholderText">
+                <string>Choose a file to save the reports</string>
                </property>
               </widget>
              </item>
@@ -438,6 +438,29 @@
          </widget>
         </item>
         <item>
+         <layout class="QVBoxLayout" name="about_activity_layout">
+          <property name="spacing">
+           <number>6</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="about_activity_label">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Power per frequency band and sleep stage&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;-Total&lt;/span&gt; exports the average over the whole recording.&lt;br/&gt;-&lt;span style=&quot; font-style:italic;&quot;&gt;Distribution per clock hour&lt;/span&gt; exports the average for each real clock hour.&lt;br/&gt;-&lt;span style=&quot; font-style:italic;&quot;&gt;Distribution per hour spent in each sleep stage&lt;/span&gt; exports the average for each hour spent in each stage.&lt;br/&gt;-&lt;span style=&quot; font-style:italic;&quot;&gt;Distribution per sleep cycle&lt;/span&gt; exports the average for each sleep cycle.&lt;/p&gt;&lt;p&gt;The available hours and sleep cycles, and the starting point (the first sleep stage or sleep onset), are determined by the settings used to generate the input reports with &lt;span style=&quot; font-style:italic;&quot;&gt;Analyze EEG Spectral Power&lt;/span&gt;.&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Variable names&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The clean report has the same variable names as the input reports.&lt;br/&gt;In the transposed report, the channel label and the frequency band are added to the variable name as a suffix, with abs for the absolute power or rel for the relative power.&lt;br/&gt;For example, for the channel EEG F3-RC and the band 1 to 4 Hz, total_act becomes total_act_abs_EEG F3-RC_1_4 for the absolute power, and total_act_rel_EEG F3-RC_1_4 for the relative power.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::TextFormat::RichText</enum>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+            <property name="variant" stdset="0">
+             <string notr="true">help</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
          <widget class="QFrame" name="overwrite_warning">
           <property name="frameShape">
            <enum>QFrame::Shape::NoFrame</enum>
@@ -461,7 +484,7 @@
            <item>
             <widget class="QLabel" name="overwrite_warning_label">
              <property name="text">
-              <string>&lt;b&gt;Existing files are overwritten&lt;/b&gt;&lt;br/&gt;The output files are replaced if they already exist.</string>
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Notes&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The output files are replaced if they already exist.&lt;br/&gt;Many spectral reports can be added as input files.&lt;/p&gt;&lt;p&gt;The option &lt;span style=&quot; font-style:italic;&quot;&gt;Distribution per hour spent in each sleep stage&lt;/span&gt; is not available for the spectral report per annotation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>
@@ -473,41 +496,6 @@
            </item>
           </layout>
          </widget>
-        </item>
-        <item>
-         <layout class="QVBoxLayout" name="about_activity_layout">
-          <property name="spacing">
-           <number>6</number>
-          </property>
-          <item>
-           <widget class="QLabel" name="about_activity_title_label">
-            <property name="font">
-             <font>
-              <bold>true</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>About the activity variables</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="about_activity_label">
-            <property name="text">
-             <string>&lt;b&gt;Power per frequency band and sleep stage&lt;/b&gt;&lt;br/&gt;• "Total" exports the average over the whole recording.&lt;br/&gt;• "Distribution per clock hour" exports the average for each real clock hour (hours 1 to 9 by default).&lt;br/&gt;• "Distribution per hour spent in each sleep stage" exports the average for each hour spent in each sleep stage, once the stage reaches an hour (hours 1 to 9 by default).&lt;br/&gt;• "Distribution per sleep cycle" exports the average for each sleep cycle (cycles 1 to 6 by default).&lt;br/&gt;• The maximum number of hours and sleep cycles, and the starting point (the first sleep stage or the sleep onset), are defined when you run "Analyze EEG Spectral Power".&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Power per frequency band and annotation&lt;/b&gt;&lt;br/&gt;• For a report of the analysis per annotation, the averages are given for each selected annotation.&lt;br/&gt;• "Distribution per hour spent in each sleep stage" is not available for these reports.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Variable names&lt;/b&gt;&lt;br/&gt;• The clean report has the same variable names as the input reports.&lt;br/&gt;• In the transposed report, the channel label and the frequency band are added to the variable name as a suffix, with abs for the absolute power or rel for the relative power.&lt;br/&gt;• For example, for the channel EEG F3-RC and the band 1 to 4 Hz, total_act becomes total_act_abs_EEG F3-RC_1_4 for the absolute power, and total_act_rel_EEG F3-RC_1_4 for the relative power.</string>
-            </property>
-            <property name="textFormat">
-             <enum>Qt::TextFormat::RichText</enum>
-            </property>
-            <property name="wordWrap">
-             <bool>true</bool>
-            </property>
-            <property name="variant" stdset="0">
-             <string notr="true">help</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
         </item>
        </layout>
       </widget>
@@ -543,7 +531,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
  <connections>
   <connection>

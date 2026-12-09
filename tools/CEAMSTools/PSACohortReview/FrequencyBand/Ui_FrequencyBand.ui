@@ -6,12 +6,12 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>900</width>
-    <height>700</height>
+    <width>961</width>
+    <height>906</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string />
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
@@ -178,7 +178,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Fill only the numerator for absolute power, or the numerator and the denominator for relative power. Absolute power is multiplied by 2/3, assuming the input reports were computed with a Hann window and RMS normalization. Relative power and the clean report are unchanged. Reports using other STFT settings will not be corrected properly.</string>
+           <string>Fill only the numerator for absolute power, or the numerator and the denominator for relative power. </string>
           </property>
           <property name="wordWrap">
            <bool>true</bool>
@@ -190,17 +190,17 @@
         </item>
         <item>
          <widget class="QTableView" name="new_band_tableView">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>240</height>
-           </size>
-          </property>
           <property name="sizePolicy">
            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>240</height>
+           </size>
           </property>
           <property name="maximumSize">
            <size>
@@ -312,26 +312,51 @@
     </layout>
    </item>
    <item>
+    <widget class="QFrame" name="absolute_power_warning">
+     <property name="frameShape">
+      <enum>QFrame::Shape::NoFrame</enum>
+     </property>
+     <property name="variant" stdset="0">
+      <string notr="true">warning</string>
+     </property>
+     <layout class="QHBoxLayout" name="absolute_power_warning_layout">
+      <property name="leftMargin">
+       <number>14</number>
+      </property>
+      <property name="topMargin">
+       <number>10</number>
+      </property>
+      <property name="rightMargin">
+       <number>14</number>
+      </property>
+      <property name="bottomMargin">
+       <number>10</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="absolute_power_warning_label">
+        <property name="text">
+         <string>&lt;b&gt;Absolute power correction&lt;/b&gt;&lt;br/&gt;Absolute band power sums the powers of its frequency bins and applies a 2/3 factor to obtain integrated band power. This factor is appropriate for the Hann window and RMS normalization used by &lt;i&gt;Analyze EEG Spectral Power&lt;/i&gt;; other window or normalization settings may make it inaccurate. Relative power and the clean report are unchanged.</string>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::TextFormat::RichText</enum>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <layout class="QVBoxLayout" name="about_bands_layout">
      <property name="spacing">
       <number>6</number>
      </property>
      <item>
-      <widget class="QLabel" name="about_bands_title_label">
-       <property name="font">
-        <font>
-         <bold>true</bold>
-        </font>
-       </property>
-       <property name="text">
-        <string>About the frequency bands</string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QLabel" name="about_bands_label">
        <property name="text">
-        <string>&lt;b&gt;Frequency bands&lt;/b&gt;&lt;br/&gt;• Add a new band with "Add", or load an existing file with "Load". You can edit the bands loaded.&lt;br/&gt;• Double-click a cell to edit its value. The values must be within the frequency bins available, so add the reports in step 1, "Input Files", first.&lt;br/&gt;• "Remove" removes the selected band. "Save" saves the bands you edited in a .tsv file, which "Load" can read later.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Absolute and relative power&lt;/b&gt;&lt;br/&gt;• The spectral power can be absolute or relative.&lt;br/&gt;• For absolute power, fill only the numerator of the band, "num-start(Hz)" and "num-end(Hz)". Leave "den-start(Hz)" and "den-end(Hz)" as nan (not a number).&lt;br/&gt;• For relative power, fill the numerator and the denominator of the band. The relative power is the power of the numerator band divided by the power of the denominator band, in percent.&lt;br/&gt;• For example, 1 to 4 Hz over 0.5 to 32 Hz gives the power from 1 to 4 Hz as a percentage of the power from 0.5 to 32 Hz.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Frequency bins&lt;/b&gt;&lt;br/&gt;• A band includes its low frequency bin and excludes its high one, [low, high[. So the power of a frequency bin is never averaged twice in two adjacent bands.&lt;br/&gt;• For example, with bins of 0.5 Hz, the band 1 to 4 Hz holds the 6 bins that start at 1, 1.5, 2, 2.5, 3 and 3.5 Hz. The band 4 to 8 Hz starts with the bin at 4 Hz.&lt;br/&gt;• Use band limits that are limits of the frequency bins. A band whose bins are not all in a report is left empty for that channel.</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Frequency bands&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Add a band with &amp;quot;Add&amp;quot;, or load a saved band file with &amp;quot;Load&amp;quot;. Loaded bands can be edited.&lt;br/&gt;Double-click a cell to edit it. First add reports in step 1, &amp;quot;Input Files&amp;quot;, to load the available frequency bins.&lt;br/&gt;Select a band and choose &amp;quot;Remove&amp;quot; to delete it. Choose &amp;quot;Save&amp;quot; to save the edited bands to a .tsv file, which you can load later.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Absolute and relative power&lt;/span&gt;&lt;/p&gt;&lt;p&gt;For absolute power, enter only the numerator limits, &amp;quot;num-start(Hz)&amp;quot; and &amp;quot;num-end(Hz)&amp;quot;. Leave &amp;quot;den-start(Hz)&amp;quot; and &amp;quot;den-end(Hz)&amp;quot; as nan (not a number).&lt;br/&gt;For relative power, enter both numerator and denominator limits. The result is the numerator band power divided by the denominator band power, expressed as a percentage.&lt;br/&gt;For example, 1 to 4 Hz over 0.5 to 32 Hz reports the power in the 1 to 4 Hz band as a percentage of the power in the 0.5 to 32 Hz band.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Frequency bins&lt;/span&gt;&lt;/p&gt;&lt;p&gt;A band includes its low-frequency bin and excludes its high-frequency bin, [low, high[. This prevents a bin from being counted in two adjacent bands.&lt;br/&gt;Use frequency-bin boundaries as band limits. If a report is missing any bin in a band, the result for that channel is left empty.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="textFormat">
         <enum>Qt::TextFormat::RichText</enum>
@@ -349,7 +374,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc" />
+  <include location="../../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
  </resources>
  <connections>
   <connection>

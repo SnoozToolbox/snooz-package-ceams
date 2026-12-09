@@ -22,7 +22,7 @@ class InputFiles(BaseStepView, Ui_InputFiles, QtWidgets.QWidget):
         super().__init__(**kwargs)
 
         # init UI
-        self.setupUi(self)
+        self.setupUi(self) # the vertical layout of the widget is required to add the SettingsView
 
         # The context is a memory space shared by all steps of a tool. 
         # It is used to share and notice other steps whenever the value in it changes. 

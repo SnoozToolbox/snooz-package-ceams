@@ -24,7 +24,7 @@ class Ui_OutputFileStep(object):
     def setupUi(self, OutputFileStep):
         if not OutputFileStep.objectName():
             OutputFileStep.setObjectName(u"OutputFileStep")
-        OutputFileStep.resize(900, 700)
+        OutputFileStep.resize(900, 899)
         self.verticalLayout = QVBoxLayout(OutputFileStep)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -230,6 +230,20 @@ class Ui_OutputFileStep(object):
 
         self.content_layout.addWidget(self.output_card)
 
+        self.about_activity_layout = QVBoxLayout()
+        self.about_activity_layout.setSpacing(6)
+        self.about_activity_layout.setObjectName(u"about_activity_layout")
+        self.about_activity_label = QLabel(self.content_widget)
+        self.about_activity_label.setObjectName(u"about_activity_label")
+        self.about_activity_label.setTextFormat(Qt.TextFormat.RichText)
+        self.about_activity_label.setWordWrap(True)
+        self.about_activity_label.setProperty(u"variant", u"help")
+
+        self.about_activity_layout.addWidget(self.about_activity_label)
+
+
+        self.content_layout.addLayout(self.about_activity_layout)
+
         self.overwrite_warning = QFrame(self.content_widget)
         self.overwrite_warning.setObjectName(u"overwrite_warning")
         self.overwrite_warning.setFrameShape(QFrame.Shape.NoFrame)
@@ -246,26 +260,6 @@ class Ui_OutputFileStep(object):
 
 
         self.content_layout.addWidget(self.overwrite_warning)
-
-        self.about_activity_layout = QVBoxLayout()
-        self.about_activity_layout.setSpacing(6)
-        self.about_activity_layout.setObjectName(u"about_activity_layout")
-        self.about_activity_title_label = QLabel(self.content_widget)
-        self.about_activity_title_label.setObjectName(u"about_activity_title_label")
-        self.about_activity_title_label.setFont(font1)
-
-        self.about_activity_layout.addWidget(self.about_activity_title_label)
-
-        self.about_activity_label = QLabel(self.content_widget)
-        self.about_activity_label.setObjectName(u"about_activity_label")
-        self.about_activity_label.setTextFormat(Qt.TextFormat.RichText)
-        self.about_activity_label.setWordWrap(True)
-        self.about_activity_label.setProperty(u"variant", u"help")
-
-        self.about_activity_layout.addWidget(self.about_activity_label)
-
-
-        self.content_layout.addLayout(self.about_activity_layout)
 
 
         self.content_row.addWidget(self.content_widget)
@@ -310,14 +304,13 @@ class Ui_OutputFileStep(object):
         self.activity_help_label.setText(QCoreApplication.translate("OutputFileStep", u"Choose the activity variables to export. Only those found in the reports are listed.", None))
         self.output_title_label.setText(QCoreApplication.translate("OutputFileStep", u"Output file", None))
         self.filename_label.setText(QCoreApplication.translate("OutputFileStep", u"Filename", None))
-        self.filename_lineEdit.setPlaceholderText(QCoreApplication.translate("OutputFileStep", u"Choose a file to save the reports", None))
         self.filename_lineEdit.setInputMask("")
         self.filename_lineEdit.setText("")
+        self.filename_lineEdit.setPlaceholderText(QCoreApplication.translate("OutputFileStep", u"Choose a file to save the reports", None))
         self.choose_pushButton.setText(QCoreApplication.translate("OutputFileStep", u"Choose", None))
         self.label_2.setText(QCoreApplication.translate("OutputFileStep", u"The suffix _clean or _transposed is added to the filename, and the files are .tsv (tab separated values) files. For example, cohort.tsv gives cohort_clean.tsv and cohort_transposed.tsv.", None))
-        self.overwrite_warning_label.setText(QCoreApplication.translate("OutputFileStep", u"<b>Existing files are overwritten</b><br/>The output files are replaced if they already exist.", None))
-        self.about_activity_title_label.setText(QCoreApplication.translate("OutputFileStep", u"About the activity variables", None))
-        self.about_activity_label.setText(QCoreApplication.translate("OutputFileStep", u"<b>Power per frequency band and sleep stage</b><br/>\u2022 \"Total\" exports the average over the whole recording.<br/>\u2022 \"Distribution per clock hour\" exports the average for each real clock hour (hours 1 to 9 by default).<br/>\u2022 \"Distribution per hour spent in each sleep stage\" exports the average for each hour spent in each sleep stage, once the stage reaches an hour (hours 1 to 9 by default).<br/>\u2022 \"Distribution per sleep cycle\" exports the average for each sleep cycle (cycles 1 to 6 by default).<br/>\u2022 The maximum number of hours and sleep cycles, and the starting point (the first sleep stage or the sleep onset), are defined when you run \"Analyze EEG Spectral Power\".<br/><br/><b>Power per frequency band and annotation</b><br/>\u2022 For a report of the analysis per annotation, the averages are given for each selected annotation.<br/>\u2022 \"Distribution per hour spent in each sleep stage\" is not available for these reports.<br/><br/><b>Variable names</b><br/>\u2022 The clean rep"
-                        "ort has the same variable names as the input reports.<br/>\u2022 In the transposed report, the channel label and the frequency band are added to the variable name as a suffix, with abs for the absolute power or rel for the relative power.<br/>\u2022 For example, for the channel EEG F3-RC and the band 1 to 4 Hz, total_act becomes total_act_abs_EEG F3-RC_1_4 for the absolute power, and total_act_rel_EEG F3-RC_1_4 for the relative power.", None))
+        self.about_activity_label.setText(QCoreApplication.translate("OutputFileStep", u"<html><head/><body><p><span style=\" font-weight:700;\">Power per frequency band and sleep stage</span></p><p><span style=\" font-style:italic;\">-Total</span> exports the average over the whole recording.<br/>-<span style=\" font-style:italic;\">Distribution per clock hour</span> exports the average for each real clock hour.<br/>-<span style=\" font-style:italic;\">Distribution per hour spent in each sleep stage</span> exports the average for each hour spent in each stage.<br/>-<span style=\" font-style:italic;\">Distribution per sleep cycle</span> exports the average for each sleep cycle.</p><p>The available hours and sleep cycles, and the starting point (the first sleep stage or sleep onset), are determined by the settings used to generate the input reports with <span style=\" font-style:italic;\">Analyze EEG Spectral Power</span>.<br/><br/><span style=\" font-weight:700;\">Variable names</span></p><p>The clean report has the same variable names as the input reports.<br/>In the transposed report, the channe"
+                        "l label and the frequency band are added to the variable name as a suffix, with abs for the absolute power or rel for the relative power.<br/>For example, for the channel EEG F3-RC and the band 1 to 4 Hz, total_act becomes total_act_abs_EEG F3-RC_1_4 for the absolute power, and total_act_rel_EEG F3-RC_1_4 for the relative power.</p></body></html>", None))
+        self.overwrite_warning_label.setText(QCoreApplication.translate("OutputFileStep", u"<html><head/><body><p><span style=\" font-weight:700;\">Notes</span></p><p>The output files are replaced if they already exist.<br/>Many spectral reports can be added as input files.</p><p>The option <span style=\" font-style:italic;\">Distribution per hour spent in each sleep stage</span> is not available for the spectral report per annotation.</p></body></html>", None))
     # retranslateUi
 
