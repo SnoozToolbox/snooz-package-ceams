@@ -512,7 +512,9 @@
                         "name": "events",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {}
+                        "connections": {
+                            "d2c2451f-9888-4ce0-8809-0af5a30baaae": "events"
+                        }
                     },
                     "events_groups": {
                         "name": "events_groups",
@@ -558,7 +560,11 @@
                         "name": "epochs_to_process",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {}
+                        "connections": {
+                            "4397e29a-9dd8-46d4-83a4-798d45af21eb": [
+                                "events"
+                            ]
+                        }
                     }
                 },
                 "module": "CEAMSModules.SignalsFromEvents",
@@ -567,8 +573,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": 786.4218750000001,
-                "pos_y": 213.11230468750006
+                "pos_x": 745.6569144584038,
+                "pos_y": 442.6039344031533
             },
             {
                 "cls": "EpochSignal",
@@ -596,7 +602,7 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "d2c2451f-9888-4ce0-8809-0af5a30baaae": "events"
+                            "d322fe3a-7e09-474b-aee5-9f202836dee4": "epochs_to_process"
                         }
                     },
                     "epoch_length_sec": {
@@ -723,8 +729,8 @@
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": 524.0624999999999,
-                "pos_y": 150.23437499999994
+                "pos_x": 560.2980204814188,
+                "pos_y": 126.07736134572067
             },
             {
                 "cls": "FilterSignal",
@@ -958,7 +964,7 @@
                             "4fea5db4-0d6b-4c7f-94a6-e48e048bf677": [
                                 "events"
                             ],
-                            "4397e29a-9dd8-46d4-83a4-798d45af21eb": [
+                            "d322fe3a-7e09-474b-aee5-9f202836dee4": [
                                 "events"
                             ]
                         }
