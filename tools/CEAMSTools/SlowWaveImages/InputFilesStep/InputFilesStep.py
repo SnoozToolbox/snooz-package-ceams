@@ -996,7 +996,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
 
 
     def on_montages_selection_changed(self):
-        self.channels_proxy_model.clear_filename_montage_pair_filter()
+        # The new filter replaces the old one, so the channel table is filtered once (clearing it first filtered it twice)
         montage_filename_pairs = []
         for row in range(self.montages_proxy_model.rowCount()):
             is_checked = self.montages_proxy_model.data(self.montages_proxy_model.index(row,0))
