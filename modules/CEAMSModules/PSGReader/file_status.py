@@ -66,8 +66,8 @@ def status_icon(level):
 
 
 def file_issues(facts, sleep_stages_needed=True, annotation_file_needed=None):
-    """ The problems and notes of a file: those of its annotations, and the format of its
-        annotation file when "Annotation report" found a problem. """
+    """ The problems and notes of a file: the format of its annotation file first, then those of its
+        annotations. """
     issues = annotation_issues(facts, sleep_stages_needed, annotation_file_needed)
     if facts and facts.get('format_issue'):
         issues.insert(0, facts['format_issue'])
@@ -136,7 +136,7 @@ def annotation_summary(files_model, sleep_stages_checked=True):
     checked = "the annotation file and the sleep stages" if sleep_stages_checked else "the annotation file"
     tooltip = (f"The marks in the list check {checked} of each PSG file. A green mark means valid, an amber "
                "mark a note, and a red mark a problem to fix. Point at a file for what was found and what to "
-               "do, or open “Annotation report” for the whole list.")
+               "do, or open “Annotation validation report” for the whole list.")
     # The table of the marks starts on its own line, without a line break after the title
     return f"<b>Annotation check</b>{marks}", ("warning" if n_problems else "info"), tooltip
 
@@ -169,14 +169,14 @@ def follow_annotation_summary(frame, label, files_model, sleep_stages_checked=la
 
 
 def check_annotation_files(parent, files_model, sleep_stages_needed=True, annotation_file_needed=None):
-    """ "Annotation report" of the "Input Files" step: the problems and notes of the
-        annotations of each file in a table, with the format of each annotation file (checks of
-        "Validate Snooz Annotation File"). The marks of the files show the format problems found. """
+    """ "Annotation validation report" of the "Input Files" step: the problems and notes of each file in a table,
+        with what to do. The annotation files are read again, so the marks and the table follow the
+        changes made in the files since they were added. """
     # Imported here: the widgets of Snooz are needed only when the button is clicked
     import pandas as pd
     from widgets.TableDialog import TableDialog
     from widgets.WarningDialog import WarningDialog
-    from CEAMSModules.PSGReader.annotation_check import check_tsv_file, tsv_format_issue
+    from CEAMSModules.PSGReader.annotation_check import check_annotation_file
 
     n_files = files_model.rowCount()
     if n_files == 0:
@@ -195,9 +195,7 @@ def check_annotation_files(parent, files_model, sleep_stages_needed=True, annota
         facts = item.data(FACTS_ROLE)
         if facts is None:
             continue
-        facts['format_issue'] = None
-        if facts.get('annotation_file') is not None:
-            facts['format_issue'] = tsv_format_issue(facts['annotation_file'], check_tsv_file(facts['annotation_file']))
+        check_annotation_file(facts)
         issues = apply_status(item, facts, sleep_stages_needed, annotation_file_needed)
         if status_level(issues) == PROBLEM:
             files_with_problems.add(filename)
@@ -209,7 +207,7 @@ def check_annotation_files(parent, files_model, sleep_stages_needed=True, annota
     progress.setValue(n_files)
     progress.close()
     if len(rows) == 0:
-        QtWidgets.QMessageBox.information(parent, "Annotation report",
+        QtWidgets.QMessageBox.information(parent, "Annotation validation report",
             f"The annotations look valid for the {n_files} files." if n_files > 1 else "The annotations look valid.")
         return
     n_problems = len(files_with_problems)
@@ -217,5 +215,5 @@ def check_annotation_files(parent, files_model, sleep_stages_needed=True, annota
                if n_problems else f"No problem in the {n_files} files, only notes. ")
     message += "The tooltip of each file in the list gives its problems too."
     table = TableDialog(df=pd.DataFrame(rows, columns=["File", "Kind", "Problem", "What to do"]),
-                        title="Annotation report", message=message, showDownloadButton=True)
+                        title="Annotation validation report", message=message, showDownloadButton=True)
     table.exec_()

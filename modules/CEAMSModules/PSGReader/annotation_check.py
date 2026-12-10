@@ -8,7 +8,7 @@ See the file LICENCE for full license details.
     - check_tsv_file: the checks of a Snooz .tsv annotation file made by the validator (encoding,
       header, columns, values, sleep stages).
     - read_annotation_facts: what Snooz knows about the annotations of a PSG file once it is added
-      (annotation file, sleep stages), from the stages already read. No file is opened again.
+      (annotation file, sleep stages from the stages already read, format of the annotation file).
     - annotation_issues: the problems and notes to show for these facts, with what to do.
 """
 import os
@@ -16,10 +16,12 @@ import re
 
 import pandas as pd
 
-from CEAMSModules.PSGReader.commons import sleep_stages_name
+from CEAMSModules.PSGReader.commons import sleep_stages_group, sleep_stages_name
 
 # The columns of a Snooz .tsv annotation file
 EXPECTED_COLUMNS = ['group', 'name', 'start_sec', 'duration_sec', 'channels']
+# The optional column of the time elapsed, written by Snooz (without the space before Snooz 1.1)
+TIME_ELAPSED_COLUMNS = ['time elapsed (HH:MM:SS)', 'time elapsed(HH:MM:SS)']
 
 # Levels of an issue, and of the status of a file (its worst issue, "ok" without issue)
 OK = 'ok'
@@ -54,6 +56,25 @@ def _rows_have_no_message(df):
     return True
 
 
+def _rows_of_values(df):
+    """ The rows of events as df.iterrows() gives them (index, value of each column), from a list of the
+        values of each column: the same Python values, without a pandas Series per row (about 50 times
+        faster, a few hundredths of a second for 5,000 events). """
+    if not any(dtype == object for dtype in df.dtypes):
+        # Without a column of text, iterrows gives the values in one common type: kept as it is
+        return df.iterrows()
+    values = [df[column].tolist() for column in EXPECTED_COLUMNS]
+    return ((idx, dict(zip(EXPECTED_COLUMNS, row))) for idx, row in zip(df.index, zip(*values)))
+
+
+def _data_line_numbers(lines, n_rows):
+    """ The line in the file (line 1 = header) of each row of events read by pandas, which skips the empty
+        lines and the lines of spaces. None when the rows and the lines do not match (a text in quotes
+        over several lines). """
+    numbers = [number for number, line in enumerate(lines[1:], start=2) if line.strip(' \r\n') != '']
+    return numbers if len(numbers) == n_rows else None
+
+
 def check_tsv_file(filename):
     """ The checks of "Validate Snooz Annotation File" for one Snooz .tsv annotation file.
 
@@ -62,10 +83,14 @@ def check_tsv_file(filename):
             format : the messages about the encoding, the header, the columns and the values
             stages : the messages about the sleep stages ("stage" group), checked only when the
                 format is right
+            stage_groups : the groups named "stage" in any case or with spaces, such as "Stage"
         The validator writes format + stages in its log. Both lists are empty for a valid file.
+        The messages give the line in the file, as a text editor or a spreadsheet numbers it (line 1 =
+        header). A UTF-8 file that starts with a byte order mark (BOM) is read as the EDF reader does.
     """
     errors = []
     stage_errors = []
+    stage_groups = []
 
     # Check UTF-8 encoding
     try:
@@ -73,17 +98,21 @@ def check_tsv_file(filename):
             f.read()
     except UnicodeDecodeError:
         errors.append("File encoding is not UTF-8.")
-        return {'utf8': False, 'format': errors, 'stages': stage_errors}
+        return {'utf8': False, 'format': errors, 'stages': stage_errors, 'stage_groups': stage_groups}
 
     # Manual TSV structure check
     expected_columns = EXPECTED_COLUMNS
+    lines = []
     try:
-        with open(filename, 'r', encoding='utf-8') as f:
+        with open(filename, 'r', encoding='utf-8-sig') as f:
             lines = f.readlines()
+            if not lines:
+                errors.append("File is empty. Expected a header line and one line per event.")
+                return {'utf8': True, 'format': errors, 'stages': stage_errors, 'stage_groups': stage_groups}
             header = lines[0].rstrip('\n').split('\t')
             expected_col_count = len(expected_columns)
 
-            if header != expected_columns and header != expected_columns + ['time elapsed (HH:MM:SS)']:
+            if header != expected_columns and header not in [expected_columns + [column] for column in TIME_ELAPSED_COLUMNS]:
                 errors.append(f"Header mismatch. Expected {expected_columns}, but got {header}")
 
             for i, line in enumerate(lines[1:], start=2):  # start=2 for line numbers
@@ -98,15 +127,20 @@ def check_tsv_file(filename):
     # Only continue if structure is valid
     if not errors:
         try:
-            df = pd.read_csv(filename, sep='\t', encoding='utf-8', na_values=[''], keep_default_na=False)
+            df = pd.read_csv(filename, sep='\t', encoding='utf-8-sig', na_values=[''], keep_default_na=False)
+            # The line in the file of each row (the rows count the events from 0)
+            line_numbers = _data_line_numbers(lines, len(df))
+
+            def line_of(idx):
+                return line_numbers[idx] if line_numbers is not None else idx + 2
 
             has_stage_group = False
             invalid_stage_names = set()
             uses_stage_4 = False
 
-            # The loop over the rows is slow (about 0.5 s for 5,000 rows). When the whole columns show
-            # that no row can give a message, the loop would only collect the sleep stages: they are
-            # read from the columns instead. Otherwise the loop runs, with the same messages.
+            # When the whole columns show that no row can give a message, the loop would only collect the
+            # sleep stages: they are read from the columns instead. Otherwise the loop runs, with the same
+            # messages, over the values of the rows (_rows_of_values, faster than df.iterrows()).
             if _rows_have_no_message(df):
                 is_stage = df['group'].str.strip().str.lower() == 'stage'
                 stage_names = df.loc[is_stage, 'name'].map(lambda name: str(name).strip())
@@ -115,29 +149,32 @@ def check_tsv_file(filename):
                 invalid_stage_names = set(stage_names) - set(sleep_stages_name.values())
                 rows = ()
             else:
-                rows = df.iterrows()
+                rows = _rows_of_values(df)
 
             for idx, row in rows:
                 for col in expected_columns:
                     val = row[col]
                     if pd.isna(val) or (isinstance(val, str) and val.strip() == ''):
-                        errors.append(f"Row {idx}: Empty or missing value in column '{col}'")
+                        errors.append(f"Line {line_of(idx)}: Empty or missing value in column '{col}'")
                         continue
 
                 if not pd.isna(row['group']) and not isinstance(row['group'], str):
-                    errors.append(f"Row {idx}: 'group' should be str, got {type(row['group']).__name__}")
+                    errors.append(f"Line {line_of(idx)}: 'group' should be str, got {type(row['group']).__name__}")
                 if not pd.isna(row['name']) and not isinstance(row['name'], (str, int)):
-                    errors.append(f"Row {idx}: 'name' should be int or str, got {type(row['name']).__name__}")
+                    errors.append(f"Line {line_of(idx)}: 'name' should be int or str, got {type(row['name']).__name__}")
                 if not pd.isna(row['start_sec']) and not isinstance(row['start_sec'], (float, int)):
-                    errors.append(f"Row {idx}: 'start_sec' should be float or int, got {type(row['start_sec']).__name__}")
+                    errors.append(f"Line {line_of(idx)}: 'start_sec' should be float or int, got {type(row['start_sec']).__name__}")
                 if not pd.isna(row['duration_sec']) and not isinstance(row['duration_sec'], (float, int)):
-                    errors.append(f"Row {idx}: 'duration_sec' should be float or int, got {type(row['duration_sec']).__name__}")
+                    errors.append(f"Line {line_of(idx)}: 'duration_sec' should be float or int, got {type(row['duration_sec']).__name__}")
                 if not pd.isna(row['channels']) and not isinstance(row['channels'], str):
-                    errors.append(f"Row {idx}: 'channels' should be str, got {type(row['channels']).__name__}")
+                    errors.append(f"Line {line_of(idx)}: 'channels' should be str, got {type(row['channels']).__name__}")
 
-                # Sleep staging validation
-                if row['group'].strip().lower() == 'stage':
+                # Sleep staging validation. A row without a group, or without a name, is reported above and the
+                # check goes on to the next rows (it stopped at the first row without a group).
+                if isinstance(row['group'], str) and row['group'].strip().lower() == 'stage':
                     has_stage_group = True
+                    if pd.isna(row['name']):
+                        continue
                     stage_name = str(row['name']).strip()
 
                     if stage_name == '4' or stage_name == 4:
@@ -155,10 +192,24 @@ def check_tsv_file(filename):
             if uses_stage_4:
                 stage_errors.append("Detected stage value = 4. Please consider renaming stages using the preprocessing tool → Edit Annotations.")
 
-        except Exception as e:
-            errors.append(f"File could not be read or processed: {str(e)}")
+            # Snooz reads the sleep stages only in the group "stage", written exactly so
+            stage_groups = sorted(set(group for group in df['group'].dropna().unique()
+                                      if isinstance(group, str) and group.strip().lower() == sleep_stages_group))
+            if stage_groups and sleep_stages_group not in stage_groups:
+                stage_errors.append(f"Sleep stages in the group {stage_groups[0]!r}. Snooz reads the sleep stages only in the "
+                                    f"group '{sleep_stages_group}' (lowercase, without spaces). Rename the group with Edit Annotations.")
 
-    return {'utf8': True, 'format': errors, 'stages': stage_errors}
+        except Exception as e:
+            # A double quote at the start of a value opens a text up to the next double quote: pandas counts
+            # the rows from the header (row 0), so row N is line N + 1
+            quote = re.search(r"EOF inside string starting at row (\d+)", str(e))
+            if quote:
+                errors.append(f"Line {int(quote.group(1)) + 1}: A double quote (\") starts a text that is never closed, "
+                              "so the lines after it cannot be read")
+            else:
+                errors.append(f"File could not be read or processed: {str(e)}")
+
+    return {'utf8': True, 'format': errors, 'stages': stage_errors, 'stage_groups': stage_groups}
 
 
 def annotation_file_of(filename):
@@ -176,28 +227,50 @@ def annotation_file_of(filename):
     return None
 
 
-def read_annotation_facts(filename, stages, duplicates_removed=0):
-    """ What Snooz knows about the annotations of a PSG file, from the sleep stages already read.
+def read_annotation_facts(filename, stages, duplicates_removed=0, check_format=True):
+    """ What Snooz knows about the annotations of a PSG file: the sleep stages already read, and the
+        format of its annotation file, checked as "Validate Snooz Annotation File" does (the file is
+        read once more, a few hundredths of a second for a valid file).
 
         Parameters
             filename : the PSG file
             stages : the sleep stages given by the reader (DataFrame with a 'name' column). A file
                 without sleep stages gives only stages "9" (or none).
             duplicates_removed : the sleep stages written twice, removed by the reader
+            check_format : False to leave out the format of the annotation file
         Returns a dict, saved with the file in the list of files.
     """
     names = set()
     if stages is not None and len(stages) > 0 and 'name' in stages.columns:
         names = set(str(name).strip() for name in stages['name'].unique())
-    return {
+    facts = {
         'edf': os.path.splitext(filename)[1].lower() == '.edf',
         'annotation_file': annotation_file_of(filename),
         # Same rule as the scoring status of the list of files ("scored" / "unscored")
         'stages_scored': len(names - {sleep_stages_name['undefined']}) > 0,
-        'unknown_stages': sorted(names - set(sleep_stages_name.values())),
+        # A stage without a name is a problem of the format of the file, given with its line
+        'unknown_stages': sorted(names - set(sleep_stages_name.values()) - {''}),
         'stage_4': sleep_stages_name['N4'] in names,
         'duplicates_removed': int(duplicates_removed or 0),
+        'format_issue': None,
+        'other_stage_groups': [],
     }
+    if check_format:
+        check_annotation_file(facts)
+    return facts
+
+
+def check_annotation_file(facts):
+    """ Read the annotation file of a PSG file (its facts) as "Validate Snooz Annotation File" does, and
+        keep in the facts its format problem (format_issue) and the groups of sleep stages that Snooz does
+        not read, such as "Stage" (other_stage_groups). Returns the facts. """
+    facts['format_issue'], stage_groups = None, []
+    if facts.get('annotation_file'):
+        result = check_tsv_file(facts['annotation_file'])
+        facts['format_issue'] = tsv_format_issue(facts['annotation_file'], result)
+        stage_groups = result.get('stage_groups', [])
+    facts['other_stage_groups'] = [group for group in stage_groups if group != sleep_stages_group]
+    return facts
 
 
 def annotation_issues(facts, sleep_stages_needed=True, annotation_file_needed=None):
@@ -225,7 +298,13 @@ def annotation_issues(facts, sleep_stages_needed=True, annotation_file_needed=No
                 'action': "Nothing to do for this tool. To use the events or the sleep stages of the recording, put its "
                           "Snooz .tsv annotation file in the same folder, with the same name as the EDF file."})
         return issues
-    if sleep_stages_needed and not facts['stages_scored']:
+    if sleep_stages_needed and not facts['stages_scored'] and facts.get('other_stage_groups'):
+        groups = ", ".join(f"“{group}”" for group in facts['other_stage_groups'])
+        issues.append({'level': PROBLEM, 'problem': f"No sleep stages in the group “{sleep_stages_group}”. The file has the "
+                                                    f"group {groups}, and Snooz reads the sleep stages only in “{sleep_stages_group}”, "
+                                                    "in lowercase and without spaces.",
+            'action': f"Rename the group to “{sleep_stages_group}” with “Edit Annotations”."})
+    elif sleep_stages_needed and not facts['stages_scored']:
         issues.append({'level': PROBLEM, 'problem': "No sleep stages.",
             'action': "Score the sleep stages with “Score Sleep Stages with YASA”, or import them with "
                       "“Import Sleep Stage Text Vector” or another import tool of “Preprocessing”."})
@@ -254,20 +333,40 @@ def status_level(issues):
     return OK
 
 
-def _lines_not_numbers(annotation_file, columns, max_lines):
-    """ The lines of an annotation file where a time column does not hold a number (line 1 = header). """
+def _lines_not_numbers(annotation_file, columns):
+    """ The lines of an annotation file where a time column does not hold a number (line 1 = header),
+        in the order of the file. """
     try:
-        df = pd.read_csv(annotation_file, sep='\t', encoding='utf-8', na_values=[''], keep_default_na=False)
+        with open(annotation_file, 'r', encoding='utf-8-sig') as f:
+            file_lines = f.readlines()
+        df = pd.read_csv(annotation_file, sep='\t', encoding='utf-8-sig', na_values=[''], keep_default_na=False)
     except Exception:
         return []
-    lines = []
+    line_numbers = _data_line_numbers(file_lines, len(df))
+    found = []
     for column in columns:
         if column not in df.columns:
             continue
         not_number = pd.to_numeric(df[column], errors='coerce').isna() & df[column].notna()
-        for idx in df.index[not_number][:max_lines]:
-            lines.append(f"Line {idx + 2}: '{column}' is not a number ({df.at[idx, column]!r})")
-    return lines[:max_lines]
+        for idx in df.index[not_number]:
+            line = line_numbers[idx] if line_numbers is not None else idx + 2
+            value = df.at[idx, column]
+            # A decimal comma (French settings of a spreadsheet or a script)
+            comma = ", a comma instead of a dot" if isinstance(value, str) and _is_number(value.replace(',', '.')) else ""
+            found.append((line, EXPECTED_COLUMNS.index(column), f"Line {line}: '{column}' is not a number ({value!r}{comma})"))
+    return [message for _, _, message in sorted(found)]
+
+
+def _is_number(text):
+    try:
+        float(text)
+        return True
+    except ValueError:
+        return False
+
+
+# A message of the validator about a time column that is not a number, given for every row of the column
+_TYPE_MESSAGE = re.compile(r"^Line \d+: '[^']+' should be float or int")
 
 
 def tsv_format_issue(annotation_file, result, max_messages=3):
@@ -277,17 +376,14 @@ def tsv_format_issue(annotation_file, result, max_messages=3):
         return None
     # A single bad line (a missing tab, a text in a time column) makes the whole column text, and the
     # validator then reports every row: the lines where the column is not a number are shown instead.
-    type_columns = sorted(set(m.split("'")[1] for m in messages
-                              if m.startswith("Row ") and "should be float or int" in m))
+    type_columns = sorted(set(m.split("'")[1] for m in messages if _TYPE_MESSAGE.match(m)))
     if type_columns:
-        lines = _lines_not_numbers(annotation_file, type_columns, max_messages)
+        lines = _lines_not_numbers(annotation_file, type_columns)
         if lines:
-            messages = [m for m in messages if not (m.startswith("Row ") and "should be float or int" in m)] + lines
+            messages = [m for m in messages if not _TYPE_MESSAGE.match(m)] + lines
     # The technical message that follows an empty value is left out when the value is reported
     if len(messages) > 1:
         messages = [m for m in messages if not m.startswith("File could not be read or processed:")] or messages
-    # "Row 19" of the validator counts the rows of events from 0: the line in a text editor is 21
-    messages = [re.sub(r"^Row (\d+):", lambda match: f"Line {int(match.group(1)) + 2}:", m) for m in messages]
     shown = messages[:max_messages]
     more = len(messages) - len(shown)
     details = " ".join(m if m.endswith('.') else m + '.' for m in shown) + (f" And {more} more." if more > 0 else "")
@@ -296,12 +392,31 @@ def tsv_format_issue(annotation_file, result, max_messages=3):
                       "“Validate Snooz Annotation File” lists all the problems."}
 
 
+def annotation_format_issue(annotation_file):
+    """ The format problem of an annotation file (checks of "Validate Snooz Annotation File"), or None. """
+    return tsv_format_issue(annotation_file, check_tsv_file(annotation_file))
+
+
 def not_added_reason(filename):
     """ Why a PSG file could not be added: the format problem of its annotation file when there is one,
         otherwise "could not open file". """
     annotation_file = annotation_file_of(filename)
     if annotation_file is not None:
-        issue = tsv_format_issue(annotation_file, check_tsv_file(annotation_file))
+        issue = annotation_format_issue(annotation_file)
         if issue is not None:
             return issue['problem']
+        if _has_no_event(annotation_file):
+            # The EDF reader cannot open an annotation file without events
+            return (f"The annotation file has its header but no event, and Snooz cannot open the recording with it. "
+                    f"Delete {os.path.basename(annotation_file)} (it holds no annotation) to open the recording "
+                    "without annotations.")
     return "could not open file"
+
+
+def _has_no_event(annotation_file):
+    """ True when the annotation file has its header line and no line of event. """
+    try:
+        with open(annotation_file, 'r', encoding='utf-8-sig') as f:
+            return all(line.strip() == '' for line in f.readlines()[1:])
+    except (OSError, UnicodeDecodeError):
+        return False

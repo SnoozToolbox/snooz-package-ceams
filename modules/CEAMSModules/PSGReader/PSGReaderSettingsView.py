@@ -364,7 +364,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
 
     def check_annotation_files_slot(self):
-        """ "Annotation report": the problems of the annotations of each file in a table
+        """ "Annotation validation report": the problems of the annotations of each file in a table
             (file_status.check_annotation_files). """
         check_annotation_files(self, self.files_model, self._sleep_stages_needed)
 

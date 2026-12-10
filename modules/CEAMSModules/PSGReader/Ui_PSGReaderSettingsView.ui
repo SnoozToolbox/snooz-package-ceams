@@ -82,10 +82,10 @@
          <item>
           <widget class="QPushButton" name="check_annotations_pushbutton">
            <property name="toolTip">
-            <string>Reads the annotation file of each PSG file again in full (format, values, sleep stages), updates the marks and lists the problems with what to do.</string>
+            <string>Lists the problems and notes of each PSG file with what to do. The annotation files are read again, so the changes made in them since the files were added are included.</string>
            </property>
            <property name="text">
-            <string>Annotation report</string>
+            <string>Annotation validation report</string>
            </property>
           </widget>
          </item>

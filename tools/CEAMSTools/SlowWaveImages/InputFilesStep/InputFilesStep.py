@@ -281,7 +281,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
 
 
     def check_annotation_files_slot(self):
-        """ "Annotation report": the problems of the annotations of each file in a table
+        """ "Annotation validation report": the problems of the annotations of each file in a table
             (file_status.check_annotation_files). The tool needs the annotation file of an EDF file
             (its slow waves), not the sleep stages. """
         check_annotation_files(self, self.files_model, sleep_stages_needed=False, annotation_file_needed=True)
