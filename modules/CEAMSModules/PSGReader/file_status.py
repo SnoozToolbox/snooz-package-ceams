@@ -14,10 +14,13 @@ from qtpy.QtCore import Qt
 
 from CEAMSModules.PSGReader.annotation_check import NOTE, OK, PROBLEM, annotation_issues, status_level
 
+# Qt.UserRole, or its value (256) when Qt is a stub: the module is also loaded in the headless runs, through
+# PSGReader/__init__.py, where the stub of Qt has no UserRole
+_USER_ROLE = getattr(Qt, 'UserRole', 0x0100)
 # The data of a file item that keeps the facts of its annotations (read_annotation_facts)
-FACTS_ROLE = Qt.UserRole + 3
+FACTS_ROLE = _USER_ROLE + 3
 # The data of a file item that keeps its status (OK, NOTE or PROBLEM), counted in the line under the list
-LEVEL_ROLE = Qt.UserRole + 4
+LEVEL_ROLE = _USER_ROLE + 4
 
 # Colors of the "success", "warning" and "danger" tokens of the Snooz themes (light, dark)
 _COLORS = {OK: ('#16a34a', '#34c26b'), NOTE: ('#d97706', '#f0a030'), PROBLEM: ('#dc2626', '#ef5350')}
