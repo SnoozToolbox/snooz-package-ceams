@@ -31,6 +31,8 @@ from CEAMSModules.PSGReader.MontagesTableModel import MontagesTableModel
 from CEAMSModules.PSGReader.MontagesProxyModel import MontagesProxyModel
 from CEAMSModules.PSGReader.ChannelsTableModel import ChannelsTableModel
 from CEAMSModules.PSGReader.ChannelsProxyModel import ChannelsProxyModel
+from CEAMSModules.PSGReader.annotation_check import not_added_reason, read_annotation_facts
+from CEAMSModules.PSGReader.file_status import FACTS_ROLE, apply_status, check_annotation_files, follow_annotation_summary
 
 DEBUG = False
 
@@ -111,6 +113,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         # "Remove" is enabled only when at least one file is selected in the list.
         # Files removed or a list cleared do not always send selectionChanged, so the model signals update it too.
         self.files_listview.selectionModel().selectionChanged.connect(self._update_remove_button)
+        # The montages and channels follow the selection of the files: a click, Ctrl or Shift with a click,
+        # Ctrl+A and the arrow keys (the form connected only a click)
+        self.files_listview.selectionModel().selectionChanged.connect(lambda *args: self.file_selection_changed_slot())
         self.files_model.rowsRemoved.connect(self._update_remove_button)
         self.files_model.modelReset.connect(self._update_remove_button)
         self._update_remove_button()
@@ -137,6 +142,13 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             else:
                 self.frame_montages.setVisible(False)
                 self.frame_channels.setVisible(False)
+
+        # The tools that make the sleep stages or do not use them set the option "sleep_stages_needed"
+        # to "0" in their JSON file: a file without sleep stages is then not a problem.
+        self._sleep_stages_needed = str(self._options.get('sleep_stages_needed', {}).get('value', "1")) != "0"
+        # The callout under the list of files says what the marks check and counts the files of each mark
+        self._annotation_summary_timer = follow_annotation_summary(self.annotation_status_frame, self.annotation_status_label, self.files_model,
+            lambda: self._sleep_stages_needed)
 
         # Debounce geometry refresh so parent step containers can shrink after model updates.
         self._geometry_refresh_timer = QtCore.QTimer(self)
@@ -313,7 +325,14 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
         rows = []
         for detail in removed_files:
-            if detail.endswith(")") and " (" in detail:
+            # (path, reason), for a reason that can hold parentheses
+            if isinstance(detail, tuple):
+                rows.append({
+                    "Filename": os.path.basename(detail[0]),
+                    "Path": detail[0],
+                    "Reason": detail[1]
+                })
+            elif detail.endswith(")") and " (" in detail:
                 file_path, reason = detail.rsplit(" (", 1)
                 rows.append({
                     "Filename": os.path.basename(file_path),
@@ -331,6 +350,23 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         message = f"{len(removed_files)} file(s) were skipped while loading."
         table_dialog_msg = TableDialog(df=details_df, title=title, message=message, showDownloadButton=True)
         table_dialog_msg.exec_()
+
+
+    def set_sleep_stages_needed(self, needed):
+        """ For a tool where the need of sleep stages depends on a setting (scored or unscored
+            detection of "Detect REM events with YASA"): the marks of the files follow it. """
+        self._sleep_stages_needed = bool(needed)
+        for row in range(self.files_model.rowCount()):
+            item = self.files_model.item(row, 0)
+            facts = item.data(FACTS_ROLE)
+            if facts is not None:
+                apply_status(item, facts, self._sleep_stages_needed)
+
+
+    def check_annotation_files_slot(self):
+        """ "Annotation report": the problems of the annotations of each file in a table
+            (file_status.check_annotation_files). """
+        check_annotation_files(self, self.files_model, self._sleep_stages_needed)
 
 
     def _resize_table_columns_with_cap(self, table_view):
@@ -532,7 +568,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                         self.files_stages_model.setColumnCount(2)
                         self.files_stages_model.appendRow(item_stages)  
                     else:
-                        removed_files.append(f"{filename} (could not open file)")
+                        removed_files.append((filename, not_added_reason(filename)))
 
             if files_read and self._options['file_selection_only']['value'] == "0":
                 self.refresh_montage_and_channel_tables()
@@ -588,6 +624,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                         f"An error occurred while loading data:\n{error}")
             return None, None
         stages = self._psg_reader_manager.get_sleep_stages() # need to make them visible from the settings view
+        # What is known of the annotations of the file, for its mark in the list (no file opened again)
+        annotation_facts = read_annotation_facts(filename, stages,
+            self._psg_reader_manager.sleep_stage_duplicates_removed_count)
         events = self._psg_reader_manager.get_events()
         self._psg_reader_manager.close_file()
 
@@ -658,6 +697,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                 count_item = QtGui.QStandardItem(str(event[1]))
                 group_item.appendRow([name_item, count_item])
             file_stages_item.appendRow([group_item,group_count_item])
+
+        # The mark of the file in the list and its tooltip
+        apply_status(file_item, annotation_facts, self._sleep_stages_needed)
 
         return file_item, file_stages_item
     
@@ -919,7 +961,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                                 self.files_stages_model.setColumnCount(2)
                                 self.files_stages_model.appendRow(item_stages)    
                             else:
-                                removed_files.append(f"{filename} (could not open file)")
+                                removed_files.append((filename, not_added_reason(filename)))
                         else:
                             #TODO Log empty folders
                             # Couldnt find PSG file in folder:{folder}
@@ -1232,8 +1274,8 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         if len(files) == 1:
             for i in range(self.files_model.columnCount()):
                 self.events_treeView.showColumn(i)
-            # Extract file index selected
-            file_index = self.files_listview.currentIndex()
+            # The selected file (the current index is changed after the selection with the arrow keys)
+            file_index = indexes[0]
             self.events_treeView.setRootIndex(file_index)
             self.events_treeView.resizeColumnToContents(0)
         else:

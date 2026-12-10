@@ -42,6 +42,9 @@ class Ui_InputFilesStep(object):
         self.verticalLayout.setSpacing(9)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.psg_title_layout = QHBoxLayout()
+        self.psg_title_layout.setSpacing(8)
+        self.psg_title_layout.setObjectName(u"psg_title_layout")
         self.label_PSG = QLabel(self.frame_files)
         self.label_PSG.setObjectName(u"label_PSG")
         font = QFont()
@@ -49,7 +52,19 @@ class Ui_InputFilesStep(object):
         font.setItalic(False)
         self.label_PSG.setFont(font)
 
-        self.verticalLayout.addWidget(self.label_PSG)
+        self.psg_title_layout.addWidget(self.label_PSG)
+
+        self.psg_title_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.psg_title_layout.addItem(self.psg_title_spacer)
+
+        self.check_annotations_pushbutton = QPushButton(self.frame_files)
+        self.check_annotations_pushbutton.setObjectName(u"check_annotations_pushbutton")
+
+        self.psg_title_layout.addWidget(self.check_annotations_pushbutton)
+
+
+        self.verticalLayout.addLayout(self.psg_title_layout)
 
         self.files_listview = QListView(self.frame_files)
         self.files_listview.setObjectName(u"files_listview")
@@ -58,6 +73,24 @@ class Ui_InputFilesStep(object):
         self.files_listview.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
 
         self.verticalLayout.addWidget(self.files_listview)
+
+        self.annotation_status_frame = QFrame(self.frame_files)
+        self.annotation_status_frame.setObjectName(u"annotation_status_frame")
+        self.annotation_status_frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.annotation_status_frame.setProperty(u"variant", u"info")
+        self.annotation_status_layout = QHBoxLayout(self.annotation_status_frame)
+        self.annotation_status_layout.setObjectName(u"annotation_status_layout")
+        self.annotation_status_layout.setContentsMargins(14, 10, 14, 10)
+        self.annotation_status_label = QLabel(self.annotation_status_frame)
+        self.annotation_status_label.setObjectName(u"annotation_status_label")
+        self.annotation_status_label.setText(u"")
+        self.annotation_status_label.setTextFormat(Qt.TextFormat.RichText)
+        self.annotation_status_label.setWordWrap(True)
+
+        self.annotation_status_layout.addWidget(self.annotation_status_label)
+
+
+        self.verticalLayout.addWidget(self.annotation_status_frame)
 
         self.horizontalLayout_3 = QHBoxLayout()
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
@@ -270,9 +303,9 @@ class Ui_InputFilesStep(object):
         self.select_all_montage_pushbutton.clicked.connect(InputFilesStep.montages_select_all_slot)
         self.unselect_all_channels_pushbutton.clicked.connect(InputFilesStep.channels_unselect_all_slot)
         self.unselect_all_montage_pushbutton.clicked.connect(InputFilesStep.montages_unselect_all_slot)
-        self.files_listview.clicked.connect(InputFilesStep.file_selection_changed_slot)
         self.export_pushbutton.clicked.connect(InputFilesStep.export_slot)
         self.import_pushbutton.clicked.connect(InputFilesStep.import_slot)
+        self.check_annotations_pushbutton.clicked.connect(InputFilesStep.check_annotation_files_slot)
 
         QMetaObject.connectSlotsByName(InputFilesStep)
     # setupUi
@@ -280,6 +313,10 @@ class Ui_InputFilesStep(object):
     def retranslateUi(self, InputFilesStep):
         InputFilesStep.setWindowTitle(QCoreApplication.translate("InputFilesStep", u"Form", None))
         self.label_PSG.setText(QCoreApplication.translate("InputFilesStep", u"PSG files", None))
+#if QT_CONFIG(tooltip)
+        self.check_annotations_pushbutton.setToolTip(QCoreApplication.translate("InputFilesStep", u"Reads the annotation file of each PSG file again in full (format, values, sleep stages), updates the marks and lists the problems with what to do.", None))
+#endif // QT_CONFIG(tooltip)
+        self.check_annotations_pushbutton.setText(QCoreApplication.translate("InputFilesStep", u"Annotation report", None))
         self.remove_entries_pushbutton.setText(QCoreApplication.translate("InputFilesStep", u"Remove", None))
         self.add_folders_pushbutton.setText(QCoreApplication.translate("InputFilesStep", u"Add folders", None))
         self.add_files_pushbutton.setText(QCoreApplication.translate("InputFilesStep", u"Add files", None))

@@ -142,6 +142,10 @@
                     "file_selection_only": {
                         "value": "1",
                         "tooltip": "Set it to 1 if you only need to select a file and not its montages and channels."
+                    },
+                    "sleep_stages_needed": {
+                        "value": "0",
+                        "tooltip": "Set it to 0 if the tool does not need the sleep stages of the files, because it makes them or does not use them."
                     }
                 },
                 "inputs": {

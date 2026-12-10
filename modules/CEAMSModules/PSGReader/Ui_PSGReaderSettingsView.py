@@ -42,6 +42,9 @@ class Ui_PSGReaderSettingsView(object):
         self.verticalLayout.setSpacing(9)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.psg_title_layout = QHBoxLayout()
+        self.psg_title_layout.setSpacing(8)
+        self.psg_title_layout.setObjectName(u"psg_title_layout")
         self.label_PSG = QLabel(self.frame_files)
         self.label_PSG.setObjectName(u"label_PSG")
         font = QFont()
@@ -49,7 +52,19 @@ class Ui_PSGReaderSettingsView(object):
         font.setItalic(False)
         self.label_PSG.setFont(font)
 
-        self.verticalLayout.addWidget(self.label_PSG)
+        self.psg_title_layout.addWidget(self.label_PSG)
+
+        self.psg_title_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.psg_title_layout.addItem(self.psg_title_spacer)
+
+        self.check_annotations_pushbutton = QPushButton(self.frame_files)
+        self.check_annotations_pushbutton.setObjectName(u"check_annotations_pushbutton")
+
+        self.psg_title_layout.addWidget(self.check_annotations_pushbutton)
+
+
+        self.verticalLayout.addLayout(self.psg_title_layout)
 
         self.files_listview = QListView(self.frame_files)
         self.files_listview.setObjectName(u"files_listview")
@@ -58,6 +73,24 @@ class Ui_PSGReaderSettingsView(object):
         self.files_listview.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
 
         self.verticalLayout.addWidget(self.files_listview)
+
+        self.annotation_status_frame = QFrame(self.frame_files)
+        self.annotation_status_frame.setObjectName(u"annotation_status_frame")
+        self.annotation_status_frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.annotation_status_frame.setProperty(u"variant", u"info")
+        self.annotation_status_layout = QHBoxLayout(self.annotation_status_frame)
+        self.annotation_status_layout.setObjectName(u"annotation_status_layout")
+        self.annotation_status_layout.setContentsMargins(14, 10, 14, 10)
+        self.annotation_status_label = QLabel(self.annotation_status_frame)
+        self.annotation_status_label.setObjectName(u"annotation_status_label")
+        self.annotation_status_label.setText(u"")
+        self.annotation_status_label.setTextFormat(Qt.TextFormat.RichText)
+        self.annotation_status_label.setWordWrap(True)
+
+        self.annotation_status_layout.addWidget(self.annotation_status_label)
+
+
+        self.verticalLayout.addWidget(self.annotation_status_frame)
 
         self.horizontalLayout_3 = QHBoxLayout()
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
@@ -270,9 +303,9 @@ class Ui_PSGReaderSettingsView(object):
         self.select_all_montage_pushbutton.clicked.connect(PSGReaderSettingsView.montages_select_all_slot)
         self.unselect_all_channels_pushbutton.clicked.connect(PSGReaderSettingsView.channels_unselect_all_slot)
         self.unselect_all_montage_pushbutton.clicked.connect(PSGReaderSettingsView.montages_unselect_all_slot)
-        self.files_listview.clicked.connect(PSGReaderSettingsView.file_selection_changed_slot)
         self.export_pushbutton.clicked.connect(PSGReaderSettingsView.export_slot)
         self.import_pushbutton.clicked.connect(PSGReaderSettingsView.import_slot)
+        self.check_annotations_pushbutton.clicked.connect(PSGReaderSettingsView.check_annotation_files_slot)
 
         QMetaObject.connectSlotsByName(PSGReaderSettingsView)
     # setupUi
@@ -280,6 +313,10 @@ class Ui_PSGReaderSettingsView(object):
     def retranslateUi(self, PSGReaderSettingsView):
         PSGReaderSettingsView.setWindowTitle(QCoreApplication.translate("PSGReaderSettingsView", u"Form", None))
         self.label_PSG.setText(QCoreApplication.translate("PSGReaderSettingsView", u"PSG files", None))
+#if QT_CONFIG(tooltip)
+        self.check_annotations_pushbutton.setToolTip(QCoreApplication.translate("PSGReaderSettingsView", u"Reads the annotation file of each PSG file again in full (format, values, sleep stages), updates the marks and lists the problems with what to do.", None))
+#endif // QT_CONFIG(tooltip)
+        self.check_annotations_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Annotation report", None))
         self.remove_entries_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Remove", None))
         self.add_folders_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Add folders", None))
         self.add_files_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Add files", None))

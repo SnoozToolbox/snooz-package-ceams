@@ -49,17 +49,47 @@
         <number>0</number>
        </property>
        <item>
-        <widget class="QLabel" name="label_PSG">
-         <property name="font">
-          <font>
-           <italic>false</italic>
-           <bold>true</bold>
-          </font>
+        <layout class="QHBoxLayout" name="psg_title_layout">
+         <property name="spacing">
+          <number>8</number>
          </property>
-         <property name="text">
-          <string>PSG files</string>
-         </property>
-        </widget>
+         <item>
+          <widget class="QLabel" name="label_PSG">
+           <property name="font">
+            <font>
+             <italic>false</italic>
+             <bold>true</bold>
+            </font>
+           </property>
+           <property name="text">
+            <string>PSG files</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="psg_title_spacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="check_annotations_pushbutton">
+           <property name="toolTip">
+            <string>Reads the annotation file of each PSG file again in full (format, values, sleep stages), updates the marks and lists the problems with what to do.</string>
+           </property>
+           <property name="text">
+            <string>Annotation report</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item>
         <widget class="QListView" name="files_listview">
@@ -72,6 +102,43 @@
          <property name="selectionBehavior">
           <enum>QAbstractItemView::SelectionBehavior::SelectItems</enum>
          </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="annotation_status_frame">
+         <property name="frameShape">
+          <enum>QFrame::Shape::NoFrame</enum>
+         </property>
+         <property name="variant" stdset="0">
+          <string notr="true">info</string>
+         </property>
+         <layout class="QHBoxLayout" name="annotation_status_layout">
+          <property name="leftMargin">
+           <number>14</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>14</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="annotation_status_label">
+            <property name="text">
+             <string notr="true"/>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::TextFormat::RichText</enum>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </widget>
        </item>
        <item>
@@ -600,22 +667,6 @@
    </hints>
   </connection>
   <connection>
-   <sender>files_listview</sender>
-   <signal>clicked(QModelIndex)</signal>
-   <receiver>InputFilesStep</receiver>
-   <slot>file_selection_changed_slot()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>168</x>
-     <y>90</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>473</x>
-     <y>297</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
    <sender>export_pushbutton</sender>
    <signal>clicked()</signal>
    <receiver>InputFilesStep</receiver>
@@ -647,6 +698,22 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>check_annotations_pushbutton</sender>
+   <signal>clicked()</signal>
+   <receiver>InputFilesStep</receiver>
+   <slot>check_annotation_files_slot()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>80</x>
+     <y>550</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>330</x>
+     <y>286</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>add_files_slot()</slot>
@@ -665,5 +732,6 @@
   <slot>channels_unselect_all_slot()</slot>
   <slot>export_slot()</slot>
   <slot>import_slot()</slot>
+  <slot>check_annotation_files_slot()</slot>
  </slots>
 </ui>

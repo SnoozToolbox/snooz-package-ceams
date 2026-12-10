@@ -39,6 +39,8 @@ from CEAMSModules.PSGReader.MontagesTableModel import MontagesTableModel
 from CEAMSModules.PSGReader.MontagesProxyModel import MontagesProxyModel
 from CEAMSModules.PSGReader.ChannelsTableModel import ChannelsTableModel
 from CEAMSModules.PSGReader.ChannelsProxyModel import ChannelsProxyModel
+from CEAMSModules.PSGReader.annotation_check import not_added_reason, read_annotation_facts
+from CEAMSModules.PSGReader.file_status import apply_status, check_annotation_files, follow_annotation_summary
 from CEAMSTools.SlowWaveImages.InputFilesStep.Ui_InputFilesStep import Ui_InputFilesStep
 
 DEBUG = False
@@ -79,9 +81,15 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
         # "Remove" is enabled only when at least one file is selected in the list.
         # Files removed or a list cleared do not always send selectionChanged, so the model signals update it too.
         self.files_listview.selectionModel().selectionChanged.connect(self._update_remove_button)
+        # The montages and channels follow the selection of the files: a click, Ctrl or Shift with a click,
+        # Ctrl+A and the arrow keys (the form connected only a click)
+        self.files_listview.selectionModel().selectionChanged.connect(lambda *args: self.file_selection_changed_slot())
         self.files_model.rowsRemoved.connect(self._update_remove_button)
         self.files_model.modelReset.connect(self._update_remove_button)
         self._update_remove_button()
+        # The callout under the list of files says what the marks check and counts the files of each mark
+        self._annotation_summary_timer = follow_annotation_summary(self.annotation_status_frame, self.annotation_status_label, self.files_model,
+            lambda: False)
         self.init_montage_table_model()
         self.init_channels_table_model()
 
@@ -245,7 +253,14 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
 
         rows = []
         for detail in removed_files:
-            if detail.endswith(")") and " (" in detail:
+            # (path, reason), for a reason that can hold parentheses
+            if isinstance(detail, tuple):
+                rows.append({
+                    "Filename": os.path.basename(detail[0]),
+                    "Path": detail[0],
+                    "Reason": detail[1]
+                })
+            elif detail.endswith(")") and " (" in detail:
                 file_path, reason = detail.rsplit(" (", 1)
                 rows.append({
                     "Filename": os.path.basename(file_path),
@@ -263,6 +278,13 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
         message = f"{len(removed_files)} file(s) were skipped while loading."
         table_dialog_msg = TableDialog(df=details_df, title=title, message=message, showDownloadButton=True)
         table_dialog_msg.exec_()
+
+
+    def check_annotation_files_slot(self):
+        """ "Annotation report": the problems of the annotations of each file in a table
+            (file_status.check_annotation_files). The tool needs the annotation file of an EDF file
+            (its slow waves), not the sleep stages. """
+        check_annotation_files(self, self.files_model, sleep_stages_needed=False, annotation_file_needed=True)
 
 
     def init_montage_table_model(self):
@@ -322,7 +344,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                 matches = self.files_model.findItems(os.path.basename(filename),QtCore.Qt.MatchExactly)
                 if len(matches) == 0:
                     # The montage and channel tables are refreshed once, after the last file
-                    success = self.load_file_info(filename, refresh_tables=False) # self._psg_reader_manager is used
+                    success = self.load_file_info(filename, refresh_tables=False, show_error_dialog=False) # self._psg_reader_manager is used
 
                     if success:
                         files_read = True
@@ -336,7 +358,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                         self.files_stages_model.setColumnCount(2)
                         self.files_stages_model.appendRow(item_stages)  
                     else:
-                        removed_files.append(f"{filename} (could not open file)")
+                        removed_files.append((filename, not_added_reason(filename)))
 
             if files_read:
                 self.refresh_montage_and_channel_tables()
@@ -385,6 +407,9 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
 
         self._psg_reader_manager.open_file(filename)
         stages = self._psg_reader_manager.get_sleep_stages() # need to make them visible from the settings view
+        # What is known of the annotations of the file, for its mark in the list (no file opened again)
+        annotation_facts = read_annotation_facts(filename, stages,
+            self._psg_reader_manager.sleep_stage_duplicates_removed_count)
         events = self._psg_reader_manager.get_events()
         self._psg_reader_manager.close_file()
 
@@ -455,6 +480,10 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                 count_item = QtGui.QStandardItem(str(event[1]))
                 group_item.appendRow([name_item, count_item])
             file_stages_item.appendRow([group_item,group_count_item])
+
+        # The mark of the file in the list and its tooltip. The tool needs the annotation file of an
+        # EDF file (its slow waves), not the sleep stages.
+        apply_status(file_item, annotation_facts, sleep_stages_needed=False, annotation_file_needed=True)
 
         return file_item, file_stages_item
     
@@ -695,7 +724,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                     if len(matches) == 0:
                         if filename is not None:
                             # The montage and channel tables are refreshed once, after the last file
-                            success = self.load_file_info(filename, refresh_tables=False) # self._psg_reader_manager is used
+                            success = self.load_file_info(filename, refresh_tables=False, show_error_dialog=False) # self._psg_reader_manager is used
 
                             if success:
                                 files_read = True
@@ -709,7 +738,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                                 self.files_stages_model.setColumnCount(2)
                                 self.files_stages_model.appendRow(item_stages)
                             else:
-                                removed_files.append(f"{filename} (could not open file)")
+                                removed_files.append((filename, not_added_reason(filename)))
                         else:
                             #TODO Log empty folders
                             # Couldnt find PSG file in folder:{folder}
@@ -991,8 +1020,8 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
         if len(files) == 1:
             for i in range(self.files_model.columnCount()):
                 self.events_treeView.showColumn(i)
-            # Extract file index selected
-            file_index = self.files_listview.currentIndex()
+            # The selected file (the current index is changed after the selection with the arrow keys)
+            file_index = indexes[0]
             self.events_treeView.setRootIndex(file_index)
             self.events_treeView.resizeColumnToContents(0)
         else:
@@ -1087,7 +1116,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
     def load_settings(self):
         self._pub_sub_manager.publish(self, self._files_topic, 'ping')
 
-    def load_file_info(self, filename, refresh_tables=True):
+    def load_file_info(self, filename, refresh_tables=True, show_error_dialog=True):
         """ Function to read the file, init the table montage model, the channel model and self.files_details.
 
             self.files_details[filename] = 
@@ -1095,17 +1124,19 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
 
             refresh_tables : False when the caller adds several files: it refreshes the montage
                 and channel tables once, after the last file (refresh_montage_and_channel_tables).
+            show_error_dialog : False when the caller lists the files not added, with the reason, at the end.
         """
         success, error = self._psg_reader_manager.open_file(filename)
         if not success:
-            msg = QtWidgets.QMessageBox()
-            msg.setIcon(QtWidgets.QMessageBox.Critical)
-            if error is not None:
-                msg.setText(error)
-            else:
-                msg.setText(f"Could not open the PSG or the accessory file. The format is not valid for {filename}")
-            msg.setWindowTitle("File load error")
-            msg.exec()
+            if show_error_dialog:
+                msg = QtWidgets.QMessageBox()
+                msg.setIcon(QtWidgets.QMessageBox.Critical)
+                if error is not None:
+                    msg.setText(error)
+                else:
+                    msg.setText(f"Could not open the PSG or the accessory file. The format is not valid for {filename}")
+                msg.setWindowTitle("File load error")
+                msg.exec()
             return False
 
         if True:
