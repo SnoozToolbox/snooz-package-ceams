@@ -185,7 +185,7 @@ The first step of a tool presents it. From top to bottom:
 
    | Format | What it needs |
    |---|---|
-   | EDF | The .edf and .tsv files have the same filename and are in the same directory. |
+   | EDF | The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory. |
    | Stellate | The .sig and .sts files have the same filename and are in the same directory. |
    | NATUS | The entire NATUS subject folder is required *(for CEAMS users)*. |
 5. **Methods and references**, shown on demand. Name the links "Methods" when the tool cites nothing, and leave them out when there is no method to describe.
@@ -247,7 +247,7 @@ A page of lists (files, events, channels, reports):
 - **Callouts:** a title of a few words, then one sentence.
 - **Names from the interface in quotation marks:** the name of a step, a section, a field, a check box, an option, a button, a list or a column, written as on the page: In "Events from selection", the changes apply to the selected recording. Not the technical identifiers of a file (group, start_sec), nor everyday words (the suffix, the PSG files).
 - **Sentences:** short. No colon or semicolon in the middle of a sentence. A definition is a sentence of its own. Lists, cases and the columns of a file are bullet points (`• ...<br/>`) after a short sentence that ends with a period. A long About block has small bold subheadings (`<b>Reading the stages</b><br/>`).
-- **Files:** name the kind of file (the PSG file, the sleep stage file, the accessory file). Never a bare "file" when the tool has several kinds of files.
+- **Files:** name the kind of file (the PSG file, the sleep stage file, the annotation file). Never a bare "file" when the tool has several kinds of files.
 - **One place for each text:** a callout or an About block is on one page, the step where it applies. An important warning (the orange callout) can stay on the introduction too.
 - **Examples:** explain a setting with a worked example (a path before and after, a file name with its suffix), and check it against the code.
 - **Introduction:** only what is needed to use the tool and understand how it works. File examples, long lists and column-by-column details go to the documentation of the tool, and the page points to it (the documentation of the tool, "Tool documentation" below).

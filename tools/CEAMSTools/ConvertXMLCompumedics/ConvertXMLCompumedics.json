@@ -4,7 +4,7 @@
     "item_api_version": "3.0.0",
     "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/XML_Converter.html#convert-annotations-from-xml",
     "item_author": "Karine Lacourse",
-    "item_description": "To convert the XML (Compumedics format) to Snooz accessory tsv file.",
+    "item_description": "To convert the XML (Compumedics format) to a Snooz .tsv annotation file.",
     "tool_params": {
         "tool_version": "2.4.3",
         "tool_label": "Convert Annotations from XML",

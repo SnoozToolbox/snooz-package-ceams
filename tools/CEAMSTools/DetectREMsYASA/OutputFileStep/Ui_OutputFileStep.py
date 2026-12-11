@@ -199,7 +199,7 @@ class Ui_OutputFileStep(object):
         OutputFileStep.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("OutputFileStep", u"Output File", None))
         self.subtitle_label.setText(QCoreApplication.translate("OutputFileStep", u"Choose the file of the REM report for the cohort.", None))
-        self.events_info_label.setText(QCoreApplication.translate("OutputFileStep", u"<b>REM events and mini-epochs</b><br/>They are added to the accessory file (.tsv, .sts or .ent) as [group, name, start_sec, duration_sec, channels]. The events of the file with the same group and name are replaced.", None))
+        self.events_info_label.setText(QCoreApplication.translate("OutputFileStep", u"<b>REM events and mini-epochs</b><br/>They are added to the annotation file (.tsv, .sts or .ent) as [group, name, start_sec, duration_sec, channels]. The events of the file with the same group and name are replaced.", None))
         self.label.setText(QCoreApplication.translate("OutputFileStep", u"REM report for the cohort", None))
         self.cohort_label.setText(QCoreApplication.translate("OutputFileStep", u"One line per recording.", None))
         self.label_3.setText(QCoreApplication.translate("OutputFileStep", u"Filename", None))

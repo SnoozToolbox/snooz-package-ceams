@@ -243,7 +243,7 @@ class Ui_IntroStep(object):
     def retranslateUi(self, IntroStep):
         IntroStep.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("IntroStep", u"Import Annotations from EDF+", None))
-        self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Imports the annotations of EDF+ files (their \"EDF Annotations\" signal) into the Snooz accessory file (.tsv) of your PSG files.", None))
+        self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Imports the annotations of EDF+ files (their \"EDF Annotations\" signal) into the Snooz .tsv annotation file of your PSG files.", None))
         self.steps_title_label.setText(QCoreApplication.translate("IntroStep", u"What you will do", None))
         self.step_1_number_label.setText(QCoreApplication.translate("IntroStep", u"1", None))
         self.step_1_name_label.setText(QCoreApplication.translate("IntroStep", u"Input Files Step", None))
@@ -252,9 +252,9 @@ class Ui_IntroStep(object):
         self.file_1_name_label.setText(QCoreApplication.translate("IntroStep", u"Annotations", None))
         self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"EDF+ files with an \"EDF Annotations\" signal.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("IntroStep", u"PSG", None))
-        self.file_2_label.setText(QCoreApplication.translate("IntroStep", u"The signal file (EDF or EDF+) of each EDF+ file. The annotations are added to its Snooz accessory file (.tsv).", None))
+        self.file_2_label.setText(QCoreApplication.translate("IntroStep", u"The signal file (EDF or EDF+) of each EDF+ file. The annotations are added to its Snooz .tsv annotation file.", None))
         self.stage4_warning_label.setText(QCoreApplication.translate("IntroStep", u"<b>Sleep stage 4</b><br/>It is converted to N3 (value 3 in Snooz).", None))
         self.about_import_title_label.setText(QCoreApplication.translate("IntroStep", u"About the import", None))
-        self.about_import_label.setText(QCoreApplication.translate("IntroStep", u"The PSG signal file gives the start time of the recording: when the EDF+ file starts at another time, Snooz moves the annotations to align them with the PSG signal file. The imported annotations are added to the accessory file; the annotations already there with the same group and name are removed first. Sleep stages get the group stage, the other annotations the group EDF annotations, with their text as name.<br/><br/>Each EDF+ file goes with one PSG file. To import the annotations of several EDF+ files into the same PSG file, run the tool once per EDF+ file.", None))
+        self.about_import_label.setText(QCoreApplication.translate("IntroStep", u"The PSG signal file gives the start time of the recording: when the EDF+ file starts at another time, Snooz moves the annotations to align them with the PSG signal file. The imported annotations are added to the annotation file; the annotations already there with the same group and name are removed first. Sleep stages get the group stage, the other annotations the group EDF annotations, with their text as name.<br/><br/>Each EDF+ file goes with one PSG file. To import the annotations of several EDF+ files into the same PSG file, run the tool once per EDF+ file.", None))
     # retranslateUi
 

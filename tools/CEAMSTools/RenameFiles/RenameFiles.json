@@ -9,7 +9,7 @@
         "tool_category": "1-Preprocessing",
         "tool_author": "CEAMS",
         "tool_url": "",
-        "tool_description": "Renames files to match PSG recordings with their accessory files.",
+        "tool_description": "Renames files to match PSG recordings with their annotation files.",
         "package_name": "CEAMSTools",
         "steps": [
             {

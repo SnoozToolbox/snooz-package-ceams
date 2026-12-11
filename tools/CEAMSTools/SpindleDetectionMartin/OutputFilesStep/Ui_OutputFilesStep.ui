@@ -121,7 +121,7 @@
            <item>
             <widget class="QLabel" name="events_info_label">
              <property name="text">
-              <string>&lt;b&gt;Spindle events&lt;/b&gt;&lt;br/&gt;They are added to the accessory file (.tsv, .sts or .ent) as [group, name, start_sec, duration_sec, channels].</string>
+              <string>&lt;b&gt;Spindle events&lt;/b&gt;&lt;br/&gt;They are added to the annotation file (.tsv, .sts or .ent) as [group, name, start_sec, duration_sec, channels].</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>

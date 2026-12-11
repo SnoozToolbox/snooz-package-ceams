@@ -543,7 +543,7 @@ class Ui_IntroStep(object):
         self.step_7_label.setText(QCoreApplication.translate("IntroStep", u"Choose the distributions to export and the output file.", None))
         self.files_title_label.setText(QCoreApplication.translate("IntroStep", u"Accepted files", None))
         self.file_1_name_label.setText(QCoreApplication.translate("IntroStep", u"EDF", None))
-        self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"The .edf and .tsv files have the same filename and are in the same directory.", None))
+        self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("IntroStep", u"Stellate", None))
         self.file_2_label.setText(QCoreApplication.translate("IntroStep", u"The .sig and .sts files have the same filename and are in the same directory.", None))
         self.file_3_name_label.setText(QCoreApplication.translate("IntroStep", u"NATUS", None))

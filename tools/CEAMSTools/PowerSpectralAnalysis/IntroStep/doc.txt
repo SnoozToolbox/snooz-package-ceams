@@ -10,7 +10,7 @@ An algorithm that estimates the strength of a time-domain signal in different fr
 	Define the montage and channels for each open file you want to perform the PSA on.
 
 2 - Annotations to exclude :
-	Select events to exclude from the PSA (i.e. artefacts previously detected and saved on the accessory file).
+	Select events to exclude from the PSA (i.e. artefacts previously detected and saved on the annotation file).
 
 3 - Preparatory Step :
 Filtering : 

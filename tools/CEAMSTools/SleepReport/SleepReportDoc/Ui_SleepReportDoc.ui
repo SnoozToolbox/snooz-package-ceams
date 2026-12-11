@@ -248,7 +248,7 @@
                <item row="0" column="3">
                 <widget class="QLabel" name="step_1_label">
                  <property name="text">
-                  <string>Add the PSG files. The reports are generated from the sleep stages and the events of the accessory file, but the header of the PSG file is also needed. Check the information of each subject.</string>
+                  <string>Add the PSG files. The reports are generated from the sleep stages and the events of the annotation file, but the header of the PSG file is also needed. Check the information of each subject.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -696,7 +696,7 @@
                <item row="0" column="1">
                 <widget class="QLabel" name="file_1_label">
                  <property name="text">
-                  <string>The .edf and .tsv files have the same filename and are in the same directory.</string>
+                  <string>The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>

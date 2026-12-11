@@ -306,7 +306,7 @@
            <item>
             <widget class="QLabel" name="label_2_label">
              <property name="text">
-              <string>&lt;b&gt;The text file must not have the name of the PSG file&lt;/b&gt;&lt;br/&gt;Otherwise Snooz reads it as the accessory file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.</string>
+              <string>&lt;b&gt;The text file must not have the name of the PSG file&lt;/b&gt;&lt;br/&gt;Otherwise Snooz reads it as the annotation file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>

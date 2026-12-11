@@ -13,7 +13,7 @@
         "package_name": "CEAMSTools",
         "steps": [
             {
-                "name": "Validate Snooz TSV File",
+                "name": "Validate Snooz Annotation File",
                 "description": "For details on validating Snooz annotation files, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "DescriptionStep",
                 "show_index": false

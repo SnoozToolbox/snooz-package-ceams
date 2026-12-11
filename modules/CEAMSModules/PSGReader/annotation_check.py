@@ -28,7 +28,7 @@ TIME_ELAPSED_COLUMNS = ['time elapsed (HH:MM:SS)', 'time elapsed(HH:MM:SS)']
 # The pages of the documentation for the problems about fixing an annotation file: (text of the link, page
 # under the address of the documentation). Shown as a link after "What to do" in the tables of the "Input
 # Files" step (file_status), not in the tooltips.
-DOC_ANNOTATION_FILE = ("the Snooz annotation file format", "user_guide/accepted_format.html#annotations-file-format")
+DOC_ANNOTATION_FILE = ("the Snooz annotation file format", "user_guide/accepted_format.html#annotation-file-format")
 DOC_SLEEP_STAGES = ("the sleep stages of Snooz", "user_guide/accepted_format.html#sleep-staging")
 
 # Levels of an issue, and of the status of a file (its worst issue, "ok" without issue)

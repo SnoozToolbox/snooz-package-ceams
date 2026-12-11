@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Detects the artifacts of the EEG channels of your polysomnography (PSG) files with six detectors, and adds them as events to the accessory file.</string>
+             <string>Detects the artifacts of the EEG channels of your polysomnography (PSG) files with six detectors, and adds them as events to the annotation file.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -580,7 +580,7 @@
                <item row="0" column="1">
                 <widget class="QLabel" name="file_1_label">
                  <property name="text">
-                  <string>The .edf and .tsv files have the same filename and are in the same directory.</string>
+                  <string>The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -972,7 +972,7 @@
           <item>
            <widget class="QLabel" name="about_detection_label">
             <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How the detectors work&lt;/span&gt;&lt;br/&gt;Each detector computes EEG spectral power over sliding windows (Welch's method) and flags windows exceeding its thresholds.&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;The artifact events&lt;/span&gt;&lt;br/&gt;• Artifacts are saved to the PSG accessory file (.tsv, .sts, or .ent); a .tsv file is created if needed.&lt;br/&gt;• Existing events with the same group and name are replaced by the newly detected events.&lt;br/&gt;• Event names include the channel using @@ (e.g., art_snooz_set1_NREM@@C3).&lt;br/&gt;&lt;br/&gt;The documentation of the tool (&amp;quot;Tool documentation&amp;quot; below) describes each detector and its settings.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How the detectors work&lt;/span&gt;&lt;br/&gt;Each detector computes EEG spectral power over sliding windows (Welch's method) and flags windows exceeding its thresholds.&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;The artifact events&lt;/span&gt;&lt;br/&gt;• Artifacts are saved to the annotation file of the PSG file (.tsv, .sts, or .ent). A .tsv file is created if needed.&lt;br/&gt;• Existing events with the same group and name are replaced by the newly detected events.&lt;br/&gt;• Event names include the channel using @@ (e.g., art_snooz_set1_NREM@@C3).&lt;br/&gt;&lt;br/&gt;The documentation of the tool (&amp;quot;Tool documentation&amp;quot; below) describes each detector and its settings.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>

@@ -166,7 +166,7 @@
            </font>
           </property>
           <property name="toolTip">
-           <string>The PSG signal file (EDF or EDF+) of each annotation file, in the same order. It gives the start time of the recording; the annotations are added to its accessory file (.tsv).</string>
+           <string>The PSG signal file (EDF or EDF+) of each annotation file, in the same order. It gives the start time of the recording; the annotations are added to its Snooz .tsv annotation file.</string>
           </property>
           <property name="text">
            <string>PSG files</string>

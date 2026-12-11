@@ -319,7 +319,7 @@
                <item row="2" column="3">
                 <widget class="QLabel" name="step_2_label">
                  <property name="text">
-                  <string>Select the events to exclude from the analysis, such as artefacts already detected and saved in the accessory file.</string>
+                  <string>Select the events to exclude from the analysis, such as artefacts already detected and saved in the annotation file.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -688,7 +688,7 @@
                <item row="0" column="1">
                 <widget class="QLabel" name="file_1_label">
                  <property name="text">
-                  <string>The .edf and .tsv files have the same filename and are in the same directory.</string>
+                  <string>The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>

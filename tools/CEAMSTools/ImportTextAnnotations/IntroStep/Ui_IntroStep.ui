@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Imports annotations from text files into the Snooz accessory file (.tsv) of each PSG file.</string>
+             <string>Imports annotations from text files into the Snooz .tsv annotation file of each PSG file.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -438,7 +438,7 @@
                <item row="0" column="1">
                 <widget class="QLabel" name="file_1_label">
                  <property name="text">
-                  <string>EDF files (.edf), the only format supported. The Snooz accessory file (.tsv) of a PSG file is optional. Snooz creates it when it is absent.</string>
+                  <string>EDF files (.edf), the only format supported. The Snooz .tsv annotation file of a PSG file is optional. Snooz creates it when it is absent.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -498,7 +498,7 @@
            <item>
             <widget class="QLabel" name="same_name_warning_label">
              <property name="text">
-              <string>&lt;b&gt;The text file must not have the name of the PSG file&lt;/b&gt;&lt;br/&gt;Otherwise Snooz reads it as the accessory file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.</string>
+              <string>&lt;b&gt;The text file must not have the name of the PSG file&lt;/b&gt;&lt;br/&gt;Otherwise Snooz reads it as the annotation file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>
@@ -531,7 +531,7 @@
           <item>
            <widget class="QLabel" name="about_import_label">
             <property name="text">
-             <string>&lt;b&gt;Adding the annotations&lt;/b&gt;&lt;br/&gt;The annotations of the text file are added to the accessory file of its PSG file. Snooz first removes, on every channel, the annotations of the accessory file that have the same group and name as an imported annotation.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Default values&lt;/b&gt;&lt;br/&gt;The default values of "Text File Format" read a text file written like a Snooz accessory file. It has these columns.&lt;br/&gt;• group is the category of the annotation, for example spindle.&lt;br/&gt;• name is its text label, for example spindle_a7.&lt;br/&gt;• start_sec is its onset in seconds, for example 300.&lt;br/&gt;• duration_sec is its duration in seconds, for example 0.9.&lt;br/&gt;• channels is the list of its channels, for example [C3-A2].</string>
+             <string>&lt;b&gt;Adding the annotations&lt;/b&gt;&lt;br/&gt;The annotations of the text file are added to the annotation file of its PSG file. Snooz first removes, on every channel, the annotations of the annotation file that have the same group and name as an imported annotation.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Default values&lt;/b&gt;&lt;br/&gt;The default values of "Text File Format" read a text file written like a Snooz .tsv annotation file. It has these columns.&lt;br/&gt;• group is the category of the annotation, for example spindle.&lt;br/&gt;• name is its text label, for example spindle_a7.&lt;br/&gt;• start_sec is its onset in seconds, for example 300.&lt;br/&gt;• duration_sec is its duration in seconds, for example 0.9.&lt;br/&gt;• channels is the list of its channels, for example [C3-A2].</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>

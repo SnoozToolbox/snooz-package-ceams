@@ -531,7 +531,7 @@ class Ui_ArtIntroStepPL(object):
     def retranslateUi(self, ArtIntroStepPL):
         ArtIntroStepPL.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Detect EEG Artifacts", None))
-        self.subtitle_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Detects the artifacts of the EEG channels of your polysomnography (PSG) files with six detectors, and adds them as events to the accessory file.", None))
+        self.subtitle_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Detects the artifacts of the EEG channels of your polysomnography (PSG) files with six detectors, and adds them as events to the annotation file.", None))
         self.steps_title_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"What you will do", None))
         self.step_1_number_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"1", None))
         self.step_1_name_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Input Files", None))
@@ -550,7 +550,7 @@ class Ui_ArtIntroStepPL(object):
         self.step_5_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Check the detectors to run and choose the group and name of the artifact events. Each detector has its own page with its thresholds.", None))
         self.files_title_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Accepted files", None))
         self.file_1_name_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"EDF", None))
-        self.file_1_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"The .edf and .tsv files have the same filename and are in the same directory.", None))
+        self.file_1_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Stellate", None))
         self.file_2_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"The .sig and .sts files have the same filename and are in the same directory.", None))
         self.file_3_name_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"NATUS", None))
@@ -564,6 +564,6 @@ class Ui_ArtIntroStepPL(object):
         self.artifact_6_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"<b>Muscle artifact</b><br/>Bursts of activity between 20.25 and 32\u00a0Hz.", None))
         self.artifacts_caption_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"Simulated EEG. Each detector is described in its own page.", None))
         self.about_detection_title_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"About the detection", None))
-        self.about_detection_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"<html><head/><body><p><span style=\" font-weight:700;\">How the detectors work</span><br/>Each detector computes EEG spectral power over sliding windows (Welch's method) and flags windows exceeding its thresholds.<br/><br/><span style=\" font-weight:700;\">The artifact events</span><br/>\u2022 Artifacts are saved to the PSG accessory file (.tsv, .sts, or .ent); a .tsv file is created if needed.<br/>\u2022 Existing events with the same group and name are replaced by the newly detected events.<br/>\u2022 Event names include the channel using @@ (e.g., art_snooz_set1_NREM@@C3).<br/><br/>The documentation of the tool (&quot;Tool documentation&quot; below) describes each detector and its settings.</p></body></html>", None))
+        self.about_detection_label.setText(QCoreApplication.translate("ArtIntroStepPL", u"<html><head/><body><p><span style=\" font-weight:700;\">How the detectors work</span><br/>Each detector computes EEG spectral power over sliding windows (Welch's method) and flags windows exceeding its thresholds.<br/><br/><span style=\" font-weight:700;\">The artifact events</span><br/>\u2022 Artifacts are saved to the annotation file of the PSG file (.tsv, .sts, or .ent). A .tsv file is created if needed.<br/>\u2022 Existing events with the same group and name are replaced by the newly detected events.<br/>\u2022 Event names include the channel using @@ (e.g., art_snooz_set1_NREM@@C3).<br/><br/>The documentation of the tool (&quot;Tool documentation&quot; below) describes each detector and its settings.</p></body></html>", None))
     # retranslateUi
 

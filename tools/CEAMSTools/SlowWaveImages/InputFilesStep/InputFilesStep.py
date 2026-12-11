@@ -1117,7 +1117,7 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                 if error is not None:
                     msg.setText(error)
                 else:
-                    msg.setText(f"Could not open the PSG or the accessory file. The format is not valid for {filename}")
+                    msg.setText(f"Could not open the PSG file or its annotation file. The format is not valid for {filename}")
                 msg.setWindowTitle("File load error")
                 msg.exec()
             return False

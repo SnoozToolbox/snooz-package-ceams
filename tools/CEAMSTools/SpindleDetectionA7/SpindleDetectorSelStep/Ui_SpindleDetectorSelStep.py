@@ -432,7 +432,7 @@ class Ui_SpindleDetectorSelStep(object):
         self.label_10.setText(QCoreApplication.translate("SpindleDetectorSelStep", u"Detections and/or analyses", None))
         self.radioButton_detect_spindle.setText(QCoreApplication.translate("SpindleDetectorSelStep", u"Detect spindles", None))
         self.radioButto_analyse_spindle.setText(QCoreApplication.translate("SpindleDetectorSelStep", u"Analyze the spindles already detected", None))
-        self.analyse_help_label.setText(QCoreApplication.translate("SpindleDetectorSelStep", u"Does not detect spindles: analyzes the spindles previously detected and saved in the accessory file.", None))
+        self.analyse_help_label.setText(QCoreApplication.translate("SpindleDetectorSelStep", u"Does not detect spindles: analyzes the spindles previously detected and saved in the annotation file.", None))
         self.label_11.setText(QCoreApplication.translate("SpindleDetectorSelStep", u"The event group and name defined in \"A7 Settings\" (left panel) are used.", None))
     # retranslateUi
 

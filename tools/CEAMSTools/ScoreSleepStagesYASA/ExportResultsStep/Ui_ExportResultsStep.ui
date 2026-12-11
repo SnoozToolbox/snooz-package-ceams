@@ -144,7 +144,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Always on: the predicted sleep stages are added to the accessory file, and a hypnodensity plot (PDF) of each recording is saved next to its PSG file.</string>
+              <string>Always on: the predicted sleep stages are added to the annotation file, and a hypnodensity plot (PDF) of each recording is saved next to its PSG file.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -208,7 +208,7 @@
               </font>
              </property>
              <property name="text">
-              <string>The group of the predicted sleep stages in the accessory file (default: stage).</string>
+              <string>The group of the predicted sleep stages in the annotation file (default: stage).</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -294,7 +294,7 @@
               <item>
                <widget class="QLabel" name="label_4">
                 <property name="text">
-                 <string>The expert sleep stages must be in the accessory file (such as the .tsv file of an EDF file) before running this tool.</string>
+                 <string>The expert sleep stages must be in the annotation file (for an EDF file, its Snooz .tsv file) before running this tool.</string>
                 </property>
                 <property name="wordWrap">
                  <bool>true</bool>
@@ -465,7 +465,7 @@
            <item>
             <widget class="QLabel" name="stage_group_warning_label">
              <property name="text">
-              <string>&lt;b&gt;Group of the sleep stages&lt;/b&gt;&lt;br/&gt;The other tools of Snooz find the sleep stages in the group &lt;b&gt;stage&lt;/b&gt;: with another group, they may not find the predicted sleep stages. With &lt;b&gt;stage&lt;/b&gt;, the predicted sleep stages replace the sleep stages of the accessory file.</string>
+              <string>&lt;b&gt;Group of the sleep stages&lt;/b&gt;&lt;br/&gt;The other tools of Snooz find the sleep stages in the group &lt;b&gt;stage&lt;/b&gt;: with another group, they may not find the predicted sleep stages. With &lt;b&gt;stage&lt;/b&gt;, the predicted sleep stages replace the sleep stages of the annotation file.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>

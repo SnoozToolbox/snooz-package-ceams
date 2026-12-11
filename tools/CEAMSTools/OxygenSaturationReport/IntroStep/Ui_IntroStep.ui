@@ -461,7 +461,7 @@
                <item row="6" column="3">
                 <widget class="QLabel" name="step_4_label">
                  <property name="text">
-                  <string>Choose the file of the report for the cohort. Optionally, write the detected events in the accessory file and save the characteristics of the events and a graph for each recording.</string>
+                  <string>Choose the file of the report for the cohort. Optionally, write the detected events in the annotation file and save the characteristics of the events and a graph for each recording.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -546,7 +546,7 @@
                <item row="0" column="1">
                 <widget class="QLabel" name="file_1_label">
                  <property name="text">
-                  <string>The .edf and .tsv files have the same filename and are in the same directory.</string>
+                  <string>The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>

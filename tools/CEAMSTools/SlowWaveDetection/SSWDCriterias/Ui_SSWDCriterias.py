@@ -691,7 +691,7 @@ class Ui_SSWDCriterias(object):
         self.label_16.setText(QCoreApplication.translate("SSWDCriterias", u"Slow wave events", None))
         self.label_3.setText(QCoreApplication.translate("SSWDCriterias", u"Group", None))
         self.label.setText(QCoreApplication.translate("SSWDCriterias", u"Name", None))
-        self.label_18.setText(QCoreApplication.translate("SSWDCriterias", u"The detected slow waves are added to the accessory file with this group and name.", None))
+        self.label_18.setText(QCoreApplication.translate("SSWDCriterias", u"The detected slow waves are added to the annotation file with this group and name.", None))
         self.label_19.setText(QCoreApplication.translate("SSWDCriterias", u"Recording scope", None))
         self.radioButton_sleep_stages.setText(QCoreApplication.translate("SSWDCriterias", u"Sleep stages", None))
         self.checkBox_n1.setText(QCoreApplication.translate("SSWDCriterias", u"N1", None))

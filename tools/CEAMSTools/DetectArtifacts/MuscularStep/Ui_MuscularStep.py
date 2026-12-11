@@ -351,7 +351,7 @@ class Ui_MuscularStep(object):
         self.illustration_caption_label.setText(QCoreApplication.translate("MuscularStep", u"Simulated EEG with two bursts of muscle activity.", None))
         self.label_4.setText(QCoreApplication.translate("MuscularStep", u"Artifact events", None))
 #if QT_CONFIG(tooltip)
-        self.label_3.setToolTip(QCoreApplication.translate("MuscularStep", u"The group of the artifact events in the accessory file.", None))
+        self.label_3.setToolTip(QCoreApplication.translate("MuscularStep", u"The group of the artifact events in the annotation file.", None))
 #endif // QT_CONFIG(tooltip)
         self.label_3.setText(QCoreApplication.translate("MuscularStep", u"Group", None))
         self.group_lineEdit.setText(QCoreApplication.translate("MuscularStep", u"art_snooz", None))
