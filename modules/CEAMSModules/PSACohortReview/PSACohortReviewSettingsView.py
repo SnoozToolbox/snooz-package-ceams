@@ -11,7 +11,6 @@ from CEAMSModules.PSACohortReview.DialogROI import DialogROI
 
 from commons.BaseSettingsView import BaseSettingsView
 
-import io
 import numpy as np
 import pandas as pd
 from qtpy import QtWidgets, QtCore
@@ -37,6 +36,9 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
 
         # init UI
         self.setupUi(self)
+        self.message_textEdit.document().documentLayout().documentSizeChanged.connect(
+            self._update_message_text_edit_height
+        )
 
         # Properties of PSACohortReviewView
         self.PSA_df = pd.DataFrame()
@@ -101,6 +103,18 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
         self._pub_sub_manager.subscribe(self, self._ROIs_subjects_topic)  
         
 
+    def _update_message_text_edit_height(self, document_size):
+        margins = self.message_textEdit.contentsMargins()
+        height = int(np.ceil(document_size.height()))
+        height += 2 * self.message_textEdit.frameWidth()
+        height += margins.top() + margins.bottom()
+        if self.message_textEdit.minimumHeight() != height:
+            self.message_textEdit.setMinimumHeight(height)
+            self.message_textEdit.updateGeometry()
+            self.information_card.updateGeometry()
+            self.updateGeometry()
+
+
     def load_settings(self):
         """ Called when the settingsView is opened by the user
         Ask for the settings to the publisher to display on the SettingsView 
@@ -160,7 +174,7 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
                     self._append_PSA_data(PSA_df)
                 self.filenames_updated_signal.emit()
                 # Update the model based on the self.subject_chans_label loaded from the pipeline
-                self.create_model_subject_chan()
+                self.create_model_subject_chan(self.filenames)
                 self.update_items_from_subject_chans_label_and_ROIs_subjects()
                 self.select_first_subject()
 
@@ -221,7 +235,9 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
             if files_to_add:
                 self.frequency_bins = expected_bins
                 self.filenames_updated_signal.emit()
-                self.create_models_and_fill_views()
+                self.create_models_and_fill_views(
+                    [fileName for fileName, _ in files_to_add]
+                )
         else:
             self.message_textEdit.append("No file selected")
 
@@ -381,21 +397,17 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
             self.subject_selection_changed_slot(first_subject_index)
 
 
-    def create_models_and_fill_views(self):
+    def create_models_and_fill_views(self, loaded_files):
         # Fill the model with all the subjects and theirs channels states
         #   channels states are taken from self.subject_chans_label if available otherwise they are checked
         # Items are added into QListWidjet for the cohort channel list
-        self.create_model_subject_chan()
+        self.create_model_subject_chan(loaded_files)
         self.select_first_subject()
 
         # Channel box at the subject level
         self.all_subject_chan_checkBox.setChecked(True)
         # Channel box at the cohort level (all subject)
         self.all_cohort_chan_checkBox.setChecked(True)
-
-        # print info about the dataframe loaded
-        self.message_textEdit.append("PSA file loaded:")
-        self.print_PSA_df_info(self.PSA_df)
 
 
     # Return an tree item : parent=subject, (child=channels (checkable), ROI flag)
@@ -444,7 +456,7 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
     #           -> (channel2, ROI flag)
     #           -> ...
     # Also add items to the QlistWidjet for cohort channel list
-    def create_model_subject_chan(self):
+    def create_model_subject_chan(self, loaded_files=None):
         chan_cohort_list = []
         subject_list = self.PSA_df[self.labels_to_extract[0]].drop_duplicates().to_list()
         for subject_i in subject_list:
@@ -491,8 +503,14 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
         # Fill the channel cohort list widget
         self.create_channel_cohort_list(self.cohort_chan_list)
 
-        self.message_textEdit.append('\nTotal number of subjects : {}'.format(len(subject_list)))
-        self.message_textEdit.append(f'\n{len(self.cohort_chan_list)} channel labels available')
+        if loaded_files:
+            report_label = "Spectral report" if len(loaded_files) == 1 else "Spectral reports"
+            self.message_textEdit.append(f"{report_label} loaded:")
+            for fileName in loaded_files:
+                self.message_textEdit.append(fileName)
+        self.message_textEdit.append('Total number of subjects : {}'.format(len(subject_list)))
+        self.message_textEdit.append(f'{len(self.cohort_chan_list)} channel labels available')
+        self.message_textEdit.append('************************')
 
 
     # Fill the model_subject_chan based on the self.subject_chans_label and update the channel cohort list widget.
@@ -697,17 +715,6 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
                     self.ROIs_subjects[subject_id][channel_row][1]= True if item.checkState()==Qt.Checked else False              
         # Modify the channel label in the model and update the view (including the Cohort List Widjet)
         self.update_items_from_subject_chans_label_and_ROIs_subjects()
-
-
-    def print_PSA_df_info( self, PSA_df):
-        ''' Print the data frame info in the Message windows
-        '''
-        buffer = io.StringIO()
-        PSA_df.info(buf=buffer,verbose=False)
-        message_to_show = buffer.getvalue()
-        start = message_to_show.find('>')
-        stop = message_to_show.find('memory')
-        self.message_textEdit.append(message_to_show[start+1:stop]) 
 
 
    # Called when the user delete an instance of the plugin

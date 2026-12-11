@@ -166,6 +166,8 @@ class Ui_PSACohortReviewSettingsView(object):
 
         self.message_textEdit = QTextEdit(self.information_card)
         self.message_textEdit.setObjectName(u"message_textEdit")
+        self.message_textEdit.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.message_textEdit.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.message_textEdit.setReadOnly(True)
 
         self.information_card_layout.addWidget(self.message_textEdit)

@@ -289,6 +289,12 @@
       </item>
       <item>
        <widget class="QTextEdit" name="message_textEdit">
+        <property name="verticalScrollBarPolicy">
+         <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+        </property>
+        <property name="horizontalScrollBarPolicy">
+         <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+        </property>
         <property name="readOnly">
          <bool>true</bool>
         </property>
