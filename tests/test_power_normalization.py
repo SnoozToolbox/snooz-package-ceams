@@ -3,8 +3,9 @@
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 import warnings
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -17,12 +18,15 @@ from scipy.signal import welch
 
 from CEAMSModules.IRASAYASA.IRASAYASA import IRASAYASA
 from CEAMSModules.PSACompilation.PSACompilation import PSACompilation
+from CEAMSModules.PSACompilation import commons as PSA
+from CEAMSModules.PSACompilation.PSACompilationDoc import _get_doc
 from CEAMSModules.PSACompilationFOOOF.PSACompilationFOOOF import PSACompilationFOOOF
 from CEAMSModules.PSAOnEvents.PSAOnEvents import PSAOnEvents
 from CEAMSModules.PSGReader.SignalModel import SignalModel
 from CEAMSModules.Stft.Stft import Stft
 from CEAMSTools.PowerSpectralAnalysis.SpectralSettings.SpectralSettings import SpectralSettings
 from commons.NodeInputException import NodeInputException
+from commons.NodeRuntimeException import NodeRuntimeException
 from flowpipe.ActivationState import ActivationState
 
 
@@ -102,13 +106,131 @@ class SpectralNormalizationComputationTests(unittest.TestCase):
         times = np.arange(1000) / self.signal.sample_rate
         self.signal.samples = 10 * np.sin(2 * np.pi * 10.4 * times)
 
-    def stft(self, norm):
+    def stft(self, norm, window_name='hann'):
         node = Stft(graph=None)
         node._cache_manager = Mock()
         node._log_manager = Mock()
         return node.compute(
-            [self.signal], 5, 5, False, 'hann', True, norm, ''
+            [self.signal], 5, 5, False, window_name, True, norm, ''
         )['psd']
+
+    def export_reports(self, spectra, output, compiler):
+        node = compiler(graph=None)
+        node._log_manager = Mock()
+        events = pd.DataFrame({
+            'group': ['Events'], 'name': ['event'], 'start_sec': [0.0],
+            'duration_sec': [10.0], 'channels': ['C3'],
+        })
+        stages = pd.DataFrame({
+            'name': ['2', '2'], 'start_sec': [0.0, 5.0],
+            'duration_sec': [5.0, 5.0],
+        })
+        subject = {'filename': 'subject', 'id1': '', 'id2': ''}
+        cycles = pd.DataFrame({'start_sec': [0.0], 'duration_sec': [10.0]})
+        constants = {'N_HOURS': 0, 'N_CYCLES': 0}
+        cycle_info = {key: '' for key in _get_doc(0, 0) if key.startswith('cyc_def_')}
+        if compiler is PSACompilationFOOOF:
+            node.FOOOF = Mock(side_effect=lambda power, *args: (np.ones_like(power), power))
+        with patch(
+                'CEAMSModules.SleepReport.SleepReport.get_sleep_cycle_parameters',
+                return_value=cycle_info), warnings.catch_warnings():
+            warnings.simplefilter('ignore', RuntimeWarning)
+            if compiler is PSAOnEvents:
+                node.compute(
+                    subject, spectra, events, {'subject': 'Events'}, {'subject': 'event'},
+                    1, 1, 10, 1, 0, 0, {}, '', '', cycles, constants, str(output),
+                )
+            else:
+                node.compute(
+                    subject, spectra, events, stages, 1, 1, 10,
+                    1, 0, 0, {}, '', '', cycles, constants, str(output),
+                )
+        if compiler is PSACompilationFOOOF:
+            return [
+                output.with_name(output.stem + suffix + output.suffix)
+                for suffix in ('_periodic', '_aperiodic')
+            ]
+        return [output]
+
+    def assert_report_metadata(self, path, norm, window_name, compiler):
+        report = pd.read_csv(path, sep='\t')
+        self.assertFalse(report.empty)
+        self.assertEqual(set(report['fft_normalization']), {norm})
+        self.assertEqual(set(report['fft_window']), {str(window_name)})
+        info_path = path.with_name(path.stem + '_info' + path.suffix)
+        info = pd.read_csv(info_path, sep='\t', header=None)
+        documented_columns = list(info.iloc[:, 0 if compiler is PSAOnEvents else 1])
+        self.assertEqual(
+            list(report.columns),
+            [column for column in documented_columns if column in report.columns],
+        )
+
+    def test_stft_metadata_reaches_standard_event_and_fooof_reports(self):
+        with TemporaryDirectory() as folder:
+            for norm in ('rms', 'integrate'):
+                for window_name in ('hann', 'hamming', ('tukey', 0.25)):
+                    spectra = self.stft(norm, window_name)
+                    for compiler in (PSACompilation, PSAOnEvents, PSACompilationFOOOF):
+                        with self.subTest(norm=norm, window=window_name, compiler=compiler.__name__):
+                            output = Path(folder) / f'{compiler.__name__}_{norm}_{window_name}.tsv'
+                            for path in self.export_reports(spectra, output, compiler):
+                                self.assert_report_metadata(path, norm, window_name, compiler)
+
+    def test_irasa_metadata_reaches_both_component_reports(self):
+        self.signal.samples += np.random.default_rng(42).normal(size=1000)
+        with TemporaryDirectory() as folder:
+            for norm in ('rms', 'integrate'):
+                for window_name in ('hann', 'hamming', ('tukey', 0.25)):
+                    with self.subTest(norm=norm, window=window_name), warnings.catch_warnings():
+                        warnings.filterwarnings('ignore', message='nperseg.*')
+                        spectra = IRASAYASA(graph=None).compute(
+                            [self.signal], 5, 5, window_name, 1, 10, norm=norm
+                        )
+                        for component, values in spectra.items():
+                            output = Path(folder) / f'{component}_{norm}_{window_name}.tsv'
+                            for path in self.export_reports(values, output, PSACompilation):
+                                self.assert_report_metadata(path, norm, window_name, PSACompilation)
+
+    def test_missing_spectral_metadata_is_reported_as_unknown(self):
+        spectra = self.stft('rms')
+        for item in spectra:
+            item.pop('norm', None)
+            item.pop('window_name', None)
+        with TemporaryDirectory() as folder:
+            for compiler in (PSACompilation, PSAOnEvents, PSACompilationFOOOF):
+                with self.subTest(compiler=compiler.__name__):
+                    output = Path(folder) / f'{compiler.__name__}.tsv'
+                    for path in self.export_reports(spectra, output, compiler):
+                        self.assert_report_metadata(path, 'unknown', 'unknown', compiler)
+
+    def test_mixed_spectral_metadata_for_one_channel_is_rejected(self):
+        spectrum = self.stft('rms')[0]
+        for field, value in (('norm', 'integrate'), ('window_name', 'hamming')):
+            with self.subTest(field=field):
+                with self.assertRaises(NodeRuntimeException):
+                    PSA.get_PSD_info('test', [spectrum, spectrum | {field: value}], 'C3')
+                missing = {key: val for key, val in spectrum.items() if key != field}
+                with self.assertRaises(NodeRuntimeException):
+                    PSA.get_PSD_info('test', [spectrum, missing], 'C3')
+
+    def test_reports_append_matching_schemas_and_reject_old_headers(self):
+        spectra = self.stft('rms')
+        with TemporaryDirectory() as folder:
+            for compiler in (PSACompilation, PSAOnEvents, PSACompilationFOOOF):
+                with self.subTest(compiler=compiler.__name__):
+                    output = Path(folder) / f'{compiler.__name__}.tsv'
+                    paths = self.export_reports(spectra, output, compiler)
+                    original = pd.read_csv(paths[0], sep='\t')
+                    self.export_reports(spectra, output, compiler)
+                    self.assertEqual(len(pd.read_csv(paths[0], sep='\t')), 2 * len(original))
+                    old_report = pd.read_csv(paths[-1], sep='\t').drop(
+                        columns=['fft_normalization', 'fft_window']
+                    )
+                    old_report.to_csv(paths[-1], sep='\t', index=False)
+                    before = [path.read_bytes() for path in paths]
+                    with self.assertRaisesRegex(NodeRuntimeException, 'new output filename'):
+                        self.export_reports(spectra, output, compiler)
+                    self.assertEqual([path.read_bytes() for path in paths], before)
 
     def test_standard_and_event_paths_preserve_band_sums(self):
         band_powers = {}

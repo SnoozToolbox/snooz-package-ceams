@@ -254,6 +254,8 @@ class Stft(SciNode):
                     freq_bins : frequency bins (Hz)
                     win_len : windows length (s)
                     win_step : windows step (s)
+                    norm : normalization applied to the spectrum
+                    window_name : FFT window definition
                     sample_rate : sampling rate of the original signal (Hz)
                     chan_label : channel label
                     start_time : start (s) of the signal (item of signals) on which the ffts are performed
@@ -329,6 +331,8 @@ class Stft(SciNode):
                                         norm)
             data['win_len'] = win_len_sec_chan
             data['win_step'] = win_step_sec_chan
+            data['norm'] = norm
+            data['window_name'] = window_name
             data['sample_rate'] = fs
             data['chan_label'] = signal_model.channel
             data['start_time'] = signal_model.start_time

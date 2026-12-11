@@ -557,6 +557,7 @@ class PSAOnEvents(SciNode):
         report_df = report_df[ordered_columns + extra_columns]
 
         # Write the current report for the current subject into the tsv file
+        PSA.validate_report_header(self.identifier, PSA_out_filename, list(report_df.columns))
         write_header = not os.path.exists(PSA_out_filename)
         try : 
             report_df.to_csv(path_or_buf=PSA_out_filename, sep='\t', \

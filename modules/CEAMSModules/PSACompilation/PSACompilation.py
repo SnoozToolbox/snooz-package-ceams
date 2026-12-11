@@ -465,6 +465,7 @@ class PSACompilation(SciNode):
         report_df = report_df[out_columns] # To ensure the column order
 
         # Write the current report for the current subject into the tsv file
+        PSA.validate_report_header(self.identifier, filename, out_columns)
         write_header = not os.path.exists(filename)
         try: 
             report_df.to_csv(path_or_buf=filename, sep='\t', \

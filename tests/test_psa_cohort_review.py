@@ -83,6 +83,8 @@ class PSACohortReviewBandTests(unittest.TestCase):
         source = pd.DataFrame({
             'filename': ['subject'] * 4,
             'channel_label': ['C3'] * 4,
+            'fft_normalization': ['rms'] * 4,
+            'fft_window': ['hann'] * 4,
             'freq_low_Hz': self.starts,
             'freq_high_Hz': self.stops,
             'total_act': self.data['total_act'],

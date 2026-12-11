@@ -81,6 +81,10 @@ class IRASAYASA(SciNode):
                   Window length used for FFT in seconds
                 - 'win_step' : float
                   Window step/overlap in seconds
+                - 'norm' : str
+                  Normalization of the source power spectrum, not of the rhythmic ratio
+                - 'window_name' : str or tuple
+                  Window definition used by Welch
                 - 'sample_rate' : float
                   Sampling rate of the original signal in Hz
                 - 'chan_label' : str
@@ -189,6 +193,10 @@ class IRASAYASA(SciNode):
                       Window length in seconds
                     - 'win_step' : float
                       Window step in seconds
+                    - 'norm' : str
+                      Normalization of the source power spectrum, not of the rhythmic ratio
+                    - 'window_name' : str or tuple
+                      Window definition used by Welch
                     - 'sample_rate' : float
                       Sampling rate in Hz
                     - 'chan_label' : str
@@ -267,6 +275,9 @@ class IRASAYASA(SciNode):
             data_rhythmic['freq_bins'] = freq_bins
             data_rhythmic['win_len'] = win_len_sec
             data_rhythmic['win_step'] = win_step_sec
+            # Describe the source power scale; the rhythmic output remains a ratio.
+            data_rhythmic['norm'] = norm
+            data_rhythmic['window_name'] = window_name
             data_rhythmic['sample_rate'] = fs[i]
             data_rhythmic['chan_label'] = new_chan[0]
             data_rhythmic['start_time'] = start_time[0]
@@ -279,6 +290,8 @@ class IRASAYASA(SciNode):
             data_arhythmic['freq_bins'] = freq_bins
             data_arhythmic['win_len'] = win_len_sec
             data_arhythmic['win_step'] = win_step_sec
+            data_arhythmic['norm'] = norm
+            data_arhythmic['window_name'] = window_name
             data_arhythmic['sample_rate'] = fs[i]
             data_arhythmic['chan_label'] = new_chan[0]
             data_arhythmic['start_time'] = start_time[0]

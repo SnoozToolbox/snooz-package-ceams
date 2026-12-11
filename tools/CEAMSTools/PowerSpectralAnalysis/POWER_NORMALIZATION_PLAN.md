@@ -38,7 +38,17 @@ La fenêtre et le zero padding ne sont pas exposés comme réglages.
 - La grille FFT interne existante d'IRASA (`next_fast_len`) est conservée pour ne pas modifier les résultats legacy. Elle peut inclure du padding; la conversion tient compte de cette grille. L'hypothèse « zero padding désactivé » devra donc être distinguée par chemin lors des métadonnées (section 3).
 - Les tests ciblés couvrent la propagation UI, la restauration, les sommes standard/événementielles, les ajustements FOOOF et la conversion IRASA (dont les fenêtres NaN et une taille FFT non rapide).
 
-Les sections 3 à 6 ne sont pas encore intégrées : les rapports ne portent pas encore la normalisation choisie et Review applique toujours sa correction historique. Ne pas faire traiter un rapport Integrated power par cette correction RMS, sous peine de le corriger une seconde fois.
+### État de la section 3 : normalisation et fenêtre
+
+STFT et IRASA incluent `norm` et `window_name` dans chaque dictionnaire spectral. Les compilateurs les lisent sans nouveau port d'entrée et les écrivent sur chaque ligne des rapports standard, événementiels et FOOOF/IRASA (périodique et apériodique) :
+
+- `fft_normalization` : `rms` (RMS / Spectrum) ou `integrate` (puissance intégrée par bin) pour les choix proposés par l'outil. STFT peut aussi fournir `noise` ou `no` dans un autre processus.
+- `fft_window` : la définition de fenêtre réellement utilisée, par exemple `hann` ou `hamming`; les fenêtres paramétrées conservent leurs paramètres.
+- Ces champs décrivent le spectre source; les sorties rythmiques FOOOF/IRASA restent des rapports sans unité.
+- Une métadonnée absente des spectres d'entrée est indiquée `unknown`, sans supposer RMS ou Hann. Des métadonnées différentes au sein d'un même canal de l'enregistrement sont refusées avant l'export.
+- Les fichiers `_info.tsv` décrivent ces colonnes. L'ajout à un fichier dont les colonnes diffèrent est refusé avec une demande de nouveau nom de sortie; aucun ancien rapport n'est réécrit.
+
+Les autres informations FFT de la section 3 (padding et grille effective) restent à intégrer. Les sections 4 à 6 restent également à faire : Review applique toujours sa correction historique. Ne pas faire traiter un rapport Integrated power par cette correction RMS, sous peine de le corriger une seconde fois.
 
 ### Tests prévus pour la suite
 

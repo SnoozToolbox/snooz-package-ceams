@@ -3,6 +3,9 @@
 See the file LICENCE for full license details.
 """
 
+import csv
+import os
+
 import numpy as np
 from commons.NodeRuntimeException import NodeRuntimeException
 
@@ -74,7 +77,35 @@ def get_PSD_info(identifier, PSD, channel):
     PSD_info_params={}
     PSD_info_params['fft_win_sec'] = fft_win_length_s[0]
     PSD_info_params['fft_step_sec'] = fft_step_length_s[0]
+    channel_spectra = get_attribute(PSD, None, 'chan_label', channel)
+    for field, column in (('norm', 'fft_normalization'), ('window_name', 'fft_window')):
+        values = {str(item[field]) if field in item else 'unknown' for item in channel_spectra}
+        if len(values) != 1:
+            raise NodeRuntimeException(
+                identifier, field,
+                f"Spectra for channel {channel} have inconsistent {field} metadata. "
+                "Cannot combine them into one spectral report row."
+            )
+        PSD_info_params[column] = values.pop()
     return PSD_info_params
+
+
+def validate_report_header(identifier, filename, columns):
+    if not os.path.exists(filename):
+        return
+    try:
+        with open(filename, encoding='utf-8-sig', newline='') as report:
+            header = next(csv.reader(report, delimiter='\t'), None)
+    except (OSError, UnicodeError, csv.Error) as error:
+        raise NodeRuntimeException(
+            identifier, "Spectral Analysis", f"Cannot read report header in {filename}: {error}"
+        ) from error
+    if header != columns:
+        raise NodeRuntimeException(
+            identifier, "Spectral Analysis",
+            f"Report columns in {filename} do not match the current spectral report. "
+            "Choose a new output filename to avoid appending incompatible rows."
+        )
 
 
 # Extract psd for the current channel

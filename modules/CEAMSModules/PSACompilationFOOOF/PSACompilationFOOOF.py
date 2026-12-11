@@ -8,7 +8,6 @@ See the file LICENCE for full license details.
     Average the PSD per channel, stage, cycle, hour...
     Append all subjects in the same output file, using FOOOF algorithm
 """
-import csv
 import numpy as np
 import os
 import pandas as pd
@@ -611,21 +610,7 @@ class PSACompilationFOOOF(SciNode):
 
 
     def validate_report_header(self, filename, columns):
-        if not os.path.exists(filename):
-            return
-        try:
-            with open(filename, encoding='utf-8-sig', newline='') as report:
-                header = next(csv.reader(report, delimiter='\t'), None)
-        except (OSError, UnicodeError, csv.Error) as error:
-            raise NodeRuntimeException(
-                self.identifier, "PSA", f"Cannot read report header in {filename}: {error}"
-            ) from error
-        if header != columns:
-            raise NodeRuntimeException(
-                self.identifier, "PSA",
-                f"Report columns in {filename} do not match the current FOOOF report. "
-                "Choose a new output filename to avoid appending incompatible rows."
-            )
+        PSA.validate_report_header(self.identifier, filename, columns)
 
 
     # To select the artefact events according to artefact groups and names.

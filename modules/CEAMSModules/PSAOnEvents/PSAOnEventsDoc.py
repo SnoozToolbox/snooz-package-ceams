@@ -40,6 +40,8 @@ def _get_doc(N_HOURS=0, N_CYCLES=0, event_names=None, include_total=True):
             'channel_artefact_count' : 'The number of artefacts marked on the channel (i.e. number of events).',
             'fft_win_sec': 'The actual FFT window length in seconds after rounding to whole samples. Annotation durations are compared using the same sample rounding at each channel sampling rate.',
             'fft_step_sec': 'The step in sec between each start point of the window used for the FFT.',
+            'fft_normalization': 'Normalization of the source power spectrum: rms (RMS/Spectrum), integrate (integrated-bin power), noise (power density), or no (unnormalized). unknown means metadata was not supplied. Rhythmic FOOOF/IRASA outputs remain dimensionless ratios, not absolute powers.',
+            'fft_window': 'FFT window definition used for the source spectrum (e.g. hann or hamming; parameterized windows include their parameters). unknown means metadata was not supplied.',
             'freq_low_Hz' : 'The low frequency (Hz) of the mini band.',
             'freq_high_Hz' : 'The high frequency (Hz) of the mini band.',
     }
