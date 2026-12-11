@@ -47,6 +47,11 @@
                 "value": "",
                 "connections": {},
                 "sub_plugs": {}
+            },"norm": {
+                "name": "norm",
+                "value": "rms",
+                "connections": {},
+                "sub_plugs": {}
             },"flag": {
                 "name": "flag",
                 "value": "",

@@ -15,7 +15,7 @@ from commons.NodeRuntimeException import NodeRuntimeException
 import numpy as np
 import math
 from fractions import Fraction
-from scipy.signal import resample_poly, periodogram, welch
+from scipy.signal import get_window, resample_poly, periodogram, welch
 from scipy.optimize import curve_fit
 from joblib import Parallel, delayed
 import matplotlib.pyplot as plt
@@ -64,6 +64,10 @@ class IRASAYASA(SciNode):
         flag : bool or str, optional (default: False)
             It does nothing right now and can be used in the future to control whether to bypass the computation or not.
 
+        norm : str, optional (default: 'rms')
+            'rms' preserves the legacy Welch spectrum scale. 'integrate' converts
+            aperiodic power to integrated-bin power. Rhythmic ratios are unchanged.
+
     Outputs:
     --------
         rhythmic_psd : list of dicts
@@ -111,6 +115,7 @@ class IRASAYASA(SciNode):
         InputPlug('first_freq',self)
         InputPlug('last_freq',self)
         InputPlug('flag',self)
+        InputPlug('norm', self, value='rms')
         
 
         # Output plugs
@@ -119,7 +124,7 @@ class IRASAYASA(SciNode):
         
         self._is_master = False 
     
-    def compute(self, signals, win_len_sec, win_step_sec, window_name, first_freq, last_freq, flag=False):
+    def compute(self, signals, win_len_sec, win_step_sec, window_name, first_freq, last_freq, flag=False, norm='rms'):
         """
         Decompose input signals into rhythmic and arhythmic spectral components using IRASA algorithm.
         
@@ -164,6 +169,10 @@ class IRASAYASA(SciNode):
             
             flag : bool or str, optional (default: False)
                 Currently does not affect computation. Can be used in the future to control bypassing the analysis.
+
+            norm : str, optional (default: 'rms')
+                Normalization of aperiodic power: 'rms' or 'integrate'.
+                The dimensionless rhythmic ratio is independent of normalization.
         Returns:
         --------
             dict with two keys:
@@ -221,6 +230,10 @@ class IRASAYASA(SciNode):
         if not isinstance(signals,list):
             raise NodeInputException(self.identifier, "signals", \
                 f"RandB input of wrong type. Expected: <class 'list'> received: {type(signals)}")
+        if norm not in ('rms', 'integrate'):
+            raise NodeInputException(
+                self.identifier, "norm", "IRASAYASA expects 'rms' or 'integrate'."
+            )
         cache = {}
 
         win_len_sec = float(win_len_sec)
@@ -244,7 +257,10 @@ class IRASAYASA(SciNode):
             if flag:
                 continue
             else:
-                residu, psd_aperiodic, freq_bins  = self.IRASA(sign2d_split, fs,first_freq,last_freq, window_name, window_sec=win_len_sec, new_chan=new_chan, return_fit=False)
+                residu, psd_aperiodic, freq_bins = self.IRASA(
+                    sign2d_split, fs, first_freq, last_freq, window_name,
+                    window_sec=win_len_sec, new_chan=new_chan, return_fit=False, norm=norm
+                )
             # Define output
             data_rhythmic = {}
             data_rhythmic['psd'] = residu
@@ -315,14 +331,23 @@ class IRASAYASA(SciNode):
 
         return new_arr, new_chan, start_time, end_time, new_dur
 
-    def IRASA(self, signals, fs, first_freq, last_freq, window_name, window_sec, new_chan, return_fit=False):
+    def IRASA(self, signals, fs, first_freq, last_freq, window_name, window_sec, new_chan, return_fit=False, norm='rms'):
         # Apply the IRASA technique
         fs = fs[0]  # Use the first sampling rate (assuming all are the same)
         n_epochs = signals.shape[0]
         n_samples = signals.shape[1]  # Number of samples per epoch
+        if norm not in ('rms', 'integrate'):
+            raise NodeInputException(
+                self.identifier, "norm", "IRASAYASA expects 'rms' or 'integrate'."
+            )
         # Use fixed nfft for all scales to ensure consistent frequency grids based on the original paper's recommendation
         #fixed_nfft = 2 * (int(2 ** np.ceil(np.log2(n_samples)))) # The one suggested by the original paper
         fixed_nfft = sp_fft.next_fast_len(n_samples, real=True) # The one used in the Stft module
+        power_scale = 1.0
+        if norm == 'integrate':
+            window = get_window(window_name, int(window_sec * fs))
+            # Convert Welch's spectrum scale to power per bin on the actual FFT grid.
+            power_scale = window.sum() ** 2 / (fixed_nfft * np.sum(window ** 2))
         # First pass: run analysis and determine target column count.
         periodic_rows = []
         aperiodic_rows = []
@@ -396,7 +421,7 @@ class IRASAYASA(SciNode):
                 residu_array[i, :r_i.shape[1]] = r_i
 
         if return_fit:
-            return residu_array, aperiodic_array, freqs
+            return residu_array, aperiodic_array * power_scale, freqs
 
         # Compute ratio-style residu to match rhythmic_spectral_analysis output
         # residu = (aperiodic + periodic) / aperiodic = 1 + (periodic / aperiodic)
@@ -404,4 +429,4 @@ class IRASAYASA(SciNode):
             residu = (aperiodic_array + periodic_array) / aperiodic_array
             residu[~np.isfinite(residu)] = np.nan  # Handle division by zero or invalid values
 
-        return residu, aperiodic_array, freqs
+        return residu, aperiodic_array * power_scale, freqs

@@ -281,12 +281,12 @@ class Ui_SpectralSettings(object):
 
         self.normalization_card_layout.addWidget(self.integrated_help_label)
 
-        self.normalization_preview_label = QLabel(self.normalization_card)
-        self.normalization_preview_label.setObjectName(u"normalization_preview_label")
-        self.normalization_preview_label.setWordWrap(True)
-        self.normalization_preview_label.setProperty(u"variant", u"warning")
+        self.normalization_scope_label = QLabel(self.normalization_card)
+        self.normalization_scope_label.setObjectName(u"normalization_scope_label")
+        self.normalization_scope_label.setWordWrap(True)
+        self.normalization_scope_label.setProperty(u"variant", u"warning")
 
-        self.normalization_card_layout.addWidget(self.normalization_preview_label)
+        self.normalization_card_layout.addWidget(self.normalization_scope_label)
 
 
         self.content_layout.addWidget(self.normalization_card)
@@ -488,13 +488,14 @@ class Ui_SpectralSettings(object):
 #if QT_CONFIG(tooltip)
         self.rms_radioButton.setToolTip(QCoreApplication.translate("SpectralSettings", u"Preserves the values produced by the CEAMS legacy software.", None))
 #endif // QT_CONFIG(tooltip)
-        self.rms_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Root Mean Square (CEAMS-legacy)", None))
+        self.rms_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Root Mean Square / Spectrum (CEAMS-legacy)", None))
         self.rms_help_label.setText(QCoreApplication.translate("SpectralSettings", u"For estimating the power of a sinusoidal component at a specific frequency.\n"
 "FFT-bin power: \u00b5V\u00b2/bin for EEG signals in \u00b5V.", None))
         self.integrated_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Integrated power", None))
         self.integrated_help_label.setText(QCoreApplication.translate("SpectralSettings", u"For total power in a frequency band, obtained by summing the powers of its FFT bins.\n"
 "For EEG signals in \u00b5V: FFT-bin power in \u00b5V\u00b2/bin; band power in \u00b5V\u00b2.", None))
-        self.normalization_preview_label.setText(QCoreApplication.translate("SpectralSettings", u"UI preview only: this choice is not saved or applied to calculations yet.", None))
+        self.normalization_scope_label.setText(QCoreApplication.translate("SpectralSettings", u"Applies to spectral power. IRASA and FOOOF rhythmic outputs are ratios and remain unchanged.\n"
+"Review EEG Spectral Power still assumes RMS and does not yet support integrated-power reports.", None))
         self.label_6.setText(QCoreApplication.translate("SpectralSettings", u"Power spectral analysis", None))
         self.std_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Standard Spectrum (Welch)", None))
         self.label_5.setText(QCoreApplication.translate("SpectralSettings", u"Traditional power spectral density estimation.", None))

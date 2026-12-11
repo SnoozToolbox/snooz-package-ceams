@@ -1199,7 +1199,7 @@
         {
             "item_name": "IRASAYASA",
             "item_type": "module",
-            "item_version": "0.0.2",
+            "item_version": "1.0.0",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",

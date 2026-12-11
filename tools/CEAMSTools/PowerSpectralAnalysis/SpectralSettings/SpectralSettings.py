@@ -50,6 +50,8 @@ class SpectralSettings(BaseStepView, Ui_SpectralSettings, QtWidgets.QWidget):
         self._pub_sub_manager.subscribe(self, self._win_name_IRASA_topic)
         self._flag_IRASA_topic = f'{self._node_id_IRASA}.flag'
         self._pub_sub_manager.subscribe(self, self._flag_IRASA_topic)
+        self._norm_topic = f'{self._node_id_stft_std}.norm'
+        self._pub_sub_manager.subscribe(self, self._norm_topic)
 
         self._constant_first_freq_topic = f'{self._node_id_constant_first_freq}.constant'
         self._pub_sub_manager.subscribe(self, self._constant_first_freq_topic)
@@ -76,6 +78,7 @@ class SpectralSettings(BaseStepView, Ui_SpectralSettings, QtWidgets.QWidget):
         
         self._pub_sub_manager.publish(self, self._win_name_IRASA_topic, 'ping')
         self._pub_sub_manager.publish(self, self._flag_IRASA_topic, 'ping')
+        self._pub_sub_manager.publish(self, self._norm_topic, 'ping')
 
         self._pub_sub_manager.publish(self, self._constant_first_freq_topic, 'ping')
         self._pub_sub_manager.publish(self, self._constant_last_freq_topic, 'ping')
@@ -95,6 +98,9 @@ class SpectralSettings(BaseStepView, Ui_SpectralSettings, QtWidgets.QWidget):
         self._pub_sub_manager.publish(self, self._constant_mini_band_topic, self.miniband_lineEdit.text())
         self._pub_sub_manager.publish(self, self._constant_win_len_topic, self.win_len_lineEdit.text())
         self._pub_sub_manager.publish(self, self._constant_win_step_topic, self.win_step_lineEdit.text())
+        norm = 'rms' if self.rms_radioButton.isChecked() else 'integrate'
+        for node_id in (self._node_id_stft_std, self._node_id_stft_event, self._node_id_IRASA):
+            self._pub_sub_manager.publish(self, f'{node_id}.norm', norm)
 
         # Update activation states based on radio button selection
         self.update_activation_states()
@@ -228,6 +234,13 @@ class SpectralSettings(BaseStepView, Ui_SpectralSettings, QtWidgets.QWidget):
     # Ping request are sent whenever we need to know the value of a parameter of a node.
     def on_topic_response(self, topic, message, sender):
 
+        if topic == self._norm_topic:
+            if message == 'rms':
+                self.rms_radioButton.setChecked(True)
+            elif message == 'integrate':
+                self.integrated_radioButton.setChecked(True)
+            else:
+                raise ValueError(f"Unsupported spectral power normalization: {message!r}")
         if topic == self._constant_first_freq_topic:
             self.first_freq_lineEdit.setText(message)
         if topic == self._constant_last_freq_topic: 
@@ -279,6 +292,7 @@ class SpectralSettings(BaseStepView, Ui_SpectralSettings, QtWidgets.QWidget):
         if self._pub_sub_manager is not None:
             self._pub_sub_manager.unsubscribe(self, self._win_name_IRASA_topic)
             self._pub_sub_manager.unsubscribe(self, self._flag_IRASA_topic)
+            self._pub_sub_manager.unsubscribe(self, self._norm_topic)
 
             self._pub_sub_manager.unsubscribe(self, self._constant_first_freq_topic)
             self._pub_sub_manager.unsubscribe(self, self._constant_last_freq_topic)

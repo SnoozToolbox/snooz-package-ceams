@@ -497,7 +497,7 @@
               <string>Preserves the values produced by the CEAMS legacy software.</string>
              </property>
              <property name="text">
-              <string>Root Mean Square (CEAMS-legacy)</string>
+              <string>Root Mean Square / Spectrum (CEAMS-legacy)</string>
              </property>
              <property name="checked">
               <bool>true</bool>
@@ -546,9 +546,10 @@ For EEG signals in &#181;V: FFT-bin power in &#181;V&#178;/bin; band power in &#
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="normalization_preview_label">
+            <widget class="QLabel" name="normalization_scope_label">
              <property name="text">
-              <string>UI preview only: this choice is not saved or applied to calculations yet.</string>
+              <string>Applies to spectral power. IRASA and FOOOF rhythmic outputs are ratios and remain unchanged.
+Review EEG Spectral Power still assumes RMS and does not yet support integrated-power reports.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>

@@ -578,6 +578,12 @@
                         "sub_plugs": {},
                         "connections": {}
                     },
+                    "norm": {
+                        "name": "norm",
+                        "value": "rms",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
                     "first_freq": {
                         "name": "first_freq",
                         "value": "",

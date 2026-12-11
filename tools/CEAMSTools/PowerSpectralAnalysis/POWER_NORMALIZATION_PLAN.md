@@ -25,11 +25,22 @@ La normalisation règle l’échelle de chaque bin FFT. L’intégration d’une
 
 ## Vérifications et tests
 
-### État de la première section (aperçu UI)
+### État des sections 1 et 2
 
-Le choix RMS (par défaut) / Integrated power et les unités sont affichés dans Spectral Settings.
-Ce choix reste local à l'interface : il n'est ni enregistré ni transmis aux modules.
-Une note visible le précise. La fenêtre et le zero padding ne sont pas exposés comme réglages.
+Le choix « Root Mean Square / Spectrum (CEAMS-legacy) », par défaut, / Integrated power est affiché dans Spectral Settings.
+Il est transmis aux entrées `norm` des deux STFT (standard/FOOOF et événementiel) et d'IRASAYASA lors de Run ou Save.
+La restauration de l'interface utilise le paramètre du STFT standard; les anciens workspaces IRASA sans `norm` conservent RMS.
+La fenêtre et le zero padding ne sont pas exposés comme réglages.
+
+- Standard et événementiel : la normalisation existante de STFT est utilisée, puis les bins sont additionnés sans correction supplémentaire.
+- FOOOF : le spectre normalisé est fourni à l'ajustement; la composante apériodique suit cette échelle. La sortie rythmique actuelle, `10**peak_fit`, est un rapport sans unité et reste inchangée.
+- IRASA : Welch utilise déjà `scaling='spectrum'` (échelle RMS). Le mode intégré convertit la puissance apériodique selon les gains de la fenêtre et le nombre effectif de points FFT. Le rapport rythmique `(aperiodic + periodic) / aperiodic` reste inchangé.
+- La grille FFT interne existante d'IRASA (`next_fast_len`) est conservée pour ne pas modifier les résultats legacy. Elle peut inclure du padding; la conversion tient compte de cette grille. L'hypothèse « zero padding désactivé » devra donc être distinguée par chemin lors des métadonnées (section 3).
+- Les tests ciblés couvrent la propagation UI, la restauration, les sommes standard/événementielles, les ajustements FOOOF et la conversion IRASA (dont les fenêtres NaN et une taille FFT non rapide).
+
+Les sections 3 à 6 ne sont pas encore intégrées : les rapports ne portent pas encore la normalisation choisie et Review applique toujours sa correction historique. Ne pas faire traiter un rapport Integrated power par cette correction RMS, sous peine de le corriger une seconde fois.
+
+### Tests prévus pour la suite
 
 - Vérifier sur un signal synthétique que, pour Hann, les valeurs intégrées correspondent aux valeurs RMS multipliées par 2/3.
 - Vérifier que le choix RMS conserve les résultats legacy et que le mode intégré n’est pas corrigé une seconde fois dans Review.
