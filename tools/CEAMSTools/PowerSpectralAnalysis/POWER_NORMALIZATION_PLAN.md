@@ -25,6 +25,12 @@ La normalisation règle l’échelle de chaque bin FFT. L’intégration d’une
 
 ## Vérifications et tests
 
+### État de la première section (aperçu UI)
+
+Le choix RMS (par défaut) / Integrated power et les unités sont affichés dans Spectral Settings.
+Ce choix reste local à l'interface : il n'est ni enregistré ni transmis aux modules.
+Une note visible le précise. La fenêtre et le zero padding ne sont pas exposés comme réglages.
+
 - Vérifier sur un signal synthétique que, pour Hann, les valeurs intégrées correspondent aux valeurs RMS multipliées par 2/3.
 - Vérifier que le choix RMS conserve les résultats legacy et que le mode intégré n’est pas corrigé une seconde fois dans Review.
 - Vérifier les métadonnées exportées, les entrées de normalisations différentes, les anciens rapports sans métadonnées, les puissances relatives et la copie du clean report.

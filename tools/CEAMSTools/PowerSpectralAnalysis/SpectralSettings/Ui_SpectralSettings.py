@@ -240,6 +240,57 @@ class Ui_SpectralSettings(object):
 
         self.content_layout.addLayout(self.spectral_cards_layout)
 
+        self.normalization_card = QFrame(self.content_widget)
+        self.normalization_card.setObjectName(u"normalization_card")
+        self.normalization_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.normalization_card.setFrameShadow(QFrame.Shadow.Raised)
+        self.normalization_card_layout = QVBoxLayout(self.normalization_card)
+        self.normalization_card_layout.setSpacing(10)
+        self.normalization_card_layout.setObjectName(u"normalization_card_layout")
+        self.normalization_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.normalization_title_label = QLabel(self.normalization_card)
+        self.normalization_title_label.setObjectName(u"normalization_title_label")
+        self.normalization_title_label.setFont(font1)
+
+        self.normalization_card_layout.addWidget(self.normalization_title_label)
+
+        self.rms_radioButton = QRadioButton(self.normalization_card)
+        self.rms_radioButton.setObjectName(u"rms_radioButton")
+        self.rms_radioButton.setChecked(True)
+
+        self.normalization_card_layout.addWidget(self.rms_radioButton)
+
+        self.rms_help_label = QLabel(self.normalization_card)
+        self.rms_help_label.setObjectName(u"rms_help_label")
+        self.rms_help_label.setWordWrap(True)
+        self.rms_help_label.setIndent(26)
+        self.rms_help_label.setProperty(u"variant", u"help")
+
+        self.normalization_card_layout.addWidget(self.rms_help_label)
+
+        self.integrated_radioButton = QRadioButton(self.normalization_card)
+        self.integrated_radioButton.setObjectName(u"integrated_radioButton")
+
+        self.normalization_card_layout.addWidget(self.integrated_radioButton)
+
+        self.integrated_help_label = QLabel(self.normalization_card)
+        self.integrated_help_label.setObjectName(u"integrated_help_label")
+        self.integrated_help_label.setWordWrap(True)
+        self.integrated_help_label.setIndent(26)
+        self.integrated_help_label.setProperty(u"variant", u"help")
+
+        self.normalization_card_layout.addWidget(self.integrated_help_label)
+
+        self.normalization_preview_label = QLabel(self.normalization_card)
+        self.normalization_preview_label.setObjectName(u"normalization_preview_label")
+        self.normalization_preview_label.setWordWrap(True)
+        self.normalization_preview_label.setProperty(u"variant", u"warning")
+
+        self.normalization_card_layout.addWidget(self.normalization_preview_label)
+
+
+        self.content_layout.addWidget(self.normalization_card)
+
         self.method_card = QFrame(self.content_widget)
         self.method_card.setObjectName(u"method_card")
         self.method_card.setFrameShape(QFrame.Shape.StyledPanel)
@@ -403,7 +454,7 @@ class Ui_SpectralSettings(object):
     def retranslateUi(self, SpectralSettings):
         SpectralSettings.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("SpectralSettings", u"Spectral Settings", None))
-        self.subtitle_label.setText(QCoreApplication.translate("SpectralSettings", u"Define how the spectral power is computed: the FFT windows, the frequency bands and the method.", None))
+        self.subtitle_label.setText(QCoreApplication.translate("SpectralSettings", u"Define the FFT windows, frequency bands, power normalization and analysis method.", None))
         self.label_3.setText(QCoreApplication.translate("SpectralSettings", u"FFT windows", None))
 #if QT_CONFIG(tooltip)
         self.label.setToolTip(QCoreApplication.translate("SpectralSettings", u"Duration of the signal used to compute each FFT. Longer windows give a finer frequency resolution.", None))
@@ -433,6 +484,17 @@ class Ui_SpectralSettings(object):
         self.last_freq_lineEdit.setText(QCoreApplication.translate("SpectralSettings", u"64", None))
         self.last_freq_unit_label.setText(QCoreApplication.translate("SpectralSettings", u"Hz", None))
         self.bands_help_label.setText(QCoreApplication.translate("SpectralSettings", u"The first band can be smaller.", None))
+        self.normalization_title_label.setText(QCoreApplication.translate("SpectralSettings", u"Power normalization", None))
+#if QT_CONFIG(tooltip)
+        self.rms_radioButton.setToolTip(QCoreApplication.translate("SpectralSettings", u"Preserves the values produced by the CEAMS legacy software.", None))
+#endif // QT_CONFIG(tooltip)
+        self.rms_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Root Mean Square (CEAMS-legacy)", None))
+        self.rms_help_label.setText(QCoreApplication.translate("SpectralSettings", u"For estimating the power of a sinusoidal component at a specific frequency.\n"
+"FFT-bin power: \u00b5V\u00b2/bin for EEG signals in \u00b5V.", None))
+        self.integrated_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Integrated power", None))
+        self.integrated_help_label.setText(QCoreApplication.translate("SpectralSettings", u"For total power in a frequency band, obtained by summing the powers of its FFT bins.\n"
+"For EEG signals in \u00b5V: FFT-bin power in \u00b5V\u00b2/bin; band power in \u00b5V\u00b2.", None))
+        self.normalization_preview_label.setText(QCoreApplication.translate("SpectralSettings", u"UI preview only: this choice is not saved or applied to calculations yet.", None))
         self.label_6.setText(QCoreApplication.translate("SpectralSettings", u"Power spectral analysis", None))
         self.std_radioButton.setText(QCoreApplication.translate("SpectralSettings", u"Standard Spectrum (Welch)", None))
         self.label_5.setText(QCoreApplication.translate("SpectralSettings", u"Traditional power spectral density estimation.", None))

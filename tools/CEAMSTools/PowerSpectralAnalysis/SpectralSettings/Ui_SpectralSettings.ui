@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Define how the spectral power is computed: the FFT windows, the frequency bands and the method.</string>
+             <string>Define the FFT windows, frequency bands, power normalization and analysis method.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -454,6 +454,112 @@
            </widget>
           </item>
          </layout>
+        </item>
+        <item>
+         <widget class="QFrame" name="normalization_card">
+          <property name="frameShape">
+           <enum>QFrame::Shape::StyledPanel</enum>
+          </property>
+          <property name="frameShadow">
+           <enum>QFrame::Shadow::Raised</enum>
+          </property>
+          <layout class="QVBoxLayout" name="normalization_card_layout">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <property name="leftMargin">
+            <number>10</number>
+           </property>
+           <property name="topMargin">
+            <number>10</number>
+           </property>
+           <property name="rightMargin">
+            <number>10</number>
+           </property>
+           <property name="bottomMargin">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="normalization_title_label">
+             <property name="font">
+              <font>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>Power normalization</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QRadioButton" name="rms_radioButton">
+             <property name="toolTip">
+              <string>Preserves the values produced by the CEAMS legacy software.</string>
+             </property>
+             <property name="text">
+              <string>Root Mean Square (CEAMS-legacy)</string>
+             </property>
+             <property name="checked">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="rms_help_label">
+             <property name="text">
+              <string>For estimating the power of a sinusoidal component at a specific frequency.
+FFT-bin power: &#181;V&#178;/bin for EEG signals in &#181;V.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="indent">
+              <number>26</number>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QRadioButton" name="integrated_radioButton">
+             <property name="text">
+              <string>Integrated power</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="integrated_help_label">
+             <property name="text">
+              <string>For total power in a frequency band, obtained by summing the powers of its FFT bins.
+For EEG signals in &#181;V: FFT-bin power in &#181;V&#178;/bin; band power in &#181;V&#178;.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="indent">
+              <number>26</number>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="normalization_preview_label">
+             <property name="text">
+              <string>UI preview only: this choice is not saved or applied to calculations yet.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">warning</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
         </item>
         <item>
          <widget class="QFrame" name="method_card">
