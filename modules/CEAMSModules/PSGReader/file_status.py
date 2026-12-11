@@ -8,6 +8,7 @@ See the file LICENCE for full license details.
     gives its path, what was found and, for each problem or note, what to do.
 """
 import os
+from contextlib import contextmanager
 
 from qtpy import QtCore, QtGui, QtWidgets
 from qtpy.QtCore import Qt
@@ -21,6 +22,9 @@ _USER_ROLE = getattr(Qt, 'UserRole', 0x0100)
 FACTS_ROLE = _USER_ROLE + 3
 # The data of a file item that keeps its status (OK, NOTE or PROBLEM), counted in the line under the list
 LEVEL_ROLE = _USER_ROLE + 4
+
+# The address of the documentation, when Snooz does not give it (config.DOCUMENTATION_URL)
+_DOCUMENTATION_URL = "https://snooz-toolbox-documentation.readthedocs.io/latest/"
 
 # Colors of the "success", "warning" and "danger" tokens of the Snooz themes (light, dark)
 _COLORS = {OK: ('#16a34a', '#34c26b'), NOTE: ('#d97706', '#f0a030'), PROBLEM: ('#dc2626', '#ef5350')}
@@ -162,10 +166,94 @@ def follow_annotation_summary(frame, label, files_model, sleep_stages_checked=la
         frame.setVisible(bool(text))
 
     timer.timeout.connect(update)
-    for signal in (files_model.rowsInserted, files_model.rowsRemoved, files_model.modelReset, files_model.dataChanged):
+    for signal in (files_model.rowsInserted, files_model.rowsRemoved, files_model.modelReset, files_model.dataChanged,
+                   files_model.layoutChanged):
         signal.connect(lambda *args: timer.start())
     update()
     return timer
+
+
+@contextmanager
+def _many_item_changes(files_model):
+    """ The data of all the file items changes (facts, mark, tooltip): the model tells it once at the end.
+        Each change sent itemChanged, which the step connects to its file selection (montages and channels
+        filtered again), about five times per file: 33 s for 200 files at "Run" instead of a few seconds.
+        The end is told as a change of layout: a dataChanged would send itemChanged again for each file. """
+    blocked = files_model.blockSignals(True)
+    try:
+        yield
+    finally:
+        files_model.blockSignals(blocked)
+        # The list and the callout under it follow (follow_annotation_summary)
+        files_model.layoutAboutToBeChanged.emit()
+        files_model.layoutChanged.emit()
+
+
+def update_marks(files_model, sleep_stages_needed=True, annotation_file_needed=None):
+    """ The marks and tooltips of all the files again from their facts, when the need of the sleep stages
+        changes (scored or unscored detection of "Detect REM events with YASA"). """
+    with _many_item_changes(files_model):
+        for row in range(files_model.rowCount()):
+            item = files_model.item(row, 0)
+            facts = item.data(FACTS_ROLE)
+            if facts is not None:
+                apply_status(item, facts, sleep_stages_needed, annotation_file_needed)
+
+
+def _what_to_do(issue):
+    """ What to do for an issue in the tables of the step (report, window at "Run"). For a problem about
+        fixing the annotation file, a link to the page of the documentation follows it, when the table
+        window of Snooz shows links (TableDialog.shows_links). The tooltips keep the text only. """
+    doc = issue.get('doc')
+    if doc is None:
+        return issue['action']
+    # Imported here: the widgets of Snooz are needed only for the tables
+    import html
+    import config
+    from widgets.TableDialog import TableDialog
+    if not getattr(TableDialog, 'shows_links', False):
+        return issue['action']
+    text, page = doc
+    address = getattr(config, 'DOCUMENTATION_URL', _DOCUMENTATION_URL) + page
+    return f'{html.escape(issue["action"], quote=False)} See <a href="{address}">{text}</a> in the documentation.'
+
+
+def reread_annotation_files(parent, files_model, sleep_stages_needed=True, annotation_file_needed=None):
+    """ Read the annotation files of the list again (reread_annotation_facts), so the facts, the marks and
+        the scoring status of each file follow the changes made since the files were added.
+        Returns the rows of the problems and notes (File, Kind, Problem, What to do) and the files with
+        a problem. """
+    from CEAMSModules.PSGReader.annotation_check import reread_annotation_facts
+
+    n_files = files_model.rowCount()
+    progress = QtWidgets.QProgressDialog("Reading the annotation files...", None, 0, n_files, parent)
+    progress.setWindowModality(Qt.ApplicationModal)
+    progress.setMinimumDuration(0)
+    progress.show()
+    rows = []
+    files_with_problems = set()
+    with _many_item_changes(files_model):
+        for row in range(n_files):
+            progress.setValue(row)
+            item = files_model.item(row, 0)
+            filename = item.data(Qt.UserRole + 1)
+            facts = item.data(FACTS_ROLE)
+            if facts is None:
+                continue
+            facts = reread_annotation_facts(filename, facts)
+            # The scoring status of the file (PSGReaderSettingsView.is_stages_scored)
+            item.setData('scored' if facts['stages_scored'] else 'unscored', Qt.UserRole + 2)
+            issues = apply_status(item, facts, sleep_stages_needed, annotation_file_needed)
+            if status_level(issues) == PROBLEM:
+                files_with_problems.add(filename)
+            for issue in issues:
+                rows.append({"File": os.path.basename(filename),
+                             "Kind": "Problem" if issue['level'] == PROBLEM else "Note",
+                             "Problem": issue['problem'],
+                             "What to do": _what_to_do(issue)})
+    progress.setValue(n_files)
+    progress.close()
+    return rows, files_with_problems
 
 
 def check_annotation_files(parent, files_model, sleep_stages_needed=True, annotation_file_needed=None):
@@ -176,44 +264,69 @@ def check_annotation_files(parent, files_model, sleep_stages_needed=True, annota
     import pandas as pd
     from widgets.TableDialog import TableDialog
     from widgets.WarningDialog import WarningDialog
-    from CEAMSModules.PSGReader.annotation_check import check_annotation_file
 
     n_files = files_model.rowCount()
     if n_files == 0:
         WarningDialog("Add files before checking their annotation files.")
         return
-    progress = QtWidgets.QProgressDialog("Reading the annotation files...", None, 0, n_files, parent)
-    progress.setWindowModality(Qt.ApplicationModal)
-    progress.setMinimumDuration(0)
-    progress.show()
-    rows = []
-    files_with_problems = set()
-    for row in range(n_files):
-        progress.setValue(row)
-        item = files_model.item(row, 0)
-        filename = item.data(Qt.UserRole + 1)
-        facts = item.data(FACTS_ROLE)
-        if facts is None:
-            continue
-        check_annotation_file(facts)
-        issues = apply_status(item, facts, sleep_stages_needed, annotation_file_needed)
-        if status_level(issues) == PROBLEM:
-            files_with_problems.add(filename)
-        for issue in issues:
-            rows.append({"File": os.path.basename(filename),
-                         "Kind": "Problem" if issue['level'] == PROBLEM else "Note",
-                         "Problem": issue['problem'],
-                         "What to do": issue['action']})
-    progress.setValue(n_files)
-    progress.close()
+    rows, files_with_problems = reread_annotation_files(parent, files_model, sleep_stages_needed, annotation_file_needed)
     if len(rows) == 0:
         QtWidgets.QMessageBox.information(parent, "Annotation validation report",
             f"The annotations look valid for the {n_files} files." if n_files > 1 else "The annotations look valid.")
         return
-    n_problems = len(files_with_problems)
-    message = (f"{n_problems} of the {n_files} files {'has' if n_problems == 1 else 'have'} a problem. "
-               if n_problems else f"No problem in the {n_files} files, only notes. ")
-    message += "The tooltip of each file in the list gives its problems too."
+    message = _count_text(len(files_with_problems), n_files) + " The tooltip of each file in the list gives its problems too."
     table = TableDialog(df=pd.DataFrame(rows, columns=["File", "Kind", "Problem", "What to do"]),
                         title="Annotation validation report", message=message, showDownloadButton=True)
     table.exec_()
+
+
+def _count_text(n_problems, n_files):
+    """ How many files have a problem, for the report and the window at "Run". """
+    if n_problems == 0:
+        return f"No problem in the {n_files} files, only notes." if n_files > 1 else "No problem, only notes."
+    if n_files == 1:
+        return "The file has a problem."
+    return f"{n_problems} of the {n_files} files {'has' if n_problems == 1 else 'have'} a problem."
+
+
+def read_problems_for_run(parent, files_model, sleep_stages_needed=True, annotation_file_needed=None):
+    """ The annotation files read again at "Run" (reread_annotation_files), so the changes made since the
+        files were added are included and the marks follow. Returns the problems only, the issues that
+        may stop a file with an error during the run (File, Problem, What to do). The notes are left out:
+        they do not stop the run, and they stay in the list and in the report. """
+    if files_model.rowCount() == 0:
+        return []
+    rows, _ = reread_annotation_files(parent, files_model, sleep_stages_needed, annotation_file_needed)
+    return [{key: row[key] for key in ("File", "Problem", "What to do")} for row in rows if row["Kind"] == "Problem"]
+
+
+def file_without_sleep_stages(files_model):
+    """ The first file of the list without sleep stages, from the facts of its annotations, or None. """
+    for row in range(files_model.rowCount()):
+        item = files_model.item(row, 0)
+        facts = item.data(FACTS_ROLE)
+        if facts is not None and not facts['stages_scored']:
+            return item.data(Qt.UserRole + 1)
+    return None
+
+
+def confirm_run_with_problems(parent, problems, n_files):
+    """ The question at "Run" when files have a problem in their annotations (read_problems_for_run): a table
+        of these files with what to do, "Continue anyway" and "Cancel". No window without problem.
+        Asked once the settings of all the steps are valid (on_confirm_run), so no other message follows.
+        Returns True to run. """
+    if not problems:
+        return True
+    # Imported here: the widgets of Snooz are needed only when "Run" is clicked
+    import pandas as pd
+    from widgets.TableDialog import TableDialog
+
+    n_problem_files = len(set(row["File"] for row in problems))
+    they, them = ("It", "it") if n_problem_files == 1 else ("They", "them")
+    message = (f"{_count_text(n_problem_files, n_files)} {they} may stop with an error during the run. "
+               f"Click “Cancel” to fix {them} first, or “Continue anyway” to run with {them}.")
+    table = TableDialog(df=pd.DataFrame(problems, columns=["File", "Problem", "What to do"]),
+                        title="Annotation files with a problem", message=message, showDownloadButton=True,
+                        showConfirmationButtons=True)
+    table.ok_pushbutton.setText("Continue anyway")
+    return table.exec_() == QtWidgets.QDialog.Accepted

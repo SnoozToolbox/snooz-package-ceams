@@ -48,6 +48,9 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
             # PubSubManager whenever a value is modified.
             self._context_manager[self.context_files_view] = self.my_PsgReaderSettingsView
             self.my_PsgReaderSettingsView.model_updated_signal.connect(self.on_model_modified)
+            # A tool that needs the sleep stages of all recordings: the files are checked at "Run" by
+            # the PSG reader, after reading their annotation files again (changes made since they were added)
+            self.my_PsgReaderSettingsView.sleep_stages_mandatory = self.valid_stage_mandatory
 
         self._emit_timer = QTimer()
         self._emit_timer.setSingleShot(True)
@@ -97,14 +100,8 @@ class InputFilesStep( BaseStepView,  Ui_InputFilesStep, QtWidgets.QWidget):
                 WarningDialog(f"Add files in step '1 - Input Files'.")    
                 return False
 
-        # If the tool needs that all recordings have valid sleep stages
-        # This class is also used in the spindle and SW detection tool
-        if self.valid_stage_mandatory :
-            # Return False if any of the recordings has no valid sleep staging
-            for file in file_list:
-                if not self.my_PsgReaderSettingsView.is_stages_scored(file, self.my_PsgReaderSettingsView.files_model):
-                    WarningDialog(f"At least one recording has no valid sleep stage, start looking at {file} in the step '1- Input Files'.")
-                    return False
+        # If the tool needs that all recordings have valid sleep stages (valid_stage_mandatory), the PSG reader
+        # checks it at "Run" after reading the annotation files again (sleep_stages_mandatory, set above)
 
         # If the tool needs that all recordings have only one channel
         # This class is also used in the Oxygen Saturation Report tool

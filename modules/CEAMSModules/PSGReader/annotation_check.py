@@ -9,6 +9,8 @@ See the file LICENCE for full license details.
       header, columns, values, sleep stages).
     - read_annotation_facts: what Snooz knows about the annotations of a PSG file once it is added
       (annotation file, sleep stages from the stages already read, format of the annotation file).
+    - reread_annotation_facts: the same facts read again at "Run" and for the report, with the changes
+      made in the annotation file since the file was added.
     - annotation_issues: the problems and notes to show for these facts, with what to do.
 """
 import os
@@ -22,6 +24,12 @@ from CEAMSModules.PSGReader.commons import sleep_stages_group, sleep_stages_name
 EXPECTED_COLUMNS = ['group', 'name', 'start_sec', 'duration_sec', 'channels']
 # The optional column of the time elapsed, written by Snooz (without the space before Snooz 1.1)
 TIME_ELAPSED_COLUMNS = ['time elapsed (HH:MM:SS)', 'time elapsed(HH:MM:SS)']
+
+# The pages of the documentation for the problems about fixing an annotation file: (text of the link, page
+# under the address of the documentation). Shown as a link after "What to do" in the tables of the "Input
+# Files" step (file_status), not in the tooltips.
+DOC_ANNOTATION_FILE = ("the Snooz annotation file format", "user_guide/accepted_format.html#annotations-file-format")
+DOC_SLEEP_STAGES = ("the sleep stages of Snooz", "user_guide/accepted_format.html#sleep-staging")
 
 # Levels of an issue, and of the status of a file (its worst issue, "ok" without issue)
 OK = 'ok'
@@ -227,6 +235,50 @@ def annotation_file_of(filename):
     return None
 
 
+def read_tsv_sleep_stages(annotation_file):
+    """ The sleep stages of a Snooz .tsv annotation file as the EDF reader gives them, without opening the
+        EDF file: the events of the group "stage", the name before "@@", and the stages written twice
+        (same start and duration) removed, the last one kept (PSGReaderManager.get_sleep_stages).
+        The file is read as the EDF reader reads it (LunaFile.open_file), except the channels.
+        Returns (stages, number of stages removed), or (None, 0) when the EDF reader could not read it. """
+    try:
+        with open(annotation_file, 'r', encoding='utf_8') as f:
+            header_columns = f.readline().strip().split('\t')
+        if "time elapsed(HH:MM:SS)" in header_columns:
+            names = [column for column in header_columns if column in EXPECTED_COLUMNS]
+        else:
+            names = EXPECTED_COLUMNS
+        events = pd.read_csv(annotation_file, header=0, encoding='utf_8', names=names, sep='\t',
+                             usecols=range(len(EXPECTED_COLUMNS)), converters={0: str, 1: str, 2: float, 3: float})
+        stages = events[events['group'] == sleep_stages_group].copy()
+        stages['name'] = [name.split("@@")[0] if isinstance(name, str) and '@@' in name else name
+                          for name in stages['name'].tolist()]
+        before = len(stages)
+        stages = stages.drop_duplicates(subset=['start_sec', 'duration_sec'], keep='last')
+        return stages, before - len(stages)
+    except Exception:
+        return None, 0
+
+
+def reread_annotation_facts(filename, facts):
+    """ The facts of a PSG file read again, with the changes made in its annotation file since the file
+        was added ("Run" and "Annotation validation report"). For an EDF file, the annotation file is
+        looked for again and its sleep stages are read from it as the EDF reader reads them. The other
+        formats keep their annotations in the recording, their facts are kept. Returns the facts. """
+    if facts is None or not facts['edf']:
+        return facts
+    annotation_file = annotation_file_of(filename)
+    stages, duplicates_removed = None, 0
+    if annotation_file is not None:
+        stages, duplicates_removed = read_tsv_sleep_stages(annotation_file)
+        if stages is None:
+            # The EDF reader cannot read the file either: its sleep stages are left as they were, and the
+            # format check says what is wrong
+            facts['annotation_file'] = annotation_file
+            return check_annotation_file(facts)
+    return read_annotation_facts(filename, stages, duplicates_removed)
+
+
 def read_annotation_facts(filename, stages, duplicates_removed=0, check_format=True):
     """ What Snooz knows about the annotations of a PSG file: the sleep stages already read, and the
         format of its annotation file, checked as "Validate Snooz Annotation File" does (the file is
@@ -292,7 +344,7 @@ def annotation_issues(facts, sleep_stages_needed=True, annotation_file_needed=No
             issues.append({'level': PROBLEM, 'problem': "No annotation file next to the EDF file.",
                 'action': "Put the Snooz .tsv annotation file in the same folder, with the same name as the EDF file. "
                           "For annotations in another format, make it first with an import tool of “Preprocessing”, "
-                          "such as “Import Annotations from Text”."})
+                          "such as “Import Annotations from Text”.", 'doc': DOC_ANNOTATION_FILE})
         else:
             issues.append({'level': NOTE, 'problem': "No annotation file next to the EDF file, so no event and no sleep stage.",
                 'action': "Nothing to do for this tool. To use the events or the sleep stages of the recording, put its "
@@ -303,17 +355,20 @@ def annotation_issues(facts, sleep_stages_needed=True, annotation_file_needed=No
         issues.append({'level': PROBLEM, 'problem': f"No sleep stages in the group “{sleep_stages_group}”. The file has the "
                                                     f"group {groups}, and Snooz reads the sleep stages only in “{sleep_stages_group}”, "
                                                     "in lowercase and without spaces.",
-            'action': f"Rename the group to “{sleep_stages_group}” with “Edit Annotations”."})
+            'action': f"Rename the group to “{sleep_stages_group}” with “Edit Annotations”.", 'doc': DOC_SLEEP_STAGES})
     elif sleep_stages_needed and not facts['stages_scored']:
         issues.append({'level': PROBLEM, 'problem': "No sleep stages.",
             'action': "Score the sleep stages with “Score Sleep Stages with YASA”, or import them with "
-                      "“Import Sleep Stage Text Vector” or another import tool of “Preprocessing”."})
+                      "“Import Sleep Stage Text Vector” or another import tool of “Preprocessing”.", 'doc': DOC_SLEEP_STAGES})
     if facts['unknown_stages']:
         names = ", ".join(facts['unknown_stages'][:6]) + (" ..." if len(facts['unknown_stages']) > 6 else "")
-        issues.append({'level': PROBLEM if sleep_stages_needed else NOTE,
+        issue: dict = {'level': PROBLEM if sleep_stages_needed else NOTE,
             'problem': f"Sleep stages with names that Snooz does not know ({names}).",
             'action': "Rename them with “Edit Annotations”. The Snooz names are 0 (W), 1 (N1), 2 (N2), 3 (N3), "
-                      "5 (R) and 9 (not scored)."})
+                      "5 (R) and 9 (not scored)."}
+        if sleep_stages_needed:
+            issue['doc'] = DOC_SLEEP_STAGES
+        issues.append(issue)
     if sleep_stages_needed and facts['stage_4']:
         issues.append({'level': NOTE, 'problem': "Stage 4 (N4).",
             'action': "Converted to N3 during the run, nothing to do."})
@@ -389,7 +444,7 @@ def tsv_format_issue(annotation_file, result, max_messages=3):
     details = " ".join(m if m.endswith('.') else m + '.' for m in shown) + (f" And {more} more." if more > 0 else "")
     return {'level': PROBLEM, 'problem': f"The annotation file is not in the Snooz format. {details}",
             'action': f"Correct {os.path.basename(annotation_file)}, or make it again with the import tool. "
-                      "“Validate Snooz Annotation File” lists all the problems."}
+                      "“Validate Snooz Annotation File” lists all the problems.", 'doc': DOC_ANNOTATION_FILE}
 
 
 def annotation_format_issue(annotation_file):

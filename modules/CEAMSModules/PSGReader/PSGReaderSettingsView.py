@@ -22,7 +22,6 @@ from commons.BaseSettingsView import BaseSettingsView
 from widgets.TableDialog import TableDialog
 from commons.Utils import deleteItemsOfLayout
 from widgets.WarningDialog import WarningDialog
-from widgets.WarningDialogWithButtons import WarningDialogWithButtons
 
 
 from CEAMSModules.PSGReader.PSGReaderManager import PSGReaderManager
@@ -32,7 +31,8 @@ from CEAMSModules.PSGReader.MontagesProxyModel import MontagesProxyModel
 from CEAMSModules.PSGReader.ChannelsTableModel import ChannelsTableModel
 from CEAMSModules.PSGReader.ChannelsProxyModel import ChannelsProxyModel
 from CEAMSModules.PSGReader.annotation_check import not_added_reason, read_annotation_facts
-from CEAMSModules.PSGReader.file_status import FACTS_ROLE, apply_status, check_annotation_files, follow_annotation_summary
+from CEAMSModules.PSGReader.file_status import apply_status, check_annotation_files, confirm_run_with_problems, \
+    file_without_sleep_stages, follow_annotation_summary, read_problems_for_run, update_marks
 
 DEBUG = False
 
@@ -115,7 +115,8 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         self.files_listview.selectionModel().selectionChanged.connect(self._update_remove_button)
         # The montages and channels follow the selection of the files: a click, Ctrl or Shift with a click,
         # Ctrl+A and the arrow keys (the form connected only a click)
-        self.files_listview.selectionModel().selectionChanged.connect(lambda *args: self.file_selection_changed_slot())
+        self._removing_files = False
+        self.files_listview.selectionModel().selectionChanged.connect(self._on_files_selection_changed)
         self.files_model.rowsRemoved.connect(self._update_remove_button)
         self.files_model.modelReset.connect(self._update_remove_button)
         self._update_remove_button()
@@ -146,6 +147,11 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         # The tools that make the sleep stages or do not use them set the option "sleep_stages_needed"
         # to "0" in their JSON file: a file without sleep stages is then not a problem.
         self._sleep_stages_needed = str(self._options.get('sleep_stages_needed', {}).get('value', "1")) != "0"
+        # True when the tool cannot run a file without sleep stages: "Run" is then refused (set by the
+        # "Input Files" step of the tool, valid_stage_mandatory)
+        self.sleep_stages_mandatory = False
+        # The problems of the annotation files read again by on_validate_settings, kept for on_confirm_run
+        self._run_problems = None
         # The callout under the list of files says what the marks check and counts the files of each mark
         self._annotation_summary_timer = follow_annotation_summary(self.annotation_status_frame, self.annotation_status_label, self.files_model,
             lambda: self._sleep_stages_needed)
@@ -356,11 +362,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         """ For a tool where the need of sleep stages depends on a setting (scored or unscored
             detection of "Detect REM events with YASA"): the marks of the files follow it. """
         self._sleep_stages_needed = bool(needed)
-        for row in range(self.files_model.rowCount()):
-            item = self.files_model.item(row, 0)
-            facts = item.data(FACTS_ROLE)
-            if facts is not None:
-                apply_status(item, facts, self._sleep_stages_needed)
+        update_marks(self.files_model, self._sleep_stages_needed)
 
 
     def check_annotation_files_slot(self):
@@ -987,12 +989,18 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             selected_rows.add(index.row())
 
         # Remove from bottom to top to avoid row-shift side effects.
-        for row in sorted(selected_rows, reverse=True):
-            filename_item = self.files_model.item(row, 0)
-            if filename_item is None:
-                continue
-            filename = filename_item.data(Qt.UserRole + 1)
-            self._remove_file_from_models(filename, row=row)
+        # Each removed row changes the selection: the montages and channels follow it once, at the end
+        self._removing_files = True
+        try:
+            for row in sorted(selected_rows, reverse=True):
+                filename_item = self.files_model.item(row, 0)
+                if filename_item is None:
+                    continue
+                filename = filename_item.data(Qt.UserRole + 1)
+                self._remove_file_from_models(filename, row=row)
+        finally:
+            self._removing_files = False
+        self.file_selection_changed_slot()
 
         self.montages_proxy_model.invalidate()
         self.channels_proxy_model.invalidate()
@@ -1008,6 +1016,14 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             # Generate signals to inform that Montage and Channel tables have been updated and the check state has changed
             self.montages_table_model.dataChangedWithCheckState.emit(self.montages_table_model.checkedItemCount())
             self.channels_table_model.dataChangedWithCheckState.emit(self.channels_table_model.checkedItemCount())
+
+
+    def _on_files_selection_changed(self, *args):
+        """ The montages and channels follow the selection of the files, but not while "Remove" removes the
+            selected files: each removed row changes the selection, and the tables of all the files were
+            filtered again for each removed file (200 files, 200 times). remove_entries_slot updates them once. """
+        if not self._removing_files:
+            self.file_selection_changed_slot()
 
 
     def _update_remove_button(self, *args):
@@ -1028,81 +1044,44 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             file_list = self.get_files_list(self.files_model)
         else:
             channels_info_df = self.channels_table_model.get_data()
-
             montages_info_df = self.montages_table_model.get_data()
-
-
             file_list = channels_info_df['Filename'].unique()
-        if len(file_list)>0:
-            stage_warnings = []
-            if self._options['file_selection_only']['value'] == "0":
-
-                files_without_annotation = self._get_files_without_annotation()
-                if files_without_annotation:
-                    files_list_msg = "\n".join(f"- {filename}" for filename in files_without_annotation)
-                    msg = (
-                        "The following recording(s) are missing an annotation file:\n"
-                        f"{files_list_msg}\n\n"
-                        "If you wish to proceed without an annotation file, you may ignore this message. "
-                        "Otherwise, please provide an annotation file in Snooz TSV format containing sleep stages for each recording listed above.\n\n"
-                        "If your annotations are in another format (XML, EDF+, TXT, etc.), convert them first "
-                        "using a converter tool in the \"Preprocessing\" section of Snooz Toolbox.\n\n"
-                        "Do you wish to continue without annotation files?"
-                    )
-                    if not WarningDialogWithButtons.show_warning(msg):
-                        return False
-
-                for file in file_list:
-                    montage_used = montages_info_df[(montages_info_df['Filename']==file) & (montages_info_df['Use']==True)]
-                    if len(montage_used) > 1:
-                        WarningDialog(f"Only one montage per recording is allowed. Check the montages selection of the file : {file}.")
-                        return False
-
-                # For each recording check the channel selection and sleep stage 4
-                for file in file_list:
-                    chans_used = channels_info_df[(channels_info_df['Filename']==file) & (channels_info_df['Use']==True)]
-                    if len(chans_used)==0:
-                        WarningDialog(f"At least one recording has no channel selected, check the channel selection of the file : {file}.")
-                        return False
-                    # Check for sleep stage 4 in annotations and warn user
-                    success, error = self._psg_reader_manager.open_file(file)
-                    if not success:
-                        if error is None:
-                            error = f"PSGReader could not open file: {file}"
-                        WarningDialog(f"Could not validate sleep stages for file {file}.\n{error}")
-                        return False
-
-                    sleep_stages = self._psg_reader_manager.get_sleep_stages()
-                    self._psg_reader_manager.close_file()
-                    duplicates_removed = self._psg_reader_manager.sleep_stage_duplicates_removed_count
-                    if duplicates_removed > 0:
-                        stage_warnings.append({
-                            'Filename': os.path.basename(file),
-                            'Path': file,
-                            'Issue': 'Duplicated sleep stage rows detected',
-                            'Action': f"{duplicates_removed} duplicated row(s) will be removed (last occurrence kept)."
-                        })
-                    if sleep_stages is not None and 'name' in sleep_stages.columns:
-                        if (sleep_stages['name'] == '4').any():
-                            stage_warnings.append({
-                                'Filename': os.path.basename(file),
-                                'Path': file,
-                                'Issue': "Sleep stage 'N4' detected",
-                                'Action': "N4 will be converted to N3 automatically."
-                            })
-            if len(stage_warnings) > 0:
-                warning_df = pd.DataFrame(stage_warnings, columns=['Filename', 'Path', 'Issue', 'Action'])
-                table_dialog_msg = TableDialog(
-                    df=warning_df,
-                    title="Sleep stage warnings",
-                    message="Some PSG files contain sleep-stage issues that will be auto-corrected during processing.",
-                    showDownloadButton=True,
-                )
-                table_dialog_msg.exec_()
-        else:
+        if len(file_list) == 0:
             WarningDialog(f"Add files before running the pipeline.")
             return False
-        return True   
+        if self._options['file_selection_only']['value'] == "0":
+            for file in file_list:
+                montage_used = montages_info_df[(montages_info_df['Filename']==file) & (montages_info_df['Use']==True)]
+                if len(montage_used) > 1:
+                    WarningDialog(f"Only one montage per recording is allowed. Check the montages selection of the file : {file}.")
+                    return False
+            for file in file_list:
+                chans_used = channels_info_df[(channels_info_df['Filename']==file) & (channels_info_df['Use']==True)]
+                if len(chans_used)==0:
+                    WarningDialog(f"At least one recording has no channel selected, check the channel selection of the file : {file}.")
+                    return False
+        self._run_problems = None
+        if self.sleep_stages_mandatory:
+            # The tool cannot run a file without sleep stages: the annotation files are read again now (no
+            # recording is opened again), and a file without sleep stages is a setting to fix
+            self._run_problems = read_problems_for_run(self, self.files_model, self._sleep_stages_needed)
+            file_without_stages = file_without_sleep_stages(self.files_model)
+            if file_without_stages is not None:
+                WarningDialog(f"At least one recording has no valid sleep stage, start looking at {file_without_stages} in the step '1- Input Files'.")
+                return False
+        return True
+
+
+    def on_confirm_run(self):
+        """ Called by "Run" once the settings of all the steps are valid: the files whose annotation file
+            has a problem that may stop them with an error, with "Continue anyway" and "Cancel". The
+            annotation files are read again (once per "Run"), so the changes made since the files were
+            added are included. No window without problem, the notes do not stop the run. """
+        problems = self._run_problems
+        self._run_problems = None
+        if problems is None:
+            problems = read_problems_for_run(self, self.files_model, self._sleep_stages_needed)
+        return confirm_run_with_problems(self, problems, self.files_model.rowCount())
 
 
     # Update the files selection (montage and channels) and return the dict of files
@@ -2022,16 +2001,3 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
     def updateLabel_Channels(self, count):
         self.label_Channels.setText(f"Channels ({count})")
-    
-    def _get_files_without_annotation(self):
-        """
-        Return recording filenames whose sleep stages are only '9' (no annotation file).
-        """
-        files_without_annotation = []
-        files_model = self.files_model
-        file_list = self.get_files_list(files_model)
-
-        for file_path in file_list:
-            if not self.is_stages_scored(file_path, files_model):
-                files_without_annotation.append(os.path.basename(file_path))
-        return files_without_annotation
