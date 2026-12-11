@@ -9,6 +9,9 @@ import numpy as np
 import pandas as pd
 
 from CEAMSModules.PSACohortReview.PSACohortReview import PSACohortReview
+from CEAMSModules.PSACohortReview.PSACohortReviewSettingsView import (
+    PSACohortReviewSettingsView,
+)
 from CEAMSModules.Stft.Stft import Stft
 
 
@@ -99,6 +102,37 @@ class PSACohortReviewBandTests(unittest.TestCase):
         pd.testing.assert_frame_equal(clean, source)
         self.assertAlmostEqual(transposed.loc[0, 'total_act_abs_C3_1_3'], 6.0)
         self.assertAlmostEqual(transposed.loc[0, 'total_act_rel_C3_1_3'], 30.0)
+
+
+class PSACohortReviewFrequencyBinTests(unittest.TestCase):
+    def test_frequency_bin_signature_ignores_row_order_and_duplicates(self):
+        first = pd.DataFrame({
+            'freq_low_Hz': ['2', '1', '1'],
+            'freq_high_Hz': ['3', '2', '2'],
+        })
+        reordered = pd.DataFrame({
+            'freq_low_Hz': ['1.0', '2.0'],
+            'freq_high_Hz': ['2.0', '3.0'],
+        })
+        different = pd.DataFrame({
+            'freq_low_Hz': ['1.0', '2.0'],
+            'freq_high_Hz': ['2.0', '4.0'],
+        })
+
+        first_signature = PSACohortReviewSettingsView._frequency_bin_signature(first)
+        self.assertEqual(first_signature,
+                         PSACohortReviewSettingsView._frequency_bin_signature(reordered))
+        self.assertNotEqual(first_signature,
+                            PSACohortReviewSettingsView._frequency_bin_signature(different))
+
+    def test_frequency_bin_signature_rejects_non_numeric_values(self):
+        frequency_bins = pd.DataFrame({
+            'freq_low_Hz': ['1', 'invalid'],
+            'freq_high_Hz': ['2', '3'],
+        })
+
+        with self.assertRaises(ValueError):
+            PSACohortReviewSettingsView._frequency_bin_signature(frequency_bins)
 
 
 if __name__ == '__main__':

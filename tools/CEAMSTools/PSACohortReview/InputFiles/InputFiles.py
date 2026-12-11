@@ -27,7 +27,10 @@ class InputFiles(BaseStepView, Ui_InputFiles, QtWidgets.QWidget):
         # The context is a memory space shared by all steps of a tool. 
         # It is used to share and notice other steps whenever the value in it changes. 
         # It's very useful when the parameter within a step must have an impact in another step.
-        self._context_manager[self.context_InputFiles] = {"filenames":[]}
+        self._context_manager[self.context_InputFiles] = {
+            "filenames": [],
+            "frequency_bins": [],
+        }
 
         # Define modules and nodes to talk to
         self._PSA_review_identifier = "8df6ac98-9c6c-4f97-a579-5464ba4b6fe1"
@@ -68,7 +71,7 @@ class InputFiles(BaseStepView, Ui_InputFiles, QtWidgets.QWidget):
 
         # Make sure at least one PSA file is added
         if len(self.my_SettingsView.filenames)==0:
-            WarningDialog(f"Add a PSA file in the step '1-Input Files'")
+            WarningDialog(f"Add an EEG spectral power report in the step '1-Input Files'")
             return False
         
         # Detect subjects with no channel and no ROI selected.
@@ -146,4 +149,7 @@ class InputFiles(BaseStepView, Ui_InputFiles, QtWidgets.QWidget):
     # Slot created to receive the signal emitted from PSACohortReviewSettingsView when the filenames is modified
     @QtCore.Slot()
     def filenames_modified_slot(self):
-        self._context_manager[self.context_InputFiles] = self.my_SettingsView.filenames
+        self._context_manager[self.context_InputFiles] = {
+            "filenames": self.my_SettingsView.filenames,
+            "frequency_bins": list(self.my_SettingsView.frequency_bins or []),
+        }

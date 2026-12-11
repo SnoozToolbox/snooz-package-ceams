@@ -76,7 +76,8 @@ class OutputFileStep(BaseStepView, Ui_OutputFileStep, QtWidgets.QWidget):
             # The message will be the KEY of the value that's been updated inside the context.
             # If it's the one you are looking for, we can then take the updated value and use it.
             if message == InputFiles.context_InputFiles:
-                self.filenames = self._context_manager[InputFiles.context_InputFiles]
+                input_files = self._context_manager[InputFiles.context_InputFiles]
+                self.filenames = input_files["filenames"]
                 self.PSA_df = pd.DataFrame() # Will be updated when the context information is modified
                 self.read_header_filename(self.filenames)
                 # Update the possibility on the comboBox

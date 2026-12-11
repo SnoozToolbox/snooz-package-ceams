@@ -18,6 +18,7 @@ from qtpy import QtWidgets, QtCore
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QFileDialog, QListWidgetItem
 from qtpy.QtGui import QStandardItemModel, QStandardItem
+from widgets.WarningDialog import WarningDialog
 
 
 class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsView, QtWidgets.QWidget):
@@ -40,6 +41,8 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
         # Properties of PSACohortReviewView
         self.PSA_df = pd.DataFrame()
         self.labels_to_extract = ['filename',  'channel_label']
+        self.frequency_bin_labels = ['freq_low_Hz', 'freq_high_Hz']
+        self.frequency_bins = None
 
         # ---------------------------------------------------------------------------------------
         # Settings definition to display information on Settings view
@@ -150,16 +153,15 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
             self.ping_complete = self.ping_complete + 1
         if self.ping_complete == 4:
             if self.filenames:
-                # Generate a signal to inform that self.filenames has been updated
-                self.filenames_updated_signal.emit()
-                # Read the files to fill self.PSA_df
+                self.PSA_df = pd.DataFrame()
+                self.frequency_bins = None
                 for file in self.filenames:
-                    self._read_PSA_file(file)
+                    PSA_df, self.frequency_bins = self._read_PSA_file(file)
+                    self._append_PSA_data(PSA_df)
+                self.filenames_updated_signal.emit()
                 # Update the model based on the self.subject_chans_label loaded from the pipeline
                 self.create_model_subject_chan()
                 self.update_items_from_subject_chans_label_and_ROIs_subjects()
-                # Generate a signal to inform that self.filenames has been updated
-                #self.filenames_updated_signal.emit()
                 self.select_first_subject()
 
 
@@ -168,6 +170,7 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
         self.model_subject_chan.clear()
         self.chan_cohort_listWidget.clear()
         self.PSA_df = pd.DataFrame()
+        self.frequency_bins = None
         self.subject_chans_label = {}
         self.ROIs_cohort = {}
         self.ROIs_subjects = {} 
@@ -191,17 +194,34 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
                         "PSA files (*.tsv)",
                         options=options)        
         if isinstance(fileNames,list):
+            files_to_add = []
+            expected_bins = self.frequency_bins
             for fileName in fileNames:
-                try :
-                    self._read_PSA_file(fileName)
-                    self.filenames.append(fileName)
-                    # Generate a signal to inform that self.filenames has been updated
-                    self.filenames_updated_signal.emit()
-                    self.create_models_and_fill_views()
+                try:
+                    PSA_df, file_bins = self._read_PSA_file(fileName)
+                except (OSError, ValueError, KeyError) as e:
+                    WarningDialog(f"Could not add report {fileName}:\n{e}")
+                    return
 
-                except (ValueError, KeyError) as e:     
-                    self.message_textEdit.append( "Error when reading {} : {}".format(fileName,e) )
-                    self.clear_subject_slot()  
+                if expected_bins is not None and file_bins != expected_bins:
+                    WarningDialog(
+                        f"Report {fileName} cannot be added because its frequency bins "
+                        "differ from the other reports. All reports must use the same "
+                        "frequency bins."
+                    )
+                    return
+
+                expected_bins = file_bins
+                files_to_add.append((fileName, PSA_df))
+
+            for fileName, PSA_df in files_to_add:
+                self._append_PSA_data(PSA_df)
+                self.filenames.append(fileName)
+
+            if files_to_add:
+                self.frequency_bins = expected_bins
+                self.filenames_updated_signal.emit()
+                self.create_models_and_fill_views()
         else:
             self.message_textEdit.append("No file selected")
 
@@ -319,19 +339,38 @@ class PSACohortReviewSettingsView(BaseSettingsView, Ui_PSACohortReviewSettingsVi
 
 
     def _read_PSA_file(self, fileName, item_sep='\t', decimal_sep='.'):
-        """ Read the csv file, save the data locally and fill all the views.
+        """Read a report's subject labels and frequency bins without changing state.
         """
-        # Read the csv file and convert the content into a Data Frame
         PSA_df = pd.read_csv(fileName, delimiter=item_sep, \
-            decimal=decimal_sep, header=0, usecols=self.labels_to_extract, dtype=str)
+            decimal=decimal_sep, header=0,
+            usecols=self.labels_to_extract + self.frequency_bin_labels, dtype=str)
         PSA_df = PSA_df.dropna(how='all')
         PSA_df.reset_index(drop=True, inplace=True)
 
-        # Save the data loaded
+        if PSA_df.empty:
+            raise ValueError("The report contains no data.")
+
+        frequency_bins = self._frequency_bin_signature(
+            PSA_df[self.frequency_bin_labels]
+        )
+        return PSA_df[self.labels_to_extract], frequency_bins
+
+
+    @staticmethod
+    def _frequency_bin_signature(frequency_bins_df):
+        frequency_bins_df = frequency_bins_df.apply(pd.to_numeric, errors='raise')
+        if not np.isfinite(frequency_bins_df.to_numpy(dtype=float)).all():
+            raise ValueError("The report contains invalid frequency bins.")
+        return tuple(sorted(set(
+            zip(frequency_bins_df['freq_low_Hz'], frequency_bins_df['freq_high_Hz'])
+        )))
+
+
+    def _append_PSA_data(self, PSA_df):
         if self.PSA_df.empty:
-            self.PSA_df=PSA_df
-        else: 
-            self.PSA_df = pd.concat([self.PSA_df, PSA_df])
+            self.PSA_df = PSA_df.reset_index(drop=True)
+        else:
+            self.PSA_df = pd.concat([self.PSA_df, PSA_df], ignore_index=True)
 
     # Select by default the first subject
     def select_first_subject(self):

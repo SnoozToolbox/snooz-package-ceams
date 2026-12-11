@@ -35,7 +35,6 @@ class FrequencyBand(BaseStepView, Ui_FrequencyBand, QtWidgets.QWidget):
 
         # init UI
         self.setupUi(self)
-        self.filenames = [] # will be defined with context manager from the step InputFiles.
         self.labels_to_extract = ['freq_low_Hz', 'freq_high_Hz']
 
         # If necessary, init the context. The context is a memory space shared by 
@@ -79,7 +78,6 @@ class FrequencyBand(BaseStepView, Ui_FrequencyBand, QtWidgets.QWidget):
             # The message will be the KEY of the value that's been updated inside the context.
             # If it's the one you are looking for, we can then take the updated value and use it.
             if message == InputFiles.context_InputFiles:
-                self.filenames = self._context_manager[InputFiles.context_InputFiles]
                 self.fill_tiny_band_view()
 
 
@@ -96,19 +94,19 @@ class FrequencyBand(BaseStepView, Ui_FrequencyBand, QtWidgets.QWidget):
                 self.model_freq_band.layoutChanged.emit()
             
 
-    # To fill tiny_band_tableView with the tuiny frequency band from the PSA file.
+    # Fill the available-bin table from the context shared by InputFiles.
     def fill_tiny_band_view(self):
-        # Read the csv file and convert the content into a Data Frame
-        for filename in self.filenames:
-            PSA_df = pd.read_csv(filename, delimiter='\t', \
-                decimal='.', header=0, usecols=self.labels_to_extract)
-            PSA_df = PSA_df.dropna(how='all')
-            PSA_df = PSA_df.drop_duplicates()
-            PSA_df.reset_index(drop=True, inplace=True)
-            self.tiny_freq_band = PSA_df
+        input_files = self._context_manager[InputFiles.context_InputFiles]
+        self.tiny_freq_band = pd.DataFrame(
+            input_files["frequency_bins"],
+            columns=self.labels_to_extract,
+        )
+        if not self.tiny_freq_band.empty:
             self.model_freq_band.low_limit = self.tiny_freq_band[self.labels_to_extract[0]].min()
             self.model_freq_band.high_limit = self.tiny_freq_band[self.labels_to_extract[1]].max()
-            self.model_freq_band.layoutChanged.emit()
+        else:
+            self.model_freq_band.low_limit = None
+            self.model_freq_band.high_limit = None
         self.model_freq_bin.define_data(self.tiny_freq_band)
         self.model_freq_bin.layoutChanged.emit()
 
