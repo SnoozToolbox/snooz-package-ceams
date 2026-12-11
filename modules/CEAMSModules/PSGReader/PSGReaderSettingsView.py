@@ -1000,11 +1000,14 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                 self._remove_file_from_models(filename, row=row)
         finally:
             self._removing_files = False
-        self.file_selection_changed_slot()
 
+        # The columns are fitted while the tables still show the removed files, so no row. Fitted once the
+        # tables show the files left, they went over every channel ticked (1.5 s for 200 files at each "Remove")
         self.montages_proxy_model.invalidate()
         self.channels_proxy_model.invalidate()
         self._apply_responsive_table_columns()
+        # The montages and channels of the files left (no file selected: all the files)
+        self.file_selection_changed_slot()
         for i in range(self.files_model.columnCount()):
             self.events_treeView.hideColumn(i)
 

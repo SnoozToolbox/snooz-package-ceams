@@ -148,11 +148,13 @@ def annotation_summary(files_model, sleep_stages_checked=True):
 def follow_annotation_summary(frame, label, files_model, sleep_stages_checked=lambda: True):
     """ Keep the callout under the list of files up to date when files are added, removed or checked. It is
         hidden without files, blue (info) without problem and amber (warning) with a problem.
-        The update waits for the end of the current event, so adding many files updates it once.
+        The update waits until the list has not changed for 100 ms, so adding many files updates it once: the
+        progress window of "Add files" handles the events after each file, and an update at once redid the
+        callout and the layout of the step for each file (1.7 s for 200 files).
         sleep_stages_checked : a function, since a tool can change it (scored or unscored detection). """
     timer = QtCore.QTimer(label)
     timer.setSingleShot(True)
-    timer.setInterval(0)
+    timer.setInterval(100)
 
     def update():
         text, variant, tooltip = annotation_summary(files_model, sleep_stages_checked())
