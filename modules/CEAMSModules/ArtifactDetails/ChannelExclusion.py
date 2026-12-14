@@ -5,7 +5,7 @@ import math
 
 import pandas as pd
 
-from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import STAGES, _subtract, _union
+from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import STAGES
 
 
 LABEL = 'art_snooz_channel'
@@ -64,33 +64,81 @@ def validate_cycles(cycles, max_cycles):
 def make_events(cohort, signals, existing_events, settings, cycles):
     """Record decisions in the cohort and return new and existing exclusions.
 
-    With no new exclusion, return an empty frame so PSGWriter leaves the
-    existing annotations untouched.
+    With overwrite_events enabled, PSGWriter removes all existing annotations
+    on every channel matching each incoming group/name pair before writing
+    the new annotations. All channel exclusions share the art_snooz_channel
+    pair, so we must return existing markers alongside new ones to keep
+    previously excluded channels excluded, even those outside this analysis.
+
+    If there are no new exclusions, return an empty frame so PSGWriter
+    leaves the existing markers untouched.
     """
-    periods = ['total', *(f'cyc{cycle}' for cycle in cycles)]
-    columns = [f'{period}_{stage}_artifact_percent'
-               for stage in settings['stages'] for period in periods]
-    cohort['channel_excluded'] = cohort[columns].ge(settings['threshold']).any(axis=1)
-    rows = []
+    # If exclusion is enabled, determine which channels to exclude based on the threshold and cycles
+    if settings['enabled']:
+        periods = ['total', *(f'cyc{cycle}' for cycle in cycles)]
+        columns = [f'{period}_{stage}_artifact_percent'
+                   for stage in settings['stages'] for period in periods]
+        # Extract the relevant values from the cohort for the specified periods and stages
+        values = cohort[columns]
+        # ge means greater than or equal, then >=. If any condition is met across, the channel is marked as excluded
+        cohort['channel_excluded'] = values.ge(settings['threshold']).any(axis=1).astype('boolean').where(
+            values.notna().any(axis=1)
+        )
+    else:
+        cohort['channel_excluded'] = pd.Series(pd.NA, index=cohort.index, dtype='boolean')
     previous = existing_events[(existing_events['group'] == LABEL) & (existing_events['name'] == LABEL)]
-    for channel in cohort.loc[cohort['channel_excluded'], 'chan_label']:
+    # The reserved marker denotes a full-channel exclusion regardless of its duration.
+    excluded_channels = {
+        name.strip() for channels in previous['channels'] if isinstance(channels, str)
+        for name in channels.split(',')
+    }
+    cohort['channel_previously_excluded'] = cohort['chan_label'].isin(excluded_channels)
+    new_exclusions = cohort['channel_excluded'] & ~cohort['channel_previously_excluded']
+    rows = []
+    for channel in cohort.loc[new_exclusions, 'chan_label']:
+        # Define the signal length (including discontinuities)
         segments = [signal for signal in signals if signal.channel == channel]
         start = min(float(signal.start_time) for signal in segments)
         end = max(float(signal.start_time) + len(signal.samples) / signal.sample_rate for signal in segments)
         if not math.isfinite(start) or not math.isfinite(end) or end <= start:
             raise ValueError(f'Invalid signal coverage for {channel}.')
-        existing = []
-        for event in previous.itertuples(index=False):
-            channels = event.channels.split(',') if isinstance(event.channels, str) else []
-            if channel in (name.strip() for name in channels):
-                event_start = float(event.start_sec)
-                event_end = event_start + float(event.duration_sec)
-                if not math.isfinite(event_start) or not math.isfinite(event_end) or event_end <= event_start:
-                    raise ValueError(f'Invalid existing channel exclusion on {channel}.')
-                existing.append((event_start, event_end))
-        if _subtract([(start, end)], _union(existing)):
-            rows.append((LABEL, LABEL, start, end - start, channel))
+        rows.append((LABEL, LABEL, start, end - start, channel))
     if not rows:
         return pd.DataFrame(columns=EVENT_COLUMNS)
-    return pd.concat([previous, pd.DataFrame(rows, columns=EVENT_COLUMNS)],
-                     ignore_index=True).drop_duplicates(subset=EVENT_COLUMNS, ignore_index=True)
+    markers = pd.DataFrame(rows, columns=EVENT_COLUMNS)
+    if previous.empty:
+        return markers
+    return pd.concat([previous, markers], ignore_index=True).drop_duplicates(
+        subset=EVENT_COLUMNS, ignore_index=True)
+
+
+def prepare_replacements(artifacts, existing_events, cohort, excluded, parameters):
+    """Preserve other channels when PSGWriter replaces a whole group/name pair."""
+    labels = set(zip(artifacts['group'], artifacts['name']))
+    filtered = artifacts
+    if not artifacts.empty:
+        filtered = artifacts.loc[~artifacts['channels'].str.strip().isin(excluded)]
+    output = (parameters.get('artifact_output_new_event_group'), parameters.get('artifact_output_new_event_name'))
+    # PSGReader supplies one row per channel. If a label has no new detections,
+    # remove old events only on excluded channels, not on the other selected EEG.
+    preserved = []
+    for (group, name), rows in existing_events.groupby(['group', 'name'], sort=False):
+        if (group, name) in labels:
+            replace = cohort['chan_label']
+        elif (group, name) == output and output != (LABEL, LABEL) and all(output):
+            if not rows['channels'].isin(excluded).any():
+                continue
+            labels.add(output)
+            replace = excluded
+        else:
+            continue
+        keep = rows.loc[~rows['channels'].isin(replace), EVENT_COLUMNS]
+        if not keep.empty:
+            preserved.append(keep)
+    if preserved:
+        if not filtered.empty:
+            preserved.insert(0, filtered)
+        filtered = pd.concat(preserved, ignore_index=True)
+    # PSGWriter already replaces every label present in its new events.
+    remaining = set(zip(filtered['group'], filtered['name']))
+    return filtered, sorted(labels - remaining)

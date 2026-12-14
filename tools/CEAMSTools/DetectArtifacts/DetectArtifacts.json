@@ -3507,7 +3507,7 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "42772d40-9212-42e0-a80f-d71d6188618d": "splitted_events"
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": "filtered_artifact_events"
                         }
                     },
                     "event1_name": {
@@ -3633,7 +3633,9 @@
                         "name": "events_to_remove",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {}
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": "events_to_remove"
+                        }
                     },
                     "overwrite_events": {
                         "name": "overwrite_events",
@@ -4752,9 +4754,6 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": [
-                                "events1"
-                            ],
                             "d960b844-0e61-4c0a-a583-65fa1d716377": [
                                 "artifact_events"
                             ]
@@ -5314,6 +5313,26 @@
                     }
                 },
                 "outputs": {
+                    "filtered_artifact_events": {
+                        "name": "filtered_artifact_events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": [
+                                "events1"
+                            ]
+                        }
+                    },
+                    "events_to_remove": {
+                        "name": "events_to_remove",
+                        "value": [],
+                        "sub_plugs": {},
+                        "connections": {
+                            "11d7f510-1e1b-454b-9634-1b595a591f14": [
+                                "events_to_remove"
+                            ]
+                        }
+                    },
                     "channel_exclusion_events": {
                         "name": "channel_exclusion_events",
                         "value": "",
@@ -5327,7 +5346,7 @@
                 },
                 "module": "CEAMSModules.ArtifactDetails",
                 "identifier": "d960b844-0e61-4c0a-a583-65fa1d716377",
-                "activation_state": "deactivated",
+                "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
                 },

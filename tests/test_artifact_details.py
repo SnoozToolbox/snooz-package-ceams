@@ -465,7 +465,7 @@ class GraphIntegrationTests(unittest.TestCase):
             with self.subTest(enabled=enabled):
                 process = deepcopy(TOOL)
                 for node in process['process_params']['nodes']:
-                    if node['identifier'] in (DETAILS_ID, CYCLES_ID):
+                    if node['identifier'] == CYCLES_ID:
                         node['activation_state'] = 'activated' if enabled else 'deactivated'
                 with patch.object(PSGReaderManager, '_init_readers'):
                     graph, _ = ProcessWorkerMixin._init_graph(worker, process)
@@ -478,12 +478,25 @@ class GraphIntegrationTests(unittest.TestCase):
                 splitter = next(node for node in graph.nodes
                                 if node.identifier == '42772d40-9212-42e0-a80f-d71d6188618d')
                 splitter.outputs['splitted_events'].value = artifacts
-                expected = artifacts
-                if enabled:
-                    details = next(node for node in graph.nodes if node.identifier == DETAILS_ID)
-                    new_events = events((LABEL, LABEL, 0, 10, 'C3'))
-                    details.outputs['channel_exclusion_events'].value = new_events
-                    expected = pd.concat([artifacts, new_events], ignore_index=True)
+                details = next(node for node in graph.nodes if node.identifier == DETAILS_ID)
+                inputs = {name: plug.value for name, plug in details.inputs.items()}
+                with tempfile.TemporaryDirectory() as folder:
+                    if enabled:
+                        inputs.update(
+                            subject_info={'filename': 'sample', 'id1': '', 'id2': ''},
+                            signals=[signal('C4', [1] * 10, fs=1)], events=events(),
+                            stages_cycles=events(('stage', '2', 0, 10, '')),
+                            detection_periods=events(('stage', 'run_det', 0, 10, '')),
+                            sleep_cycle_param=CYCLES, artifact_parameters={},
+                            cohort_filename=str(Path(folder) / 'cohort.tsv'),
+                            channel_exclusion={'enabled': True, 'cycles': ''},
+                        )
+                    for name, value in details.compute(**inputs).items():
+                        details.outputs[name].value = value
+                    if not enabled:
+                        self.assertEqual(list(Path(folder).iterdir()), [])
+                expected = events((LABEL, LABEL, 0, 10, 'C4')) if enabled else artifacts
+                self.assertEqual(writer.inputs['events_to_remove'].value, [('art', 'noise')] if enabled else [])
                 result = combiner.compute(**{name: plug.value for name, plug in combiner.inputs.items()})
                 combiner.outputs['events'].value = result['events']
                 pd.testing.assert_frame_equal(writer.inputs['new_events'].value, expected, check_dtype=False)
@@ -560,7 +573,8 @@ class GraphIntegrationTests(unittest.TestCase):
         writer = next(node for node in NODES.values() if node['cls'] == 'PSGWriter')
         self.assertEqual(writer['inputs']['new_events']['connections'], {combine_id: 'events'})
         self.assertEqual(NODES[combine_id]['inputs']['events1']['connections'],
-                         NODES[DETAILS_ID]['inputs']['artifact_events']['connections'])
+                         {DETAILS_ID: 'filtered_artifact_events'})
+        self.assertEqual(writer['inputs']['events_to_remove']['connections'], {DETAILS_ID: 'events_to_remove'})
 
     def test_reset_preserves_unmasked_filtered_eeg(self):
         reset_id = 'e58f1d51-195c-40a7-93bc-549321ecf3fd'
@@ -656,14 +670,15 @@ class ChannelExclusionTests(unittest.TestCase):
         )
         self.existing = events((LABEL, LABEL, 0, 100, 'C6'))
 
-    def run_exclusion(self, settings, path):
+    def run_exclusion(self, settings, path, *, export=False, mask=True):
         return self.node.compute(
-            recording_path='', subject_info={'filename': 'sample', 'id1': '', 'id2': ''},
+            recording_path=str(path.with_name('sample.edf')), subject_info={'filename': 'sample', 'id1': '', 'id2': ''},
             signals=self.signals, artifact_events=self.artifacts, stages_cycles=self.stages_cycles,
             detection_periods=events(('stage', 'run_det', 0, 100, '')),
-            events=self.existing, excluded_groups=LABEL, excluded_names=LABEL,
+            events=self.existing, excluded_groups=LABEL if mask else '', excluded_names=LABEL if mask else '',
             report_constants={'N_CYCLES': 3, 'N_HOURS': 1}, sleep_cycle_param=CYCLES,
-            artifact_parameters={}, cohort_filename=str(path), export_artifacts=False,
+            artifact_parameters={'artifact_output_new_event_group': 'art', 'artifact_output_new_event_name': 'noise'},
+            cohort_filename=str(path), export_artifacts=export,
             channel_exclusion=settings,
         )
 
@@ -681,7 +696,9 @@ class ChannelExclusionTests(unittest.TestCase):
             self.assertTrue(pd.isna(cohort.loc['C6', 'total_N2_artifact_percent']))
             self.assertEqual(cohort.loc['C4', 'cyc2_N2_artifact_percent'], 20)
             self.assertEqual(cohort.loc['C5', 'cyc3_N2_artifact_percent'], 20)
-            self.assertEqual(cohort['channel_excluded'].tolist(), [True, True, True, False])
+            self.assertEqual(cohort['channel_excluded'].iloc[:3].tolist(), [True] * 3)
+            self.assertTrue(pd.isna(cohort.loc['C6', 'channel_excluded']))
+            self.assertEqual(cohort['channel_previously_excluded'].tolist(), [False, False, False, True])
             self.assertEqual(cohort.loc['C3', 'channel_exclusion_threshold_percent'], 10)
             self.assertEqual(cohort.loc['C3', 'channel_exclusion_stages'], 'N2')
             self.assertEqual(cohort.loc['C3', 'channel_exclusion_cycles'], '2, 3')
@@ -692,6 +709,72 @@ class ChannelExclusionTests(unittest.TestCase):
             self.assertTrue(disabled['channel_exclusion_events'].empty)
             appended = pd.read_csv(path, sep='\t', keep_default_na=False)
             self.assertEqual(appended['channel_excluded'].tolist()[4:], [''] * 4)
+
+    def test_filter_after_cohort_statistics_and_reevaluate_previous_marker(self):
+        self.signals = [signal(channel, [1] * 100, fs=1) for channel in ('T6', 'C3')]
+        self.artifacts = events(('art', 'noise', 0, 10, 'T6'), ('art', 'noise', 20, 1, 'C3'))
+        self.existing = events((LABEL, LABEL, 0, 100, 'C3'), ('art', 'noise', 2, 1, 'C9'))
+        combiner = EventCombine(graph=None)
+        combiner._cache_manager = Mock()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            detail_path = path.parent / 'artifacts_characteristics' / 'sample_artifacts.tsv'
+            for enabled in (False, True):
+                result = self.run_exclusion({'enabled': enabled, 'cycles': ''}, path, export=True, mask=False)
+                details = pd.read_csv(detail_path, sep='\t')
+                self.assertEqual(details['channel'].tolist(), ['C3'] if enabled else ['T6', 'C3'])
+            cohort = pd.read_csv(path, sep='\t')
+            for column in ('total_N2_artifact_percent', 'mean_duration_sec', 'mean_amp_rms_uV'):
+                self.assertEqual(cohort[column].tolist()[:2], cohort[column].tolist()[2:])
+            self.assertEqual(cohort['channel_previously_excluded'].tolist(), [False, True] * 2)
+            combined = combiner.compute(result['filtered_artifact_events'], '', result['channel_exclusion_events'], '',
+                                        '', '', 'append', '', '', '')['events']
+            self.assertEqual(combined.loc[combined.group == 'art', 'channels'].tolist(), ['C9', 'C3'])
+            self.assertEqual(combined.loc[combined.group == LABEL, 'channels'].tolist(), ['C3', 'T6'])
+            self.assertEqual(result['events_to_remove'], [])
+            self.existing = combined
+            repeated = self.run_exclusion({'enabled': True, 'cycles': ''}, path, export=True, mask=False)
+            self.assertFalse((repeated['channel_exclusion_events']['group'] == LABEL).any())
+            self.assertEqual(pd.read_csv(detail_path, sep='\t')['channel'].tolist(), ['C3'])
+
+    def test_masked_channel_without_detections_preserves_other_channels(self):
+        self.existing = events((LABEL, LABEL, 0, 100, 'C6'), ('art', 'noise', 20, 1, 'C6'),
+                               ('art', 'noise', 5, 1, 'C3'))
+        self.artifacts = events()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            result = self.run_exclusion({'enabled': True, 'cycles': ''}, path)
+            cohort = pd.read_csv(path, sep='\t').set_index('chan_label')
+            self.assertTrue(pd.isna(cohort.loc['C6', 'channel_excluded']))
+            self.assertTrue(cohort.loc['C6', 'channel_previously_excluded'])
+            self.assertFalse(cohort.loc['C3', 'channel_excluded'])
+            self.assertEqual(result['filtered_artifact_events']['channels'].tolist(), ['C3'])
+            self.assertTrue(result['channel_exclusion_events'].empty)
+            self.assertEqual(result['events_to_remove'], [])
+
+    def test_all_excluded_replaces_stale_artifacts_and_writes_empty_details(self):
+        self.signals = [signal('T6', [1] * 100, fs=1)]
+        self.artifacts = events(('art', 'noise', 0, 10, 'T6'))
+        self.existing = events(('art', 'noise', 20, 2, 'T6'))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            result = self.run_exclusion({'enabled': True, 'cycles': ''}, path, export=True)
+            details = pd.read_csv(path.parent / 'artifacts_characteristics' / 'sample_artifacts.tsv', sep='\t')
+            self.assertTrue(details.empty)
+            self.assertIn('channel', details)
+        combiner = EventCombine(graph=None)
+        combiner._cache_manager = Mock()
+        batch = combiner.compute(result['filtered_artifact_events'], '', result['channel_exclusion_events'], '',
+                                 '', '', 'append', '', '', '')['events']
+        pd.testing.assert_frame_equal(batch, events((LABEL, LABEL, 0, 100, 'T6')), check_dtype=False)
+        with patch.object(sys.modules[PSGWriter.__module__], 'PSGReaderManager') as manager:
+            writer = PSGWriter(graph=None)
+        writer._cache_manager = Mock()
+        manager.return_value.open_file.return_value = (True, None)
+        writer.compute('sample.edf', 'sample.edf', None, batch, result['events_to_remove'], True, False)
+        manager.return_value.remove_events_by_name.assert_any_call('noise', 'art')
+        manager.return_value.add_event.assert_called_once_with(
+            group=LABEL, name=LABEL, channels='T6', start_sec=0, duration_sec=100, montage_index=-1)
 
     def test_decision_ignores_unselected_stages_and_subthreshold_percentages(self):
         self.stages_cycles = events(('stage', '2', 0, 50, ''), ('stage', '3', 50, 50, ''))
@@ -781,19 +864,19 @@ class ChannelExclusionTests(unittest.TestCase):
             )
         self.assertTrue(result['channel_exclusion_events'].empty)
 
-    def test_existing_full_annotations_are_not_duplicated(self):
+    def test_reserved_marker_identifies_previous_exclusion_regardless_of_duration(self):
         cohort = pd.DataFrame([
             {'chan_label': 'C3', 'total_N2_artifact_percent': 20},
             {'chan_label': 'C4', 'total_N2_artifact_percent': 20},
         ])
-        previous = events((LABEL, LABEL, 0, 100, 'C3'), (LABEL, LABEL, 0, 20, 'C4'))
+        previous = events((LABEL, LABEL, 0, 20, 'C3'), ('art', 'art_snooz_set1_NREM', 0, 100, 'C4'))
         result = make_events(cohort, self.signals, previous,
-                             {'threshold': 10, 'stages': ['N2']}, [])
-        pd.testing.assert_frame_equal(result.iloc[:2].reset_index(drop=True), previous, check_dtype=False)
-        self.assertEqual(result['channels'].tolist(), ['C3', 'C4', 'C4'])
-        self.assertEqual(result.iloc[-1]['duration_sec'], 100)
+                             {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
+        self.assertEqual(result['channels'].tolist(), ['C3', 'C4'])
+        self.assertEqual(cohort['channel_previously_excluded'].tolist(), [True, False])
+        self.assertEqual(result['duration_sec'].tolist(), [20, 100])
         repeated = make_events(cohort, self.signals, result,
-                               {'threshold': 10, 'stages': ['N2']}, [])
+                               {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
         self.assertTrue(repeated.empty)
 
 
@@ -820,7 +903,7 @@ class ExclusionWriterTests(unittest.TestCase):
         c4 = signal('C4', [1] * 100, fs=1)
         c4.montage_index = 4
         cohort = pd.DataFrame([{'chan_label': 'C4', 'total_N2_artifact_percent': 20}])
-        exclusions = make_events(cohort, [c4], previous, {'threshold': 10, 'stages': ['N2']}, [])
+        exclusions = make_events(cohort, [c4], previous, {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
         combiner = EventCombine(graph=None)
         combiner._cache_manager = Mock()
         combined = combiner.compute(events(('art', 'noise', 0, 1, 'C4')), '', exclusions, '',
@@ -1165,7 +1248,7 @@ class OutputFilesTests(unittest.TestCase):
         self.assertEqual(self.bus.nodes[DETAILS_ID]['activation_state'], 'activated')
         self.step._view.checkBox_artifact_file.setChecked(False)
         self.step.on_apply_settings()
-        self.assertEqual(self.bus.nodes[DETAILS_ID]['activation_state'], 'deactivated')
+        self.assertEqual(self.bus.nodes[DETAILS_ID]['activation_state'], 'activated')
         self.assertEqual(self.bus.nodes[CYCLES_ID]['activation_state'], 'deactivated')
         self.step._view.checkBox_cohort_file.setChecked(True)
         self.step._view.cohort_lineedit.setText('restored.tsv')

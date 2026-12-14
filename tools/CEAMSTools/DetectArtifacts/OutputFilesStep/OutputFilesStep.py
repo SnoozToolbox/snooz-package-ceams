@@ -216,5 +216,4 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
                     raise RuntimeError(f'The group and name {LABEL} are reserved for channel exclusions.')
         if enabled:
             self._pub_sub_manager.publish(self, f'{DETAILS_ID}.artifact_parameters', repr(self._parameters))
-        for identifier in (DETAILS_ID, CYCLES_ID):
-            self._pub_sub_manager.publish(self, f'{identifier}.activation_state_change', state)
+        self._pub_sub_manager.publish(self, f'{CYCLES_ID}.activation_state_change', state)

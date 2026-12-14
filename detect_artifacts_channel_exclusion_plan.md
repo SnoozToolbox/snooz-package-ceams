@@ -1,8 +1,8 @@
 # DetectArtifacts — Plan d’exclusion automatique des canaux EEG
 
-**Statut : proposition du 14 décembre 2026.** Les changements décrits ci-dessous
-restent à implémenter et à valider. Ce document distingue le comportement
-observé du comportement souhaité.
+**Statut : intégré localement le 14 décembre 2026.** Le cas original reste à confirmer
+sur une copie anonymisée. Pour les nouvelles analyses, choisir un nouveau
+TSV de cohorte : son en-tête inclut désormais `channel_previously_excluded`.
 
 ## Problème observé
 
@@ -11,13 +11,13 @@ indique `channel_excluded = True`. Les artéfacts individuels de T6 apparaissent
 encore dans le rapport détaillé et dans les annotations. L’annotation
 `art_snooz_channel` n’a pas été retrouvée lors de la consultation du fichier.
 
-Le graphe actuel ajoute les exclusions aux détections individuelles avec
+Le graphe initial ajoutait les exclusions aux détections individuelles avec
 `EventCombine` en mode `append`. Cela explique la présence des artéfacts
 individuels, mais **pas l’absence apparente de l’annotation d’exclusion**.
 Les tests avec un gestionnaire de fichiers simulé ne suffisent pas à confirmer
 la persistance de cette annotation après réouverture d’un EDF.
 
-## Comportement proposé
+## Comportement retenu
 
 Quand *Automatically exclude* est activé, calculer les statistiques **avant**
 de filtrer les sorties. Un canal satisfait au critère si le pourcentage
@@ -45,15 +45,15 @@ ne doit pas empêcher une réévaluation : l’utilisateur choisit de les appliq
 en sélectionnant `art_snooz_channel` dans *Non valid events*. La suppression
 d’une exclusion antérieure reste une action manuelle dans *Edit Annotations*.
 
-Proposition pour distinguer l’historique de la décision courante :
+Deux colonnes distinguent l’historique de la décision courante :
 
-- `channel_previously_excluded` (nouvelle colonne) : `True` si les annotations
-  d’exclusion présentes à l’entrée couvrent déjà tout le canal, sinon `False`.
+- `channel_previously_excluded` : `True` si le canal porte déjà le marqueur
+  réservé `art_snooz_channel` (groupe et nom), quelle que soit sa durée.
+  Les artéfacts individuels ne comptent pas comme des exclusions de canal.
   Calculer cet état avant d’ajouter les nouvelles annotations.
 - `channel_excluded` (colonne existante) : `True` si le critère est atteint,
   `False` s’il a pu être évalué sans être atteint, vide si l’option est
-  désactivée **ou si aucune période retenue n’est analysable**. Ce dernier
-  cas est un changement proposé par rapport au `False` actuel.
+  désactivée **ou si aucune période retenue n’est analysable**.
 
 Exemple fictif pour T6, seuil de 10 %, stade N2, cycles 1 et 2 :
 
@@ -64,10 +64,26 @@ Exemple fictif pour T6, seuil de 10 %, stade N2, cycles 1 et 2 :
 | Réévaluation sans appliquer le marqueur, seuil non atteint dans les cycles ni au total | `True` | 1 000 s | 4 % | `False` |
 
 Dans le dernier cas, `False` décrit la nouvelle analyse et ne révoque pas
-l’annotation antérieure. Avant intégration, confirmer si les artéfacts
-individuels de cette réévaluation doivent être écrits malgré le marqueur conservé.
+l’annotation antérieure. Les artéfacts individuels de cette réévaluation
+sont écrits dans le détail et les annotations malgré le marqueur conservé.
 
-## Modifications à réaliser
+## Mise en œuvre
+
+Dans [DetectArtifacts.json](./tools/CEAMSTools/DetectArtifacts/DetectArtifacts.json),
+`EventsSplitter` alimente `ArtifactDetails`, qui expose trois sorties explicites :
+
+- `filtered_artifact_events` et `channel_exclusion_events` alimentent les
+  deux entrées de `EventCombine` en mode `append`.
+- `events_to_remove` alimente directement `PSGWriter` pour les couples
+  groupe/nom qui disparaissent complètement après filtrage.
+
+Les deux modules génériques restent inchangés. Sans rapport, `ArtifactDetails`
+reste actif et transmet directement les détections, sans calculer de statistiques.
+Seul le calcul des cycles est alors désactivé. Les processus de développement
+créés avant le changement de graphe doivent être recréés. Les anciens espaces
+de travail restent associés à leurs versions de paquets respectives.
+
+## Plan de référence
 
 1. **Reproduire le cas EDF.** Suivre le marqueur depuis la sortie de
    [ArtifactDetails](./modules/CEAMSModules/ArtifactDetails/ArtifactDetails.py)
@@ -83,11 +99,9 @@ individuels de cette réévaluation doivent être écrits malgré le marqueur co
    après le calcul complet de la cohorte. Préserver les colonnes et écrire
    l’en-tête même si toutes les détections sont retirées.
 4. **Adapter le flux d’annotations** dans [DetectArtifacts.json](./tools/CEAMSTools/DetectArtifacts/DetectArtifacts.json).
-   Le premier flux de `EventCombine` reçoit actuellement les détections non
-   filtrées. Transmettre uniquement les détections retenues et les marqueurs
+   Transmettre uniquement les détections retenues et les marqueurs
    nécessaires, sans modifier le comportement général de `append`. Préserver
-   le chemin sans rapports lorsque `ArtifactDetails` est désactivé. Vérifier
-   également les processus sauvegardés avec l’ancien graphe.
+   le chemin sans rapports.
 5. **Gérer le remplacement des anciennes détections.** `PSGWriter` remplace
    les couples groupe/nom présents dans les nouveaux événements. Si tous les
    artéfacts d’un couple disparaissent après filtrage, traiter explicitement
@@ -101,17 +115,27 @@ individuels de cette réévaluation doivent être écrits malgré le marqueur co
 
 ## Validation prévue
 
-Compléter [les tests existants](./tests/test_artifact_details.py) et effectuer
-un essai sur une copie anonymisée d’un EDF, jamais sur l’original.
+Les [tests automatisés](./tests/test_artifact_details.py) sont complétés par
+un essai sur EDF synthétique. Les deux écritures suivies de réouvertures ont
+donné un seul `art_snooz_channel` sur T6, de 0 à 100 s. Pour un EDF, le
+lecteur Snooz enregistre les annotations dans le fichier associé `.tsv`
+ou `.txt`, avec le suffixe `@@T6` sur le nom avant relecture.
 
-- [ ] Vérifier 9,9 %, 10 % et 10,1 %, un dépassement limité à un cycle
+- [x] Vérifier 9,9 %, 10 % et 10,1 %, un dépassement limité à un cycle
       sélectionné, un stade non sélectionné et une sélection de cycles vide.
-- [ ] Comparer la cohorte avant et après filtrage : mêmes statistiques pour
+- [x] Comparer la cohorte avant et après filtrage : mêmes statistiques pour
       T6 et les canaux conservés, y compris les mesures d’amplitude et de durée.
-- [ ] Vérifier que T6 disparaît du détail et qu’un seul marqueur complet est
+- [x] Vérifier que T6 disparaît du détail et qu’un seul marqueur complet est
       relu pour T6, sans artéfact individuel résiduel de la détection.
-- [ ] Tester tous les canaux exclus, aucun canal exclu, l’option désactivée
+- [x] Tester tous les canaux exclus, aucun canal exclu, l’option désactivée
       et les rapports désactivés.
-- [ ] Réexécuter avec et sans sélection du marqueur dans *Non valid events*.
+- [x] Réexécuter avec et sans sélection du marqueur dans *Non valid events*.
       Vérifier l’absence de doublons, la distinction entre zéro et absence
       de données et la conservation des annotations non concernées.
+- [ ] Confirmer le résultat sur une copie anonymisée de l’enregistrement
+      d’origine et de son fichier d’annotations, jamais sur les originaux.
+- [ ] Valider manuellement DetectArtifacts sur une copie anonymisée d’un
+      **enregistrement Natus comportant des discontinuités**. Vérifier que
+      les interruptions ne comptent pas dans le temps analysé et qu’après
+      réouverture, une seule annotation `art_snooz_channel` couvre le canal
+      exclu du début du premier segment à la fin du dernier.
