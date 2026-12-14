@@ -38,6 +38,8 @@ When you are asked to design or change a page:
    - the widgets you added or removed;
    - what still has to be checked in Snooz.
 
+When you change the code of a module, give its errors their "What to do" (see [Errors of a module](#errors-of-a-module)).
+
 ## Where the look comes from
 
 The forms only **mark** their widgets, with a frame shape or a `variant` dynamic property. Everything else comes from the Snooz toolbox:
@@ -272,6 +274,24 @@ A page of lists (files, events, channels, reports):
   [1] Feinberg, I., &amp; Floyd, T. C. (1979). Systematic trends across the night in human sleep cycles. <i>Psychophysiology</i>, <i>16</i>(3), 283–291. <a href="https://doi.org/10.1111/j.1469-8986.1979.tb02991.x">https://doi.org/10.1111/j.1469-8986.1979.tb02991.x</a>
   ```
 
+## Errors of a module
+
+A module stops a run with a `NodeRuntimeException` (a problem with a file, the run goes on with the next file) or a `NodeInputException` (a wrong input). Snooz shows its message in the window at the end of the run, the log and the file list, each time with "What to do".
+
+- **A hint for each error a user can meet.** The hint is the "What to do" of the error, written next to its message where the cause is known.
+
+  ```python
+  raise NodeRuntimeException(self.identifier, "files",
+      f"PSGReader file not found:{filename}",
+      hint="Check that the file was not moved, renamed or deleted after it was added to the tool, "
+           "and that its drive is connected.")
+  ```
+
+- **In the same change.** When you edit a module, give the hints of its errors and raise its version as usual. Every module gets its hints over time.
+- **What the user does.** The step, the tool or the file to check, the program to close, in one or two short sentences. The hint does not repeat the message. Names from the interface are in quotation marks, as on the pages.
+- **No hint when the cause is not known**, and none for the checks a user cannot meet (an input of the wrong type, a setting the page already checks). Snooz then gives a general hint when the message matches a common problem (a file open in another program, a missing file), or none.
+- **Snooz version.** The argument `hint` exists in the versions of Snooz after 1.1.0. With an older Snooz, a module that uses it stops with a Python error. A package made from the template that uses it needs one of these versions.
+
 ## Things not to do
 
 - No style sheet, color, palette, font family or HTML color in a form.
@@ -331,6 +351,7 @@ A page of lists (files, events, channels, reports):
 - Python files generated with pyside6-uic 6.8.2, fonts checked.
 - Checked in Snooz: light and dark themes, about 1300 px, 1500 px and maximized, no text cut.
 - Existing tool or module: same saved workspaces before and after, input widgets, button groups and tooltips kept, version raised.
+- Module edited: each error a user can meet has its hint, when its cause is known.
 
 ## XML of the building blocks
 

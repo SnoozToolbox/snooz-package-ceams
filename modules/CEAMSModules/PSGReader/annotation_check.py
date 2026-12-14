@@ -468,6 +468,23 @@ def not_added_reason(filename):
     return "could not open file"
 
 
+def unreadable_annotation_action(filename):
+    """ What to do when the EDF reader cannot open a recording whose .edf file is readable: the problem is
+        then its annotation file. For the error of PSGReader and PSGWriter at "Run" (the hint of the error).
+    """
+    annotation_file = annotation_file_of(filename)
+    if annotation_file is None:
+        return None
+    issue = annotation_format_issue(annotation_file)
+    if issue is not None:
+        return issue['action']
+    name = os.path.basename(annotation_file)
+    if _has_no_event(annotation_file):
+        return f"{name} has its header but no event. Delete it to open the recording without annotations."
+    return (f"Check {name} with “Validate Snooz Annotation File” (Preprocessing). If it shows no problem, use "
+            "“Report this problem” in the log window (“Help > Logs”) to send us the log.")
+
+
 def _has_no_event(annotation_file):
     """ True when the annotation file has its header line and no line of event. """
     try:

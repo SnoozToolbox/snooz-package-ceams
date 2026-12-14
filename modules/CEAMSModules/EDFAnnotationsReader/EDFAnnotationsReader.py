@@ -114,44 +114,54 @@ class EDFAnnotationsReader(SciNode):
         # Check if the file exist
         if(not os.path.isfile(annot_filename)):
             raise NodeRuntimeException(self.identifier, "annot_files", \
-                f"EDFAnnotationsReader file not found:{annot_filename}")
+                f"EDFAnnotationsReader file not found:{annot_filename}",
+                hint="Check that the annotation file was not moved, renamed or deleted after it was chosen, "
+                     "and that its drive is connected.")
         if(not os.path.isfile(psg_filename)):
             raise NodeRuntimeException(self.identifier, "psg_files", \
-                f"EDFAnnotationsReader file not found:{psg_filename}")
+                f"EDFAnnotationsReader file not found:{psg_filename}",
+                hint="Check that the PSG file was not moved, renamed or deleted after it was chosen, "
+                     "and that its drive is connected.")
 
 
         #--------------------------------------------------------------------
         # Read the header (including the annotations) of the annotations file
         #--------------------------------------------------------------------
-        try : 
+        try :
             edf_header = pyedflib.highlevel.read_edf_header(annot_filename)
-            if 'annotations' not in edf_header:
-                raise NodeRuntimeException(self.identifier, "annot_files", \
-                    f"The EDF Annotations signal is not found in {annot_filename}")
-            else:
-                edf_annotations = edf_header['annotations']
-                if len(edf_annotations)==0:
-                    raise NodeRuntimeException(self.identifier, "annot_files", \
-                        f"The EDF Annotations signal is empty in {annot_filename}")
-                else:
-                    # Read the start time of the annotations file
-                    annot_startdate = edf_header['startdate']
-                    # Convert the list of annotations in a dataframe
-                    annot_df = pd.DataFrame(data=edf_annotations, columns=['start_sec', 'duration_sec', 'description'])
-        except : 
+        except Exception:
             raise NodeRuntimeException(self.identifier, "annot_files", \
-                f"Error reading the header of the edf file:{annot_filename}")
+                f"Error reading the header of the edf file:{annot_filename}",
+                hint="Check that the annotation file opens in an EDF viewer, such as EDFbrowser. If it does "
+                     "not, export it again as EDF+ from the software that scored the recording.")
+        # The checks of the annotations are out of the "try", so that their own message is shown
+        no_annotation_hint = ("Check that this file is the EDF+ file with the annotations of the recording, "
+            "chosen in “Annotation files”, and not its PSG file. Annotations saved in a text file are imported "
+            "with “Import Annotations from Text”.")
+        if 'annotations' not in edf_header:
+            raise NodeRuntimeException(self.identifier, "annot_files", \
+                f"The EDF Annotations signal is not found in {annot_filename}", hint=no_annotation_hint)
+        edf_annotations = edf_header['annotations']
+        if len(edf_annotations)==0:
+            raise NodeRuntimeException(self.identifier, "annot_files", \
+                f"The EDF Annotations signal is empty in {annot_filename}", hint=no_annotation_hint)
+        # Read the start time of the annotations file
+        annot_startdate = edf_header['startdate']
+        # Convert the list of annotations in a dataframe
+        annot_df = pd.DataFrame(data=edf_annotations, columns=['start_sec', 'duration_sec', 'description'])
 
         #--------------------------------------------------------------------
         # Read the header of the psg file
         #--------------------------------------------------------------------
-        try : 
+        try :
             psg_header = pyedflib.highlevel.read_edf_header(psg_filename)
             # Read the start time of the psg file
             psg_start_time = psg_header['startdate']
-        except : 
-            raise NodeRuntimeException(self.identifier, "annot_files", \
-                f"Error reading the header of the edf file:{annot_filename}")
+        except Exception:
+            raise NodeRuntimeException(self.identifier, "psg_files", \
+                f"Error reading the header of the edf file:{psg_filename}",
+                hint="Check that the PSG file opens in an EDF viewer, such as EDFbrowser. If it does not, "
+                     "export the recording again as EDF from the software that recorded it.")
 
         #--------------------------------------------------------------------
         # Offset the annotations to match the start time of the psg file
@@ -228,7 +238,10 @@ class EDFAnnotationsReader(SciNode):
                 self.EPOCH_LEN_S = 30
             else:
                 raise NodeRuntimeException(self.identifier, "annot_files", \
-                    f"Error in the duration of the sleep stage: {unique_duration}")
+                    f"Error in the duration of the sleep stage: {unique_duration}",
+                    hint="Export the sleep stages again from the scoring software in epochs of 20 or 30 s, or "
+                         "import them with “Import Sleep Stage Text Vector”. Sleep stages of different lengths "
+                         "are cut in epochs of 20 or 30 s only.")
             # Accumulate all the short events (no modification)
             sleep_stage_out = sleep_stage_ori[(duration_sec <= unique_duration[0])]
 

@@ -109,8 +109,13 @@ class {{module_class}}(SciNode):
 
         #
         # Raise the runtime exception
+        # Give each error that a user can meet its hint, the "What to do" shown with the message
+        # in the window at the end of the run, the log and the file list. Write it where the cause
+        # is known, and leave it out otherwise (see "Errors of a module" in ui_design_guideline.md).
+        # The argument hint needs a version of Snooz after 1.1.0.
         # raise NodeRuntimeException(self.identifier, "files", \
-        #        f"Some file could not be open.")
+        #        f"Some file could not be open.", \
+        #        hint="Close the file if it is open in another program, then run the tool again.")
 
         #
         #
