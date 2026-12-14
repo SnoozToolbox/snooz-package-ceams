@@ -40,10 +40,25 @@ ne pas filtrer les détections ni créer de nouvelle exclusion.
 
 ## Exécutions successives
 
-Conserver les exclusions existantes sans les dupliquer. Leur présence seule
-ne doit pas empêcher une réévaluation : l’utilisateur choisit de les appliquer
-en sélectionnant `art_snooz_channel` dans *Non valid events*. La suppression
-d’une exclusion antérieure reste une action manuelle dans *Edit Annotations*.
+**`channel_previously_excluded = True` ne signifie pas que le canal a été
+écarté de l’analyse en cours.** DetectArtifacts lit toutes les annotations
+du fichier, y compris celles que l’utilisateur n’a pas sélectionnées dans
+*Non valid events*. Il peut ainsi signaler et préserver les exclusions
+antérieures sans créer de doublons.
+
+La sélection dans *Non valid events* détermine quelles annotations servent
+à retirer des périodes de l’analyse, et non quelles annotations sont lues :
+
+- **Marqueur sélectionné** : les périodes couvertes par `art_snooz_channel`
+  sont retirées de l’analyse. Si le marqueur couvre tout le signal, il ne
+  reste aucune donnée pour prendre une nouvelle décision.
+- **Marqueur non sélectionné** : le marqueur ne retire aucune période.
+  Le canal est réévalué sur les données disponibles. Si l’exclusion automatique
+  est activée, le canal peut atteindre de nouveau le seuil indépendamment
+  du marqueur existant.
+
+Désélectionner le marqueur ne le supprime pas du fichier. Pour le supprimer,
+utiliser *Edit Annotations*.
 
 Deux colonnes distinguent l’historique de la décision courante :
 
@@ -57,11 +72,16 @@ Deux colonnes distinguent l’historique de la décision courante :
 
 Exemple fictif pour T6, seuil de 10 %, stade N2, cycles 1 et 2 :
 
-| Exécution | Exclusion préalable | Temps analysé en N2 | Artéfacts en N2 | Décision courante |
+| Exécution | `channel_previously_excluded` | Temps analysé en N2 | Artéfacts en N2 | `channel_excluded` |
 |---|---|---|---|---|
 | Première détection | `False` | 1 000 s | 23 % | `True` |
 | Nouvelle détection avec le marqueur sélectionné comme non valide | `True` | 0 s | vide | vide |
+| Réévaluation sans appliquer le marqueur, seuil atteint de nouveau | `True` | 1 000 s | 23 % | `True` |
 | Réévaluation sans appliquer le marqueur, seuil non atteint dans les cycles ni au total | `True` | 1 000 s | 4 % | `False` |
+
+Lorsque les deux colonnes valent `True`, le premier `True` décrit le fichier
+avant l’analyse et le second indique que les statistiques de cette analyse
+justifient à nouveau l’exclusion. Aucun marqueur supplémentaire n’est créé.
 
 Dans le dernier cas, `False` décrit la nouvelle analyse et ne révoque pas
 l’annotation antérieure. Les artéfacts individuels de cette réévaluation
