@@ -62,35 +62,34 @@ def validate_cycles(cycles, max_cycles):
 
 
 def make_events(cohort, signals, existing_events, settings, cycles):
-    """Return new exclusions together with all existing annotations of their label.
+    """Record decisions in the cohort and return new and existing exclusions.
 
     With no new exclusion, return an empty frame so PSGWriter leaves the
     existing annotations untouched.
     """
+    periods = ['total', *(f'cyc{cycle}' for cycle in cycles)]
+    columns = [f'{period}_{stage}_artifact_percent'
+               for stage in settings['stages'] for period in periods]
+    cohort['channel_excluded'] = cohort[columns].ge(settings['threshold']).any(axis=1)
     rows = []
     previous = existing_events[(existing_events['group'] == LABEL) & (existing_events['name'] == LABEL)]
-    for row in cohort.itertuples(index=False):
-        values = [getattr(row, f'{period}_{stage}_artifact_percent')
-                  for stage in settings['stages']
-                  for period in ['total', *(f'cyc{cycle}' for cycle in cycles)]]
-        if not any(pd.notna(value) and value >= settings['threshold'] for value in values):
-            continue
-        segments = [signal for signal in signals if signal.channel == row.chan_label]
+    for channel in cohort.loc[cohort['channel_excluded'], 'chan_label']:
+        segments = [signal for signal in signals if signal.channel == channel]
         start = min(float(signal.start_time) for signal in segments)
         end = max(float(signal.start_time) + len(signal.samples) / signal.sample_rate for signal in segments)
         if not math.isfinite(start) or not math.isfinite(end) or end <= start:
-            raise ValueError(f'Invalid signal coverage for {row.chan_label}.')
+            raise ValueError(f'Invalid signal coverage for {channel}.')
         existing = []
         for event in previous.itertuples(index=False):
             channels = event.channels.split(',') if isinstance(event.channels, str) else []
-            if row.chan_label in (channel.strip() for channel in channels):
+            if channel in (name.strip() for name in channels):
                 event_start = float(event.start_sec)
                 event_end = event_start + float(event.duration_sec)
                 if not math.isfinite(event_start) or not math.isfinite(event_end) or event_end <= event_start:
-                    raise ValueError(f'Invalid existing channel exclusion on {row.chan_label}.')
+                    raise ValueError(f'Invalid existing channel exclusion on {channel}.')
                 existing.append((event_start, event_end))
         if _subtract([(start, end)], _union(existing)):
-            rows.append((LABEL, LABEL, start, end - start, row.chan_label))
+            rows.append((LABEL, LABEL, start, end - start, channel))
     if not rows:
         return pd.DataFrame(columns=EVENT_COLUMNS)
     return pd.concat([previous, pd.DataFrame(rows, columns=EVENT_COLUMNS)],

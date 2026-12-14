@@ -681,11 +681,32 @@ class ChannelExclusionTests(unittest.TestCase):
             self.assertTrue(pd.isna(cohort.loc['C6', 'total_N2_artifact_percent']))
             self.assertEqual(cohort.loc['C4', 'cyc2_N2_artifact_percent'], 20)
             self.assertEqual(cohort.loc['C5', 'cyc3_N2_artifact_percent'], 20)
+            self.assertEqual(cohort['channel_excluded'].tolist(), [True, True, True, False])
+            self.assertEqual(cohort.loc['C3', 'channel_exclusion_threshold_percent'], 10)
+            self.assertEqual(cohort.loc['C3', 'channel_exclusion_stages'], 'N2')
             self.assertEqual(cohort.loc['C3', 'channel_exclusion_cycles'], '2, 3')
             info = pd.read_csv(path.with_name('cohort_info.tsv'), sep='\t').set_index('column')
             self.assertIn('threshold', info.loc['channel_exclusion_threshold_percent', 'description'])
-            self.run_exclusion({**settings, 'enabled': False}, path)
-            self.assertEqual(len(pd.read_csv(path, sep='\t')), 8)
+            self.assertIn('Blank when disabled', info.loc['channel_excluded', 'description'])
+            disabled = self.run_exclusion({**settings, 'enabled': False}, path)
+            self.assertTrue(disabled['channel_exclusion_events'].empty)
+            appended = pd.read_csv(path, sep='\t', keep_default_na=False)
+            self.assertEqual(appended['channel_excluded'].tolist()[4:], [''] * 4)
+
+    def test_decision_ignores_unselected_stages_and_subthreshold_percentages(self):
+        self.stages_cycles = events(('stage', '2', 0, 50, ''), ('stage', '3', 50, 50, ''))
+        self.signals = [signal(channel, [1] * 2000, fs=20) for channel in ('C3', 'C4')]
+        self.artifacts = events(('art', 'noise', 0, 4.95, 'C3'), ('art', 'noise', 50, 5, 'C4'))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'cohort.tsv'
+            settings = {'enabled': True, 'stages': ['N2'], 'cycles': ''}
+            result = self.run_exclusion(settings, path)
+            self.assertTrue(result['channel_exclusion_events'].empty)
+            result = self.run_exclusion({**settings, 'stages': ['N2', 'N3']}, path)
+            cohort = pd.read_csv(path, sep='\t')
+            self.assertAlmostEqual(cohort.loc[0, 'total_N2_artifact_percent'], 9.9)
+            self.assertEqual(cohort['channel_excluded'].tolist(), [False, False, False, True])
+            self.assertEqual(result['channel_exclusion_events']['channels'].tolist(), ['C6', 'C4'])
 
     def test_empty_cycles_uses_totals_and_exact_threshold(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -807,6 +828,7 @@ class ExclusionWriterTests(unittest.TestCase):
         writer.compute(
             'sample.edf', 'sample.edf', [c4], combined, [], True, False,
         )
+        manager.save_file.assert_called_once()
         self.assertEqual([event['channels'] for event in existing if event['group'] == LABEL],
                          ['C3', 'C9', 'C4'])
         self.assertEqual([(event['channels'], event['duration_sec']) for event in existing
@@ -1111,9 +1133,7 @@ class OutputFilesTests(unittest.TestCase):
             hours_step.spinBox_cycles.setValue(2)
             self.assertTrue(self.step.on_validate_settings())
             self.assertEqual(
-                ast.literal_eval(
-                    self.bus.nodes[DETAILS_ID]['inputs']['report_constants']['value']
-                )['N_CYCLES'], 6,
+                self.bus.nodes[DETAILS_ID]['inputs']['report_constants']['value']['N_CYCLES'], 6,
             )
         finally:
             hours_step.close()

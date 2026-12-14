@@ -87,7 +87,9 @@ class ArtifactDetails(SciNode):
             when no new exclusions are needed.
         The cohort TSV contains one row per selected EEG
         channel, with analyzed and artifact durations and percentages by stage,
-        cycle and clock hour, plus event-level summary measures. Overlapping
+        cycle and clock hour, plus event-level summary measures. The
+        channel_excluded column reports the current automatic decision,
+        not prior annotations, and is blank when disabled. Overlapping
         artifact time is counted once in the duration and percentage statistics.
         Individual TSV files contain one row per artifact segment and channel,
         including duration, peak-to-peak amplitude, RMS amplitude and RMS times
@@ -215,7 +217,7 @@ class ArtifactDetails(SciNode):
             except (TypeError, ValueError) as error:
                 self._input_error('stages_cycles', f"Cannot compute artifact quality statistics: {error}")
             cohort_rows.append({
-                **general, 'chan_label': channel,
+                **general, 'chan_label': channel, 'channel_excluded': pd.NA,
                 'chan_fs': channel_signals[channel][0].sample_rate,
                 **quality,
                 'mean_duration_sec': channel_events['duration_sec'].mean(),
