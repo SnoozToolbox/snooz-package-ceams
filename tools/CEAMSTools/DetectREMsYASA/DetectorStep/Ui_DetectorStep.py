@@ -501,7 +501,7 @@ class Ui_DetectorStep(object):
         self.label_19.setText(QCoreApplication.translate("DetectorStep", u"REM events", None))
         self.label_15.setText(QCoreApplication.translate("DetectorStep", u"Group", None))
         self.label_9.setText(QCoreApplication.translate("DetectorStep", u"Name", None))
-        self.label_20.setText(QCoreApplication.translate("DetectorStep", u"The group and name of the REM events added to the accessory file.", None))
+        self.label_20.setText(QCoreApplication.translate("DetectorStep", u"The group and name of the REM events added to the annotation file.", None))
         self.label.setText(QCoreApplication.translate("DetectorStep", u"Detection criteria", None))
 #if QT_CONFIG(tooltip)
         self.label_8.setToolTip(QCoreApplication.translate("DetectorStep", u"Minimum and maximum amplitude of the peak of the REMs.", None))

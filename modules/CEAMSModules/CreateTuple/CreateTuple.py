@@ -86,9 +86,6 @@ class CreateTuple(SciNode):
         Tuple = (First, Second)
 
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module creates a tuple.")
-
         return {
             'Tuple': Tuple
         }

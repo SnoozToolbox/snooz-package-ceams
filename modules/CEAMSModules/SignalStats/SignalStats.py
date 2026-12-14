@@ -118,9 +118,6 @@ class SignalStats(SciNode):
         # cache['this_is_a_key'] = 42
         # self._cache_manager.write_mem_cache(self.identifier, cache)
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module does nothing.")
-
         return {
             'stats': {
                 'mean': mean,

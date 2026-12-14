@@ -6,7 +6,7 @@
     "item_author": "",
     "item_description": "",
     "tool_params": {
-        "tool_version": "2.7.2",
+        "tool_version": "2.7.3",
         "tool_label": "Report Sleep Cycle",
         "tool_category": "2-Processing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Cycle Delimiter",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "SleepCycleDoc",
                 "show_index": false
             },

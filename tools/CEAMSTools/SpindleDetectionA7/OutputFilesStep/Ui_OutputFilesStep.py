@@ -251,7 +251,7 @@ class Ui_OutputFilesStep(object):
         OutputFilesStep.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("OutputFilesStep", u"Output Files", None))
         self.subtitle_label.setText(QCoreApplication.translate("OutputFilesStep", u"Choose the characteristics of the spindles to export.", None))
-        self.events_info_label.setText(QCoreApplication.translate("OutputFilesStep", u"<b>Spindle events</b><br/>They are added to the accessory file (.tsv, .sts or .ent) as [group, name, start_sec, duration_sec, channels].", None))
+        self.events_info_label.setText(QCoreApplication.translate("OutputFilesStep", u"<b>Spindle events</b><br/>They are added to the annotation file (.tsv, .sts or .ent) as [group, name, start_sec, duration_sec, channels].", None))
         self.checkBox_cohort_file.setText(QCoreApplication.translate("OutputFilesStep", u"Detailed report for the cohort", None))
         self.cohort_file_label.setText(QCoreApplication.translate("OutputFilesStep", u"Filename", None))
         self.cohort_lineedit.setPlaceholderText(QCoreApplication.translate("OutputFilesStep", u"Select a .tsv file", None))
