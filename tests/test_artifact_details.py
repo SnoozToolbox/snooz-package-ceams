@@ -19,7 +19,7 @@ from commons.NodeInputException import NodeInputException
 from commons.NodeRuntimeException import NodeRuntimeException
 from CEAMSModules.AliasSignals import AliasSignals
 from CEAMSModules.ArtifactDetails import ArtifactDetails, ArtifactDetailsSettingsView
-from CEAMSModules.ArtifactDetails.ChannelExclusion import LABEL, make_events
+from CEAMSModules.ArtifactDetails.ChannelExclusion import CHANNEL_EXCLUSION_LABEL, make_events
 from CEAMSModules.FilterSignal import FilterSignal
 from CEAMSModules.EventCombine import EventCombine
 from CEAMSModules.PSGReader.SignalModel import SignalModel
@@ -495,7 +495,7 @@ class GraphIntegrationTests(unittest.TestCase):
                         details.outputs[name].value = value
                     if not enabled:
                         self.assertEqual(list(Path(folder).iterdir()), [])
-                expected = events((LABEL, LABEL, 0, 10, 'C4')) if enabled else artifacts
+                expected = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 10, 'C4')) if enabled else artifacts
                 self.assertEqual(writer.inputs['events_to_remove'].value, [('art', 'noise')] if enabled else [])
                 result = combiner.compute(**{name: plug.value for name, plug in combiner.inputs.items()})
                 combiner.outputs['events'].value = result['events']
@@ -668,14 +668,17 @@ class ChannelExclusionTests(unittest.TestCase):
             ('art', 'noise', 0, 10, 'C3'), ('art', 'noise', 20, 2, 'C4'),
             ('art', 'noise', 30, 2, 'C5'),
         )
-        self.existing = events((LABEL, LABEL, 0, 100, 'C6'))
+        self.existing = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C6'))
 
-    def run_exclusion(self, settings, path, *, export=False, mask=True):
+    def run_exclusion(self, settings, path, *, export=False, mask=True,
+                      excluded_groups=None, excluded_names=None):
         return self.node.compute(
             recording_path=str(path.with_name('sample.edf')), subject_info={'filename': 'sample', 'id1': '', 'id2': ''},
             signals=self.signals, artifact_events=self.artifacts, stages_cycles=self.stages_cycles,
             detection_periods=events(('stage', 'run_det', 0, 100, '')),
-            events=self.existing, excluded_groups=LABEL if mask else '', excluded_names=LABEL if mask else '',
+            events=self.existing,
+            excluded_groups=excluded_groups if excluded_groups is not None else (CHANNEL_EXCLUSION_LABEL if mask else ''),
+            excluded_names=excluded_names if excluded_names is not None else (CHANNEL_EXCLUSION_LABEL if mask else ''),
             report_constants={'N_CYCLES': 3, 'N_HOURS': 1}, sleep_cycle_param=CYCLES,
             artifact_parameters={'artifact_output_new_event_group': 'art', 'artifact_output_new_event_name': 'noise'},
             cohort_filename=str(path), export_artifacts=export,
@@ -713,7 +716,8 @@ class ChannelExclusionTests(unittest.TestCase):
     def test_filter_after_cohort_statistics_and_reevaluate_previous_marker(self):
         self.signals = [signal(channel, [1] * 100, fs=1) for channel in ('T6', 'C3')]
         self.artifacts = events(('art', 'noise', 0, 10, 'T6'), ('art', 'noise', 20, 1, 'C3'))
-        self.existing = events((LABEL, LABEL, 0, 100, 'C3'), ('art', 'noise', 2, 1, 'C9'))
+        self.existing = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C3'), (CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C9'),
+                               ('art', 'noise', 2, 1, 'C9'))
         combiner = EventCombine(graph=None)
         combiner._cache_manager = Mock()
         with tempfile.TemporaryDirectory() as folder:
@@ -730,15 +734,59 @@ class ChannelExclusionTests(unittest.TestCase):
             combined = combiner.compute(result['filtered_artifact_events'], '', result['channel_exclusion_events'], '',
                                         '', '', 'append', '', '', '')['events']
             self.assertEqual(combined.loc[combined.group == 'art', 'channels'].tolist(), ['C9', 'C3'])
-            self.assertEqual(combined.loc[combined.group == LABEL, 'channels'].tolist(), ['C3', 'T6'])
+            self.assertEqual(combined.loc[combined.group == CHANNEL_EXCLUSION_LABEL, 'channels'].tolist(), ['C9', 'T6'])
             self.assertEqual(result['events_to_remove'], [])
             self.existing = combined
             repeated = self.run_exclusion({'enabled': True, 'cycles': ''}, path, export=True, mask=False)
-            self.assertFalse((repeated['channel_exclusion_events']['group'] == LABEL).any())
+            self.assertFalse((repeated['channel_exclusion_events']['group'] == CHANNEL_EXCLUSION_LABEL).any())
             self.assertEqual(pd.read_csv(detail_path, sep='\t')['channel'].tolist(), ['C3'])
 
+    def test_reevaluated_last_exclusion_is_removed_by_writer(self):
+        self.signals = [signal('C3', [1] * 100, fs=1)]
+        self.artifacts = events(('art', 'noise', 0, 1, 'C3'))
+        self.existing = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C3'))
+        with tempfile.TemporaryDirectory() as folder:
+            result = self.run_exclusion({'enabled': True, 'cycles': ''}, Path(folder) / 'cohort.tsv',
+                                        mask=False)
+        self.assertTrue(result['channel_exclusion_events'].empty)
+        self.assertEqual(result['events_to_remove'], [(CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL)])
+        self.assertEqual(result['filtered_artifact_events']['channels'].tolist(), ['C3'])
+        with patch.object(sys.modules[PSGWriter.__module__], 'PSGReaderManager') as manager_class:
+            writer = PSGWriter(graph=None)
+        manager = manager_class.return_value
+        manager.open_file.return_value = (True, None)
+        manager.add_event.return_value = True
+        writer._cache_manager = Mock()
+        writer.compute('sample.edf', 'sample.edf', self.signals, result['filtered_artifact_events'],
+                       result['events_to_remove'], True, False)
+        manager.remove_events_by_name.assert_any_call(CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL)
+
+    def test_selected_partial_exclusion_is_not_removed(self):
+        self.signals = [signal('C6', [1] * 100, fs=1)]
+        self.artifacts = events()
+        self.existing = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 20, 'C6'))
+        for groups, names in ((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL), (CHANNEL_EXCLUSION_LABEL, ''), ('', CHANNEL_EXCLUSION_LABEL)):
+            with self.subTest(groups=groups, names=names), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'cohort.tsv'
+                result = self.run_exclusion({'enabled': True, 'cycles': ''}, path,
+                                            excluded_groups=groups, excluded_names=names)
+                cohort = pd.read_csv(path, sep='\t')
+                self.assertFalse(cohort.loc[0, 'channel_excluded'])
+                self.assertTrue(result['channel_exclusion_events'].empty)
+                self.assertEqual(result['events_to_remove'], [])
+
+    def test_unevaluable_or_disabled_exclusion_is_preserved(self):
+        self.signals = [signal('C6', [1] * 100, fs=1)]
+        self.artifacts = events()
+        for settings in ({'enabled': False, 'cycles': ''},
+                         {'enabled': True, 'stages': ['N3'], 'cycles': ''}):
+            with self.subTest(settings=settings), tempfile.TemporaryDirectory() as folder:
+                result = self.run_exclusion(settings, Path(folder) / 'cohort.tsv', mask=False)
+                self.assertTrue(result['channel_exclusion_events'].empty)
+                self.assertEqual(result['events_to_remove'], [])
+
     def test_masked_channel_without_detections_preserves_other_channels(self):
-        self.existing = events((LABEL, LABEL, 0, 100, 'C6'), ('art', 'noise', 20, 1, 'C6'),
+        self.existing = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C6'), ('art', 'noise', 20, 1, 'C6'),
                                ('art', 'noise', 5, 1, 'C3'))
         self.artifacts = events()
         with tempfile.TemporaryDirectory() as folder:
@@ -766,7 +814,7 @@ class ChannelExclusionTests(unittest.TestCase):
         combiner._cache_manager = Mock()
         batch = combiner.compute(result['filtered_artifact_events'], '', result['channel_exclusion_events'], '',
                                  '', '', 'append', '', '', '')['events']
-        pd.testing.assert_frame_equal(batch, events((LABEL, LABEL, 0, 100, 'T6')), check_dtype=False)
+        pd.testing.assert_frame_equal(batch, events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'T6')), check_dtype=False)
         with patch.object(sys.modules[PSGWriter.__module__], 'PSGReaderManager') as manager:
             writer = PSGWriter(graph=None)
         writer._cache_manager = Mock()
@@ -774,7 +822,7 @@ class ChannelExclusionTests(unittest.TestCase):
         writer.compute('sample.edf', 'sample.edf', None, batch, result['events_to_remove'], True, False)
         manager.return_value.remove_events_by_name.assert_any_call('noise', 'art')
         manager.return_value.add_event.assert_called_once_with(
-            group=LABEL, name=LABEL, channels='T6', start_sec=0, duration_sec=100, montage_index=-1)
+            group=CHANNEL_EXCLUSION_LABEL, name=CHANNEL_EXCLUSION_LABEL, channels='T6', start_sec=0, duration_sec=100, montage_index=-1)
 
     def test_decision_ignores_unselected_stages_and_subthreshold_percentages(self):
         self.stages_cycles = events(('stage', '2', 0, 50, ''), ('stage', '3', 50, 50, ''))
@@ -851,7 +899,7 @@ class ChannelExclusionTests(unittest.TestCase):
             )
 
     def test_artifact_label_cannot_replace_channel_exclusions(self):
-        self.artifacts = events((LABEL, LABEL, 0, 10, 'C3'))
+        self.artifacts = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 10, 'C3'))
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(NodeInputException, 'reserved'):
                 self.run_exclusion({'enabled': False}, Path(folder) / 'cohort.tsv')
@@ -869,18 +917,66 @@ class ChannelExclusionTests(unittest.TestCase):
             {'chan_label': 'C3', 'total_N2_artifact_percent': 20},
             {'chan_label': 'C4', 'total_N2_artifact_percent': 20},
         ])
-        previous = events((LABEL, LABEL, 0, 20, 'C3'), ('art', 'art_snooz_set1_NREM', 0, 100, 'C4'))
-        result = make_events(cohort, self.signals, previous,
-                             {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
+        previous = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 20, 'C3'), ('art', 'art_snooz_set1_NREM', 0, 100, 'C4'))
+        result, remove = make_events(cohort, self.signals, previous,
+                                     {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
+        self.assertFalse(remove)
         self.assertEqual(result['channels'].tolist(), ['C3', 'C4'])
         self.assertEqual(cohort['channel_previously_excluded'].tolist(), [True, False])
         self.assertEqual(result['duration_sec'].tolist(), [20, 100])
-        repeated = make_events(cohort, self.signals, result,
-                               {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
+        repeated, remove = make_events(cohort, self.signals, result,
+                                       {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
         self.assertTrue(repeated.empty)
+        self.assertFalse(remove)
 
 
 class ExclusionWriterTests(unittest.TestCase):
+    def test_edf_reinstatement_persists_with_and_without_other_exclusions(self):
+        import config
+        import pyedflib.highlevel
+        from CEAMSModules.PSGReader.PSGReaderManager import PSGReaderManager
+
+        platform = {'win32': 'windows', 'darwin': 'mac', 'linux': 'linux'}[sys.platform]
+        reader_path = (Path(config.__file__).resolve().parents[1] / 'resources' / platform /
+                       'extension' / 'PSGReader' / 'EdfReader.py')
+        spec = importlib.util.spec_from_file_location('test_edf_reader', reader_path)
+        reader_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reader_module)
+        with patch.object(PSGReaderManager, '_init_readers'):
+            writer = PSGWriter(graph=None)
+        writer._cache_manager = Mock()
+        manager = writer._psg_reader_manager
+        manager.extensions['edf'] = reader_module.EdfReader
+        c3 = signal('C3', [1] * 100, fs=1)
+        for keep_other in (False, True):
+            with self.subTest(keep_other=keep_other), tempfile.TemporaryDirectory() as folder:
+                filename = str(Path(folder) / 'sample.edf')
+                headers = pyedflib.highlevel.make_signal_headers(['C3', 'C9'], sample_frequency=1)
+                pyedflib.highlevel.write_edf(filename, [np.zeros(100), np.zeros(100)], headers)
+                initial = events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C3'))
+                if keep_other:
+                    initial = pd.concat([initial, events((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, 0, 100, 'C9'))], ignore_index=True)
+                writer.compute(filename, filename, [c3], initial, [], True, False)
+                self.assertTrue(manager.open_file(filename)[0])
+                previous = manager.get_events()
+                manager.close_file()
+                cohort = pd.DataFrame([{'chan_label': 'C3', 'total_N2_artifact_percent': 1}])
+                replacement, remove = make_events(
+                    cohort, [c3], previous, {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [],
+                )
+                writer.compute(filename, filename, [c3], replacement,
+                               [(CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL)] if remove else [], True, False)
+                self.assertTrue(manager.open_file(filename)[0])
+                saved = manager.get_events()
+                manager.close_file()
+                self.assertEqual(saved['channels'].tolist(), ['C9'] if keep_other else [])
+                if not keep_other:
+                    writer.compute(filename, filename, [c3], events(('art', 'noise', 0, 1, 'C3')),
+                                   [], True, False)
+                    self.assertTrue(manager.open_file(filename)[0])
+                    self.assertEqual(manager.get_events()['name'].tolist(), ['noise'])
+                    manager.close_file()
+
     def test_external_append_preserves_old_annotations_and_replaces_artifacts(self):
         with patch.object(sys.modules[PSGWriter.__module__], 'PSGReaderManager') as manager_class:
             writer = PSGWriter(graph=None)
@@ -889,8 +985,8 @@ class ExclusionWriterTests(unittest.TestCase):
         manager.add_event.return_value = True
         writer._cache_manager = Mock()
         existing = [
-            {'group': LABEL, 'name': LABEL, 'start_sec': 0, 'duration_sec': 100, 'channels': 'C3'},
-            {'group': LABEL, 'name': LABEL, 'start_sec': 0, 'duration_sec': 100, 'channels': 'C9'},
+            {'group': CHANNEL_EXCLUSION_LABEL, 'name': CHANNEL_EXCLUSION_LABEL, 'start_sec': 0, 'duration_sec': 100, 'channels': 'C3'},
+            {'group': CHANNEL_EXCLUSION_LABEL, 'name': CHANNEL_EXCLUSION_LABEL, 'start_sec': 0, 'duration_sec': 100, 'channels': 'C9'},
             {'group': 'art', 'name': 'noise', 'start_sec': 0, 'duration_sec': 1, 'channels': 'C3'},
         ]
         previous = events(*[tuple(event[column] for column in
@@ -903,7 +999,9 @@ class ExclusionWriterTests(unittest.TestCase):
         c4 = signal('C4', [1] * 100, fs=1)
         c4.montage_index = 4
         cohort = pd.DataFrame([{'chan_label': 'C4', 'total_N2_artifact_percent': 20}])
-        exclusions = make_events(cohort, [c4], previous, {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
+        exclusions, remove = make_events(cohort, [c4], previous,
+                                         {'enabled': True, 'threshold': 10, 'stages': ['N2']}, [])
+        self.assertFalse(remove)
         combiner = EventCombine(graph=None)
         combiner._cache_manager = Mock()
         combined = combiner.compute(events(('art', 'noise', 0, 1, 'C4')), '', exclusions, '',
@@ -912,12 +1010,12 @@ class ExclusionWriterTests(unittest.TestCase):
             'sample.edf', 'sample.edf', [c4], combined, [], True, False,
         )
         manager.save_file.assert_called_once()
-        self.assertEqual([event['channels'] for event in existing if event['group'] == LABEL],
+        self.assertEqual([event['channels'] for event in existing if event['group'] == CHANNEL_EXCLUSION_LABEL],
                          ['C3', 'C9', 'C4'])
         self.assertEqual([(event['channels'], event['duration_sec']) for event in existing
-                          if event['group'] == LABEL], [('C3', 100), ('C9', 100), ('C4', 100)])
+                          if event['group'] == CHANNEL_EXCLUSION_LABEL], [('C3', 100), ('C9', 100), ('C4', 100)])
         self.assertEqual({call.args for call in manager.remove_events_by_name.call_args_list},
-                         {('noise', 'art'), (LABEL, LABEL)})
+                         {('noise', 'art'), (CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL)})
         before = deepcopy(existing)
         manager.remove_events_by_name.reset_mock()
         writer.compute('sample.edf', 'sample.edf', [c4], events(), [], True, False)
@@ -1223,8 +1321,8 @@ class OutputFilesTests(unittest.TestCase):
 
     def test_reserved_exclusion_label_is_rejected_without_reports(self):
         inputs = self.bus.nodes[EVENT_OUTPUTS['artifact_output']]['inputs']
-        inputs['new_event_group']['value'] = LABEL
-        inputs['new_event_name']['value'] = LABEL
+        inputs['new_event_group']['value'] = CHANNEL_EXCLUSION_LABEL
+        inputs['new_event_name']['value'] = CHANNEL_EXCLUSION_LABEL
         with self.assertRaisesRegex(RuntimeError, 'reserved'):
             self.step.on_apply_settings()
 

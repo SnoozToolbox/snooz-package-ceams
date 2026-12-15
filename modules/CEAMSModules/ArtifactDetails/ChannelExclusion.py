@@ -5,10 +5,10 @@ import math
 
 import pandas as pd
 
-from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import STAGES
+from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import STAGES, _selected_events
 
 
-LABEL = 'art_snooz_channel'
+CHANNEL_EXCLUSION_LABEL = 'art_snooz_channel'
 DEFAULT_SETTINGS = {'enabled': False, 'threshold': 10.0, 'stages': ['N2'], 'cycles': '1, 2'}
 EVENT_COLUMNS = ['group', 'name', 'start_sec', 'duration_sec', 'channels']
 
@@ -61,17 +61,15 @@ def validate_cycles(cycles, max_cycles):
         )
 
 
-def make_events(cohort, signals, existing_events, settings, cycles):
-    """Record decisions in the cohort and return new and existing exclusions.
+def make_events(cohort, signals, existing_events, settings, cycles, excluded_groups='', excluded_names=''):
+    """Record decisions in cohort and prepare channel exclusions for PSGWriter.
 
-    With overwrite_events enabled, PSGWriter removes all existing annotations
-    on every channel matching each incoming group/name pair before writing
-    the new annotations. All channel exclusions share the art_snooz_channel
-    pair, so we must return existing markers alongside new ones to keep
-    previously excluded channels excluded, even those outside this analysis.
-
-    If there are no new exclusions, return an empty frame so PSGWriter
-    leaves the existing markers untouched.
+    Returns
+    -------
+    tuple[pandas.DataFrame, bool]
+        Exclusion annotations to write and whether to remove the exclusion
+        group/name pair explicitly. An empty DataFrame with False means no
+        changes; an empty DataFrame with True removes the last exclusions.
     """
     # If exclusion is enabled, determine which channels to exclude based on the threshold and cycles
     if settings['enabled']:
@@ -86,30 +84,48 @@ def make_events(cohort, signals, existing_events, settings, cycles):
         )
     else:
         cohort['channel_excluded'] = pd.Series(pd.NA, index=cohort.index, dtype='boolean')
-    previous = existing_events[(existing_events['group'] == LABEL) & (existing_events['name'] == LABEL)]
+    previous = existing_events[(existing_events['group'] == CHANNEL_EXCLUSION_LABEL) & (existing_events['name'] == CHANNEL_EXCLUSION_LABEL)]
     # The reserved marker denotes a full-channel exclusion regardless of its duration.
     excluded_channels = {
         name.strip() for channels in previous['channels'] if isinstance(channels, str)
         for name in channels.split(',')
     }
     cohort['channel_previously_excluded'] = cohort['chan_label'].isin(excluded_channels)
+    # All previous exclusions share one group/name pair; keep them if selected as invalid.
+    selected = not _selected_events(previous, excluded_groups, excluded_names).empty
+    recovered = set()
+    if not selected:
+        # Remove only exclusions reassessed below the threshold; missing decisions stay excluded.
+        recovered = set(cohort.loc[
+            cohort['channel_previously_excluded'] & cohort['channel_excluded'].eq(False).fillna(False),
+            'chan_label',
+        ])
+    # Keep previous exclusions that were selected as invalid, not evaluated, or
+    # reassessed with an artifact percentage at or above the threshold.
+    remaining = previous.loc[~previous['channels'].isin(recovered)]
+    removed = len(remaining) != len(previous)
     new_exclusions = cohort['channel_excluded'] & ~cohort['channel_previously_excluded']
     rows = []
     for channel in cohort.loc[new_exclusions, 'chan_label']:
-        # Define the signal length (including discontinuities)
+        # Define the signal length (including discontinuities)  
         segments = [signal for signal in signals if signal.channel == channel]
         start = min(float(signal.start_time) for signal in segments)
         end = max(float(signal.start_time) + len(signal.samples) / signal.sample_rate for signal in segments)
         if not math.isfinite(start) or not math.isfinite(end) or end <= start:
             raise ValueError(f'Invalid signal coverage for {channel}.')
-        rows.append((LABEL, LABEL, start, end - start, channel))
-    if not rows:
-        return pd.DataFrame(columns=EVENT_COLUMNS)
-    markers = pd.DataFrame(rows, columns=EVENT_COLUMNS)
-    if previous.empty:
-        return markers
-    return pd.concat([previous, markers], ignore_index=True).drop_duplicates(
+        rows.append((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL, start, end - start, channel))
+    if not rows and not removed:
+        return pd.DataFrame(columns=EVENT_COLUMNS), False
+    new_exclusion_events = pd.DataFrame(rows, columns=EVENT_COLUMNS)
+    # PSGWriter replaces the whole group/name pair, so return every exclusion to keep.
+    # If none remain, the flag requests explicit removal of the pair instead.
+    if remaining.empty:
+        return new_exclusion_events, removed and new_exclusion_events.empty
+    if new_exclusion_events.empty:
+        return remaining.copy(), False
+    replacement = pd.concat([remaining, new_exclusion_events], ignore_index=True).drop_duplicates(
         subset=EVENT_COLUMNS, ignore_index=True)
+    return replacement, False
 
 
 def prepare_replacements(artifacts, existing_events, cohort, excluded, parameters):
@@ -125,7 +141,7 @@ def prepare_replacements(artifacts, existing_events, cohort, excluded, parameter
     for (group, name), rows in existing_events.groupby(['group', 'name'], sort=False):
         if (group, name) in labels:
             replace = cohort['chan_label']
-        elif (group, name) == output and output != (LABEL, LABEL) and all(output):
+        elif (group, name) == output and output != (CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL) and all(output):
             if not rows['channels'].isin(excluded).any():
                 continue
             labels.add(output)

@@ -7,7 +7,7 @@ from qtpy import QtWidgets
 from commons.BaseStepView import BaseStepView
 from widgets.WarningDialog import WarningDialog
 from flowpipe.ActivationState import ActivationState
-from CEAMSModules.ArtifactDetails.ChannelExclusion import LABEL, parse_settings, validate_cycles
+from CEAMSModules.ArtifactDetails.ChannelExclusion import CHANNEL_EXCLUSION_LABEL, parse_settings, validate_cycles
 from CEAMSTools.DetectArtifacts.HoursCyclesStep.HoursCyclesStep import REPORT_CYCLE_LIMIT_TOPIC
 from CEAMSTools.DetectArtifacts.OutputFilesStep.Ui_ChannelExclusion import Ui_ChannelExclusion
 
@@ -208,12 +208,12 @@ class OutputFilesStep(BaseStepView, QtWidgets.QWidget):
         if missing:
             raise RuntimeError(f"Cannot collect artifact report parameters: {sorted(missing)}")
         for key, group in self._parameters.items():
-            if group == LABEL and key.endswith('event_group'):
+            if group == CHANNEL_EXCLUSION_LABEL and key.endswith('event_group'):
                 name_key = key[:-len('group')] + 'name'
                 names = [value for column, value in self._parameters.items()
                          if column == name_key or column.startswith(name_key + '_')]
-                if LABEL in names:
-                    raise RuntimeError(f'The group and name {LABEL} are reserved for channel exclusions.')
+                if CHANNEL_EXCLUSION_LABEL in names:
+                    raise RuntimeError(f'The group and name {CHANNEL_EXCLUSION_LABEL} are reserved for channel exclusions.')
         if enabled:
             self._pub_sub_manager.publish(self, f'{DETAILS_ID}.artifact_parameters', repr(self._parameters))
         self._pub_sub_manager.publish(self, f'{CYCLES_ID}.activation_state_change', state)

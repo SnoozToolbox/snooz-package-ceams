@@ -23,14 +23,15 @@ class Ui_ChannelExclusion(object):
     def setupUi(self, ChannelExclusion):
         if not ChannelExclusion.objectName():
             ChannelExclusion.setObjectName(u"ChannelExclusion")
+        ChannelExclusion.resize(526, 532)
         self.exclusion_container = QVBoxLayout(ChannelExclusion)
         self.exclusion_container.setSpacing(16)
         self.exclusion_container.setObjectName(u"exclusion_container")
         self.exclusion_container.setContentsMargins(0, 0, 0, 0)
         self.exclusion_card = QFrame(ChannelExclusion)
         self.exclusion_card.setObjectName(u"exclusion_card")
-        self.exclusion_card.setFrameShape(QFrame.StyledPanel)
-        self.exclusion_card.setFrameShadow(QFrame.Raised)
+        self.exclusion_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.exclusion_card.setFrameShadow(QFrame.Shadow.Raised)
         self.exclusion_layout = QVBoxLayout(self.exclusion_card)
         self.exclusion_layout.setSpacing(10)
         self.exclusion_layout.setObjectName(u"exclusion_layout")
@@ -181,7 +182,7 @@ class Ui_ChannelExclusion(object):
 
         self.annotation_writing_warning = QFrame(self.exclusion_settings)
         self.annotation_writing_warning.setObjectName(u"annotation_writing_warning")
-        self.annotation_writing_warning.setFrameShape(QFrame.NoFrame)
+        self.annotation_writing_warning.setFrameShape(QFrame.Shape.NoFrame)
         self.annotation_writing_warning.setProperty(u"variant", u"warning")
         self.annotation_writing_layout = QHBoxLayout(self.annotation_writing_warning)
         self.annotation_writing_layout.setObjectName(u"annotation_writing_layout")
@@ -247,7 +248,7 @@ class Ui_ChannelExclusion(object):
         self.cycles_lineEdit.setText(QCoreApplication.translate("ChannelExclusion", u"1, 2", None))
         self.cycles_help_label.setText(QCoreApplication.translate("ChannelExclusion", u"Enter cycle numbers separated by commas, up to the report limit set in Hours and Cycles. Leave blank to use only the total for each selected stage.", None))
         self.annotation_writing_help.setText(QCoreApplication.translate("ChannelExclusion", u"<b>Artifact annotations</b><br/>New artifact annotations replace existing annotations with the same group and name in each processed recording, on all channels, including those not selected. If no new annotations have that label, existing annotations are kept. Groups and names are configured in Detectors Settings or individual detector settings.", None))
-        self.excluded_annotation_help.setText(QCoreApplication.translate("ChannelExclusion", u"Excluded channels are marked with group and name art_snooz_channel. This label is reserved and cannot be used for artifact annotations. Existing excluded-channel annotations are kept. To remove them, use Edit Annotations. For a new detection, select them in Non valid events.", None))
+        self.excluded_annotation_help.setText(QCoreApplication.translate("ChannelExclusion", u"Excluded channels have group and name art_snooz_channel. This label is reserved and cannot be used for artifact annotations. Select these annotations in Non valid events to keep channels excluded. Leave them unselected to reassess channels: annotations are removed if the channel is below the exclusion threshold. To remove annotations manually, use Edit Snooz Annotations.", None))
         pass
     # retranslateUi
 

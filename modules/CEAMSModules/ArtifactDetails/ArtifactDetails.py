@@ -14,7 +14,7 @@ from commons.NodeRuntimeException import NodeRuntimeException
 from CEAMSModules.ArtifactDetails.ArtifactDetailsDoc import EVENT_DESCRIPTIONS, write_info_file
 from CEAMSModules.ArtifactDetails.ArtifactDetailsStats import compute_quality_stats
 from CEAMSModules.ArtifactDetails.ChannelExclusion import (
-    EVENT_COLUMNS, LABEL, make_events, parse_settings, prepare_replacements, validate_cycles,
+    EVENT_COLUMNS, CHANNEL_EXCLUSION_LABEL, make_events, parse_settings, prepare_replacements, validate_cycles,
 )
 from CEAMSModules.PSGReader import commons
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
@@ -292,8 +292,8 @@ class ArtifactDetails(SciNode):
         required = {'group', 'name', 'channels', 'start_sec', 'duration_sec'}
         if not isinstance(artifact_events, pd.DataFrame) or not required.issubset(artifact_events.columns):
             self._input_error('artifact_events', "Artifact events must contain group, name, channels, start_sec and duration_sec.")
-        if ((artifact_events['group'] == LABEL) & (artifact_events['name'] == LABEL)).any():
-            self._input_error('artifact_events', f'The group and name {LABEL} are reserved for channel exclusions.')
+        if ((artifact_events['group'] == CHANNEL_EXCLUSION_LABEL) & (artifact_events['name'] == CHANNEL_EXCLUSION_LABEL)).any():
+            self._input_error('artifact_events', f'The group and name {CHANNEL_EXCLUSION_LABEL} are reserved for channel exclusions.')
         for channel in artifact_events['channels']:
             if not isinstance(channel, str) or not channel.strip() or ',' in channel:
                 self._input_error('artifact_events', f"Each artifact must have exactly one channel: {channel!r}.")
@@ -345,7 +345,9 @@ class ArtifactDetails(SciNode):
             cycle_info, artifact_parameters,
         )
         try:
-            outputs['channel_exclusion_events'] = make_events(cohort, signals, events, exclusion, exclusion_cycles)
+            outputs['channel_exclusion_events'], remove_exclusions = make_events(
+                cohort, signals, events, exclusion, exclusion_cycles, excluded_groups, excluded_names,
+            )
         except (TypeError, ValueError) as error:
             self._input_error('channel_exclusion', str(error))
         if exclusion['enabled']:
@@ -356,6 +358,8 @@ class ArtifactDetails(SciNode):
                 outputs['filtered_artifact_events'], outputs['events_to_remove'] = prepare_replacements(
                     artifact_events, events, cohort, excluded, artifact_parameters,
                 )
+        if remove_exclusions:
+            outputs['events_to_remove'].append((CHANNEL_EXCLUSION_LABEL, CHANNEL_EXCLUSION_LABEL))
         try:
             if cohort_filename:
                 path = Path(cohort_filename)
