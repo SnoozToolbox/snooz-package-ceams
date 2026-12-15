@@ -133,6 +133,7 @@ class Ui_ChannelExclusion(object):
 
         self.stage_n2n3_checkBox = QCheckBox(self.exclusion_settings)
         self.stage_n2n3_checkBox.setObjectName(u"stage_n2n3_checkBox")
+        self.stage_n2n3_checkBox.setChecked(True)
 
         self.stages_layout.addWidget(self.stage_n2n3_checkBox)
 
