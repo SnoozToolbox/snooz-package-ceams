@@ -207,7 +207,10 @@
                     },
                     "report_constants": {
                         "name": "report_constants",
-                        "value": "{'N_CYCLES': 6, 'N_HOURS': 9}",
+                        "value": {
+                            "N_CYCLES": 6,
+                            "N_HOURS": 9
+                        },
                         "sub_plugs": {},
                         "connections": {}
                     },
@@ -236,17 +239,54 @@
                         "value": "False",
                         "sub_plugs": {},
                         "connections": {}
+                    },
+                    "channel_exclusion": {
+                        "name": "channel_exclusion",
+                        "value": "{'enabled': False, 'threshold': 10.0, 'stages': ['N2', 'N2N3'], 'cycles': '1, 2'}",
+                        "sub_plugs": {},
+                        "connections": {}
                     }
                 },
-                "outputs": {},
+                "outputs": {
+                    "filtered_artifact_events": {
+                        "name": "filtered_artifact_events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": [
+                                "events1"
+                            ]
+                        }
+                    },
+                    "events_to_remove": {
+                        "name": "events_to_remove",
+                        "value": [],
+                        "sub_plugs": {},
+                        "connections": {
+                            "11d7f510-1e1b-454b-9634-1b595a591f14": [
+                                "events_to_remove"
+                            ]
+                        }
+                    },
+                    "channel_exclusion_events": {
+                        "name": "channel_exclusion_events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": [
+                                "events2"
+                            ]
+                        }
+                    }
+                },
                 "module": "CEAMSModules.ArtifactDetails",
                 "identifier": "d960b844-0e61-4c0a-a583-65fa1d716377",
-                "activation_state": "deactivated",
+                "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
                 },
-                "pos_x": -0.9691202785306245,
-                "pos_y": -1590.4892562746843
+                "pos_x": 21.059240527088292,
+                "pos_y": -1600.279638854959
             },
             {
                 "cls": "SleepCyclesDelimiter",
@@ -698,9 +738,6 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "11d7f510-1e1b-454b-9634-1b595a591f14": [
-                                "new_events"
-                            ],
                             "d960b844-0e61-4c0a-a583-65fa1d716377": [
                                 "artifact_events"
                             ]
@@ -709,8 +746,8 @@
                 },
                 "module": "CEAMSModules.EventsSplitter",
                 "identifier": "42772d40-9212-42e0-a80f-d71d6188618d",
-                "pos_x": 1555.1999999999998,
-                "pos_y": -1005.5999999999999,
+                "pos_x": 1428.1325825671256,
+                "pos_y": -1018.12777354972,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
@@ -1818,14 +1855,16 @@
                         "value": "",
                         "sub_plugs": {},
                         "connections": {
-                            "42772d40-9212-42e0-a80f-d71d6188618d": "splitted_events"
+                            "9fc526c1-399b-4efb-82da-86bfb5f918eb": "events"
                         }
                     },
                     "events_to_remove": {
                         "name": "events_to_remove",
                         "value": "",
                         "sub_plugs": {},
-                        "connections": {}
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": "events_to_remove"
+                        }
                     },
                     "overwrite_events": {
                         "name": "overwrite_events",
@@ -1843,8 +1882,103 @@
                 "outputs": {},
                 "module": "CEAMSModules.PSGWriter",
                 "identifier": "11d7f510-1e1b-454b-9634-1b595a591f14",
-                "pos_x": 1800.0324558539064,
-                "pos_y": -1221.1173567625,
+                "pos_x": 2081.815331126351,
+                "pos_y": -1218.552276526468,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "EventCombine",
+                "name": "EventCombine",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Artifacts and channel exclusions",
+                "module_category": "",
+                "module_options": null,
+                "inputs": {
+                    "events1": {
+                        "name": "events1",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": "filtered_artifact_events"
+                        }
+                    },
+                    "event1_name": {
+                        "name": "event1_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "events2": {
+                        "name": "events2",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "d960b844-0e61-4c0a-a583-65fa1d716377": "channel_exclusion_events"
+                        }
+                    },
+                    "event2_name": {
+                        "name": "event2_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "channel1_name": {
+                        "name": "channel1_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "channel2_name": {
+                        "name": "channel2_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "behavior": {
+                        "name": "behavior",
+                        "value": "append",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "new_event_group": {
+                        "name": "new_event_group",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "new_event_name": {
+                        "name": "new_event_name",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "new_event_chan": {
+                        "name": "new_event_chan",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "events": {
+                        "name": "events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "11d7f510-1e1b-454b-9634-1b595a591f14": [
+                                "new_events"
+                            ]
+                        }
+                    }
+                },
+                "module": "CEAMSModules.EventCombine",
+                "identifier": "9fc526c1-399b-4efb-82da-86bfb5f918eb",
+                "pos_x": 1753.7032388543953,
+                "pos_y": -1499.7746063828454,
                 "activation_state": "activated",
                 "package": {
                     "package_name": "CEAMSModules"
