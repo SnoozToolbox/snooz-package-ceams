@@ -308,7 +308,7 @@ class Ui_SSWDSaveFiles(object):
         SSWDSaveFiles.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("SSWDSaveFiles", u"Output Files", None))
         self.subtitle_label.setText(QCoreApplication.translate("SSWDSaveFiles", u"Choose the characteristics of the slow waves to export.", None))
-        self.events_info_label.setText(QCoreApplication.translate("SSWDSaveFiles", u"<b>Slow wave events</b><br/>They are added to the accessory file (.tsv, .sts or .ent) of each PSG recording as [group, name, start_sec, duration_sec, channels].", None))
+        self.events_info_label.setText(QCoreApplication.translate("SSWDSaveFiles", u"<b>Slow wave events</b><br/>They are added to the annotation file (.tsv, .sts or .ent) of each PSG recording as [group, name, start_sec, duration_sec, channels].", None))
         self.checkBox_save_cohort.setText(QCoreApplication.translate("SSWDSaveFiles", u"Detailed report for the cohort", None))
         self.cohort_file_label.setText(QCoreApplication.translate("SSWDSaveFiles", u"Filename", None))
         self.lineEdit_cohort_report.setPlaceholderText(QCoreApplication.translate("SSWDSaveFiles", u"Select a .tsv file", None))

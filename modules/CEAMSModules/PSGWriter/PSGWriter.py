@@ -173,7 +173,8 @@ class PSGWriter(SciNode):
         if not is_opened:
             if error is None:
                 error = f"ERROR PSGWriter could not open file:{output_filename}"
-            raise NodeRuntimeException(self.identifier, "output_filename", error)
+            raise NodeRuntimeException(self.identifier, "output_filename", error,
+                hint=self._psg_reader_manager.open_error_hint(output_filename))
         
         # If there is new events
         if isinstance(new_events, pd.DataFrame):
@@ -255,7 +256,16 @@ class PSGWriter(SciNode):
         try: 
             self._psg_reader_manager.save_file()
         except Exception as e:
-            raise NodeRuntimeException(self.identifier, "files", f"PSGWriter cannot save signals or annotations for the file {output_filename}")
+            if isinstance(e, PermissionError):
+                hint = ("Close the recording and its annotation file if they are open in another program (Excel, "
+                        "a PSG viewer), check that the folder can be written, then run the tool again.")
+            elif isinstance(e, OSError):
+                hint = ("Check that the folder of the file can be written and that its drive has free space, then "
+                        "run the tool again.")
+            else:
+                hint = None
+            raise NodeRuntimeException(self.identifier, "files", f"PSGWriter cannot save signals or annotations for the file {output_filename}",
+                hint=hint) from e
         finally:
             self._psg_reader_manager.close_file()
 

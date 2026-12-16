@@ -6,7 +6,7 @@
     "item_author": "CEAMS",
     "item_description": "Tool to remove and rename annotations.",
     "tool_params": {
-        "tool_version": "2.4.2",
+        "tool_version": "2.4.3",
         "tool_label": "Edit Annotations",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Edit Snooz Annotations",
-                "description": "For details on editing Snooz annotations, click <strong>Read more!</strong> below.",
+                "description": "For details on editing Snooz annotations, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "AnnotIntroStep",
                 "show_index": false
             },
@@ -61,6 +61,10 @@
                     "file_selection_only": {
                         "value": "1",
                         "tooltip": "Set it to 1 if you only need to select a file and not its montages and channels."
+                    },
+                    "sleep_stages_needed": {
+                        "value": "0",
+                        "tooltip": "Set it to 0 if the tool does not need the sleep stages of the files, because it makes them or does not use them."
                     }
                 },
                 "inputs": {

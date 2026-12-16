@@ -280,7 +280,7 @@
                <item>
                 <widget class="QCheckBox" name="checkBox_writeEvts">
                  <property name="text">
-                  <string>Write the detected events in the accessory file</string>
+                  <string>Write the detected events in the annotation file</string>
                  </property>
                 </widget>
                </item>

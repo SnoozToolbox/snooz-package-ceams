@@ -66,7 +66,7 @@
            </font>
           </property>
           <property name="toolTip">
-           <string>Select one or more files (Ctrl or Shift key) to show their events.</string>
+           <string>Select one or more files (Ctrl or Shift key) to show only their events. With no file selected, the events of all the files are shown.</string>
           </property>
           <property name="text">
            <string>PSG files</string>
@@ -149,7 +149,7 @@
           <item>
            <widget class="QCheckBox" name="select_all_checkBox">
             <property name="toolTip">
-             <string>Checks the events shown for the selected files.</string>
+             <string>Checks the events shown.</string>
             </property>
             <property name="text">
              <string>Select All</string>

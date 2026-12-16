@@ -193,7 +193,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>The detected slow waves are added to the accessory file with this group and name.</string>
+                <string>The detected slow waves are added to the annotation file with this group and name.</string>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>

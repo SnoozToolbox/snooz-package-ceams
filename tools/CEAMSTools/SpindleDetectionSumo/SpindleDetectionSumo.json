@@ -9,12 +9,12 @@
         "tool_author": "",
         "tool_url": "",
         "tool_description": "Spindle detection using SUMO",
-        "tool_version": "2.13.3",
+        "tool_version": "2.13.4",
         "package_name": "CEAMSTools",
         "steps": [
             {
                 "name": "SUMO Detector",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "SpindleDetectionDoc",
                 "show_index": false,
                 "configs": {

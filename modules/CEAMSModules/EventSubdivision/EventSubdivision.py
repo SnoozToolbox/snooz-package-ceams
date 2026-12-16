@@ -103,11 +103,11 @@ class EventSubdivision(SciNode):
         """Raise a runtime error when no events match events_names for the current recording."""
         if len(duration_times) == 0 or len(df) == 0:
             recording_label = os.path.basename(filename) if isinstance(filename, str) and filename.strip() else "the current recording"
+            # Shown to the user as the reason why the file stopped (end of the run, log)
             err_message = (
-                f"No events matching events_names '{events_names}' were found for {recording_label}. "
-                f"Meaning no annotation file was provided for this recording."
+                f"No event named '{events_names}' was found for {recording_label}. "
+                f"The annotation file of this recording is missing, or it does not have these events."
             )
-            self._log_manager.log(self.identifier, err_message)
             raise NodeRuntimeException(self.identifier, "events_names", err_message)
     
     def compute(self, events,events_names,window_sec,n_window,filename=''):

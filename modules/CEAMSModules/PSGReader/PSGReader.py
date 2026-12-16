@@ -140,14 +140,17 @@ class PSGReader(SciNode):
         # Check if the file exist
         if(not os.path.isfile(filename)):
             raise NodeRuntimeException(self.identifier, "files", \
-                f"PSGReader file not found:{filename}")
+                f"PSGReader file not found:{filename}",
+                hint="Check that the file was not moved, renamed or deleted after it was added to the tool, "
+                     "and that its drive is connected.")
 
         # Try to open the file
         success, error = self._psg_reader_manager.open_file(filename)
         if not success:
             if error is None:
                 error = f"PSGReader could not open file:{filename}"
-            raise NodeRuntimeException(self.identifier, "files", error)
+            raise NodeRuntimeException(self.identifier, "files", error,
+                hint=self._psg_reader_manager.open_error_hint(filename))
         
         signals = []
         if selected_channels is not None:

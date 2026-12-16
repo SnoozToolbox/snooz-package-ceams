@@ -4,7 +4,7 @@ See the file LICENCE for full license details.
 """
 """
     DominoConverter
-    Class to convert DOMINO accessory files (ASCII) in one Snooz accessory tsv file.
+    Class to convert DOMINO annotation files (ASCII) in one Snooz .tsv annotation file.
 
     Format supported : "ASCII Export-ANALYSIS DATA- WITHOUT SLEEP PROFILE" 
 
@@ -58,7 +58,7 @@ DEBUG = False
 
 class DominoConverter(SciNode):
     """
-    To convert DOMINO accessory files (ASCII) in one Snooz accessory tsv file.
+    To convert DOMINO annotation files (ASCII) in one Snooz .tsv annotation file.
     Inputs:
         "folders": String of list of string
             List of folders to run through to convert all the supported ASCII files included.
@@ -103,7 +103,7 @@ class DominoConverter(SciNode):
     
     def compute(self, folders, log_filename):
         """
-        To convert DOMINO accessory files (ASCII) in one Snooz accessory tsv file.
+        To convert DOMINO annotation files (ASCII) in one Snooz .tsv annotation file.
         Inputs:
             "folders": String of list of string
                 List of folders to run through to convert all the supported ASCII files included.

@@ -218,6 +218,6 @@ class Ui_TextFileAssociation(object):
 #endif // QT_CONFIG(tooltip)
         self.checkBox_case_sensitive.setText(QCoreApplication.translate("TextFileAssociation", u"Filenames are case sensitive", None))
         self.textEdit.setText(QCoreApplication.translate("TextFileAssociation", u"For example, with the prefix annot_, the suffix _expert1 and the extension tsv, the text file of subject1.edf is annot_subject1_expert1.tsv.", None))
-        self.label_2_label.setText(QCoreApplication.translate("TextFileAssociation", u"<b>The text file must not have the name of the PSG file</b><br/>Otherwise Snooz reads it as the accessory file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.", None))
+        self.label_2_label.setText(QCoreApplication.translate("TextFileAssociation", u"<b>The text file must not have the name of the PSG file</b><br/>Otherwise Snooz reads it as the annotation file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.", None))
     # retranslateUi
 

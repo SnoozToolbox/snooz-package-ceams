@@ -193,7 +193,7 @@
                    <item row="0" column="0">
                     <widget class="QLabel" name="label_4">
                      <property name="toolTip">
-                      <string>The group of the artifact events of all the detectors in the accessory file. Use letters, digits, spaces, hyphens or underscores (64 at most).</string>
+                      <string>The group of the artifact events of all the detectors in the annotation file. Use letters, digits, spaces, hyphens or underscores (64 at most).</string>
                      </property>
                      <property name="text">
                       <string>Group</string>
@@ -225,7 +225,7 @@
                    <item row="1" column="0">
                     <widget class="QLabel" name="label_5">
                      <property name="toolTip">
-                      <string>The name of the artifact events of all the detectors in the accessory file. Use letters, digits, spaces, hyphens or underscores (64 at most).</string>
+                      <string>The name of the artifact events of all the detectors in the annotation file. Use letters, digits, spaces, hyphens or underscores (64 at most).</string>
                      </property>
                      <property name="text">
                       <string>Name</string>
