@@ -13,7 +13,7 @@
         "steps": [
             {
                 "name": "EEG Complexity",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "AnalyzeEEGComplexityDoc",
                 "show_index": false
             },
