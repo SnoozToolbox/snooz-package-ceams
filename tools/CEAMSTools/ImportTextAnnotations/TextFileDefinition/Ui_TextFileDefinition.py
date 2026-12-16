@@ -549,7 +549,7 @@ class Ui_TextFileDefinition(object):
     def retranslateUi(self, TextFileDefinition):
         TextFileDefinition.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("TextFileDefinition", u"Text File Format", None))
-        self.subtitle_label.setText(QCoreApplication.translate("TextFileDefinition", u"Describe the format of the text file. The default values read a text file written like a Snooz accessory file (.tsv).", None))
+        self.subtitle_label.setText(QCoreApplication.translate("TextFileDefinition", u"Describe the format of the text file. The default values read a text file written like a Snooz .tsv annotation file.", None))
         self.label_10.setText(QCoreApplication.translate("TextFileDefinition", u"Annotations reader", None))
         self.label_11.setText(QCoreApplication.translate("TextFileDefinition", u"Item separator", None))
 #if QT_CONFIG(tooltip)

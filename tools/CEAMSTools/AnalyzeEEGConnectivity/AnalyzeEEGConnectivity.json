@@ -9,12 +9,12 @@
         "tool_author": "Hanieh Bazreagrzadeh",
         "tool_url": "",
         "tool_description": "",
-        "tool_version": "2.7.2",
+        "tool_version": "2.7.3",
         "package_name": "CEAMSTools",
         "steps": [
             {
                 "name": "EEG Connectivity",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "AnalyzeEEGConnectivityDoc",
                 "show_index": false
             },

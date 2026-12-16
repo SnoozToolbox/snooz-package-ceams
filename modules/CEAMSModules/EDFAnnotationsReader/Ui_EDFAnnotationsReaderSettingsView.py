@@ -165,7 +165,7 @@ class Ui_EDFAnnotationsReaderSettingsView(object):
         self.annot_files_title_label.setText(QCoreApplication.translate("EDFAnnotationsReaderSettingsView", u"Annotation files", None))
         self.pushButton_choose.setText(QCoreApplication.translate("EDFAnnotationsReaderSettingsView", u"Choose files", None))
 #if QT_CONFIG(tooltip)
-        self.psg_files_title_label.setToolTip(QCoreApplication.translate("EDFAnnotationsReaderSettingsView", u"The PSG signal file (EDF or EDF+) of each annotation file, in the same order. It gives the start time of the recording; the annotations are added to its accessory file (.tsv).", None))
+        self.psg_files_title_label.setToolTip(QCoreApplication.translate("EDFAnnotationsReaderSettingsView", u"The PSG signal file (EDF or EDF+) of each annotation file, in the same order. It gives the start time of the recording; the annotations are added to its Snooz .tsv annotation file.", None))
 #endif // QT_CONFIG(tooltip)
         self.psg_files_title_label.setText(QCoreApplication.translate("EDFAnnotationsReaderSettingsView", u"PSG files", None))
         self.pushButton_choose_psg.setText(QCoreApplication.translate("EDFAnnotationsReaderSettingsView", u"Choose files", None))

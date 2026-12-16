@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Imports the annotations of EDF+ files (their "EDF Annotations" signal) into the Snooz accessory file (.tsv) of your PSG files.</string>
+             <string>Imports the annotations of EDF+ files (their "EDF Annotations" signal) into the Snooz .tsv annotation file of your PSG files.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -318,7 +318,7 @@
                <item row="1" column="1">
                 <widget class="QLabel" name="file_2_label">
                  <property name="text">
-                  <string>The signal file (EDF or EDF+) of each EDF+ file. The annotations are added to its Snooz accessory file (.tsv).</string>
+                  <string>The signal file (EDF or EDF+) of each EDF+ file. The annotations are added to its Snooz .tsv annotation file.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -389,7 +389,7 @@
           <item>
            <widget class="QLabel" name="about_import_label">
             <property name="text">
-             <string>The PSG signal file gives the start time of the recording: when the EDF+ file starts at another time, Snooz moves the annotations to align them with the PSG signal file. The imported annotations are added to the accessory file; the annotations already there with the same group and name are removed first. Sleep stages get the group stage, the other annotations the group EDF annotations, with their text as name.&lt;br/&gt;&lt;br/&gt;Each EDF+ file goes with one PSG file. To import the annotations of several EDF+ files into the same PSG file, run the tool once per EDF+ file.</string>
+             <string>The PSG signal file gives the start time of the recording: when the EDF+ file starts at another time, Snooz moves the annotations to align them with the PSG signal file. The imported annotations are added to the annotation file; the annotations already there with the same group and name are removed first. Sleep stages get the group stage, the other annotations the group EDF annotations, with their text as name.&lt;br/&gt;&lt;br/&gt;Each EDF+ file goes with one PSG file. To import the annotations of several EDF+ files into the same PSG file, run the tool once per EDF+ file.</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>

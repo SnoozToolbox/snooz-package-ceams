@@ -22,65 +22,51 @@ class EventsProxyModel(QtCore.QSortFilterProxyModel):
 
     # source_row – PySide.QtCore.int, source_parent – PySide.QtCore.QModelIndex
     def filterAcceptsRow(self, sourceRow, sourceParent):
-        if not self.filenames_filters:
-            return True
-        
         # index(int row, int column, const QModelIndex &parent = QModelIndex())
         source_model = self.sourceModel()
         index = source_model.index(sourceRow, 0, sourceParent) # string (filename, group, name)
         item = source_model.itemFromIndex(index)
-        
+
         # Only the file item has a data set to the complete path
-        # It is a file, so we display it only if it is selected
+        # It is a file, so we display it if it is selected, or if no file is selected
         if item.data():
-            return item.data() in self.filenames_filters
-        
+            return self._file_shown(item.data())
+
         # Extract the parent item to evaluate if it is a group or a name
         parent_item = item.parent()
         # Extract the grand parent item to evaluate if it is a name item
-        grand_parent = parent_item.parent()
-        
+        grand_parent = parent_item.parent() if parent_item is not None else None
+        # The search is not case sensitive, and an empty search shows all the events
+        pattern = self.group_name_search_pattern.lower() if self.group_name_search_pattern else None
 
         # If the parent item is a file item, we know that the item is a group item
         if parent_item is not None and parent_item.data():
-            if parent_item.data() in self.filenames_filters:
-                # If we filter for a pattern
-                if self.group_name_search_pattern is not None:
-                    # Display only if it matches the pattern
-                    if self.group_name_search_pattern in item.text():
-                        return True
-                    # A child item matches the pattern
-                    elif item.rowCount() > 0:
-                        for i_child in range(item.rowCount()):
-                            if self.group_name_search_pattern in item.child(i_child).text():
-                                return True
-                        return False
-                    else:
-                        return False
-                else:
-                    return True 
-            else:
+            if not self._file_shown(parent_item.data()):
                 return False
+            if pattern is None:
+                return True
+            # Display only if it matches the pattern, or if one of its names matches it
+            if pattern in item.text().lower():
+                return True
+            return any(pattern in item.child(i_child).text().lower() for i_child in range(item.rowCount()))
 
         # If the grand parent item is a file item, we know that the item is a name item
         if grand_parent is not None and grand_parent.data():
-            if grand_parent.data() in self.filenames_filters:
-                # If we filter for a pattern
-                if self.group_name_search_pattern is not None:
-                    # Display only if it matches the pattern
-                    if self.group_name_search_pattern in item.text():
-                        return True
-                    # Return True if the parent (group item) matches the pattern
-                    elif self.group_name_search_pattern in parent_item.text():
-                        return True
-                    else:
-                        return False
-                else:
-                    return True 
-            else:
+            if not self._file_shown(grand_parent.data()):
                 return False
+            if pattern is None:
+                return True
+            # Display only if it matches the pattern, or if its group (parent item) matches it
+            return pattern in item.text().lower() or pattern in parent_item.text().lower()
 
         return True
+
+
+    def _file_shown(self, filename):
+        """ True if the events of the file are shown: the file is selected in the list of files,
+            or no file is selected (the events of all the files are then shown and searched).
+        """
+        return not self.filenames_filters or filename in self.filenames_filters
 
 
     def set_filenames_filters(self, filenames):
@@ -103,18 +89,19 @@ class EventsProxyModel(QtCore.QSortFilterProxyModel):
         self._selection = value
 
     def count_checked_items_cohort(self):
+        """ Return the number of event names and groups checked, in all the files.
+            Each checked item is counted, so a name checked in 2 files counts 2.
+        """
         def count_checked_recursive(item):
             name_checked = 0
             group_checked = 0
             for row in range(item.rowCount()):
                 child = item.child(row)
                 if child.isCheckable() and (child.checkState() in (QtCore.Qt.Checked, QtCore.Qt.PartiallyChecked)):
-                    if not child.hasChildren() and (not child in childlist):
-                        name_checked += 1
-                        childlist.append(child.text())
-                    if child.hasChildren() and (not child in childlist):
+                    if child.hasChildren():
                         group_checked += 1
-                        childlist.append(child.text())
+                    else:
+                        name_checked += 1
                 # Recurse into deeper levels if needed
                 child_name_checked, child_group_checked = count_checked_recursive(child)
                 name_checked += child_name_checked
@@ -123,20 +110,16 @@ class EventsProxyModel(QtCore.QSortFilterProxyModel):
 
         total_name_checked = 0
         total_group_checked = 0
-        childlist = []
-        top_item_list = []
         model = self.sourceModel()
         if model is not None:
             for row in range(model.rowCount()):
                 top_item = model.item(row)
                 if top_item is not None:
                     if top_item.isCheckable() and (top_item.checkState() in (QtCore.Qt.Checked, QtCore.Qt.PartiallyChecked)):
-                        if not top_item.hasChildren() and (not top_item in top_item_list):
-                            total_name_checked += 1
-                            top_item_list.append(top_item.text())
-                        if top_item.hasChildren() and (not top_item in top_item_list):
+                        if top_item.hasChildren():
                             total_group_checked += 1
-                            top_item_list.append(top_item.text())
+                        else:
+                            total_name_checked += 1
                     top_item_total_name_checked, top_item_total_group_checked = count_checked_recursive(top_item)
                     total_name_checked += top_item_total_name_checked
                     total_group_checked += top_item_total_group_checked

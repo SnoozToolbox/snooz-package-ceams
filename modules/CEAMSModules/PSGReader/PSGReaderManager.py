@@ -13,6 +13,7 @@ import shutil
 
 import config
 from CEAMSModules.PSGReader.SignalModel import SignalModel
+from CEAMSModules.PSGReader.annotation_check import unreadable_annotation_action
 from . import commons
 
 """
@@ -135,6 +136,29 @@ class PSGReaderManager:
 
         self.current_filename = filename
         return True, None
+
+
+    def open_error_hint(self, filename):
+        """ What to do when open_file fails for this file, by format (the hint of the error of PSGReader
+            and PSGWriter). None for a format without a known cause.
+        """
+        extension = os.path.splitext(filename)[1].lower()
+        if extension == '.edf':
+            # The EDF reader reads the header of the .edf file, then the annotation file
+            import pyedflib
+            try:
+                pyedflib.highlevel.read_edf_header(filename)
+            except Exception:
+                return ("Check that the .edf file opens in an EDF viewer, such as EDFbrowser. If it does not, "
+                        "export the recording again as EDF from the software that recorded it.")
+            return unreadable_annotation_action(filename)
+        if extension == '.sts':
+            return ("A Stellate recording is a .sig file and a .sts file with the same filename in the same "
+                    "folder. Check that both files are there. Snooz reads the Harmonie files up to version 6.2.")
+        if extension == '.eeg':
+            return ("A NATUS recording is a whole folder (the .eeg, .ent, .epo and other files). Check that no "
+                    "file of the folder is missing or renamed.")
+        return None
 
 
     def copy_file(self, source_filename, dest_filename):

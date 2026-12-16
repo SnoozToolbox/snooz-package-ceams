@@ -282,9 +282,6 @@ class NetworkProperties(SciNode):
         if threshold_mode == "minimally_spanning_tree":
             results_dict['minimally_spanning_tree_threshold'] = np.mean(threshold_values)
 
-        # Log message for the Logs tab
-        self._log_manager.log(self.identifier, "This module calculates network properties Based on WPLI connectivity matrix.")
-
         return {
         }
     

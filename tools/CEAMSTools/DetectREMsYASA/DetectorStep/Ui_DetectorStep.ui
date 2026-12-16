@@ -189,7 +189,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>The group and name of the REM events added to the accessory file.</string>
+                <string>The group and name of the REM events added to the annotation file.</string>
                </property>
                <property name="wordWrap">
                 <bool>true</bool>
