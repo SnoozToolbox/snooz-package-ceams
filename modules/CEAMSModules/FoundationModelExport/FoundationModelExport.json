@@ -13,7 +13,7 @@
         "module_category": "Files I/O",
         "module_author": "",
         "module_url": "",
-        "module_description": "",
+        "module_description": "Writes the file of one recording for a foundation model (SleepFM-1: an HDF5 file, one dataset per channel), checks it with the loading rules of the model, and keeps channel_groups.json, export_log.tsv and export_exclusions.tsv up to date in the output folder.",
         "module_options": {},
         "inputs": {
             "filename": {
@@ -28,33 +28,27 @@
                 "connections": {},
                 "sub_plugs": {}
             },
-            "sleep_stages": {
-                "name": "sleep_stages",
+            "checks": {
+                "name": "checks",
                 "value": "",
                 "connections": {},
                 "sub_plugs": {}
             },
-            "events": {
-                "name": "events",
+            "mapping": {
+                "name": "mapping",
                 "value": "",
                 "connections": {},
                 "sub_plugs": {}
             },
-            "options": {
-                "name": "options",
-                "value": "",
-                "connections": {},
-                "sub_plugs": {}
-            },
-            "output_dir": {
-                "name": "output_dir",
+            "output_folder": {
+                "name": "output_folder",
                 "value": "",
                 "connections": {},
                 "sub_plugs": {}
             },
             "target_model": {
                 "name": "target_model",
-                "value": "",
+                "value": "sleepfm1",
                 "connections": {},
                 "sub_plugs": {}
             }

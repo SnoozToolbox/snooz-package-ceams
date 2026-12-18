@@ -15,14 +15,19 @@ See the file LICENCE for full license details.
       interpolation: sleepfm/preprocessing/preprocessing.py L174-L202.
     - z-score of each channel over the whole recording: preprocessing.py L163-L172.
     - float16, chunks of one window, gzip: preprocessing.py L218-L225.
+    - The channel groups given with the files: --channel_groups_path of the scripts, configs/channel_groups.json
+      by default (sleepfm/pipeline/generate_embeddings.py).
     - No check of the quality of the channels: the preprocessing keeps the flat and the clipped channels
       (safe_standardize, L163-L172) and drops only a channel with missing values after the resampling
-      (L208-L211). So the flat parts and the clipping only give warnings (ChannelChecks).
+      (L208-L211). The export tool lets the user leave the flat or clipped channels out (the settings of
+      ChannelChecks).
+    - The file name is the study ID and ".hdf5": the scripts take the study ID before the first "."
+      (sleepfm/pipeline/generate_embeddings.py L141), so the study ID has no ".".
 """
 import os
 
 from ..constants import MISSING_SKIP, NORMALIZE_ZSCORE_RECORDING, RESAMPLE_BUTTERWORTH_LINEAR
-from ..validate import validate_flat_hdf5
+from ..validate import ValidationError, validate_flat_hdf5
 from ..writer import write_flat_hdf5
 from .base import TargetProfile
 
@@ -30,16 +35,42 @@ _MODULE_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath
 _RESOURCES = os.path.join(_MODULE_FOLDER, "resources", "sleepfm1")
 
 
-def validate_sleepfm1(path, profile):
-    """ Reopens an output file and applies the indexing rule of SleepFM (sleepfm/models/dataset.py L20-L52):
-    the datasets at the root with a name of the channel list, every modality present, n_samples // window
-    windows. That rule reads the number of samples of the LAST dataset of the file (L46), so the file must
-    not hold any other dataset.
+def validate_sleepfm1(path, profile, groups):
+    """ Reopens an output file and applies the indexing rule of SleepFM (sleepfm/models/dataset.py L20-L52).
 
-    Not written yet (Phase 1d).
+    The rule keeps the datasets at the root whose name is in the channel groups, needs at least one of them
+    in every modality, and counts n_samples // window windows, with n_samples read in the LAST dataset of
+    the file in the order of the names (L46). So the file must not hold any other dataset.
+
+    Parameters
+    ----------
+        path: str
+        profile: TargetProfile
+        groups: dict
+            {modality: [names]}: the channel groups given to SleepFM with the files.
+
+    Returns
+    -------
+        int, the number of windows SleepFM reads in the file
+
+    Raises
+    ------
+        ValidationError
+            If SleepFM would not read the file, or would read it wrong.
     """
-    validate_flat_hdf5(path, profile)
-    raise NotImplementedError("validate_sleepfm1 is not written yet (Phase 1d).")
+    names, n_samples = validate_flat_hdf5(path, profile)
+    known = {name for modality in profile.modalities for name in groups.get(modality, [])}
+    unknown = [name for name in names if name not in known]
+    if unknown:
+        raise ValidationError(f"The datasets {', '.join(unknown)} are not in the channel groups, and the length "
+                              "of the last dataset decides the number of windows.")
+    empty = [modality for modality in profile.modalities if not set(groups.get(modality, [])) & set(names)]
+    if empty:
+        raise ValidationError(f"No dataset for {', '.join(empty)}: SleepFM reads no window of such a file.")
+    windows = n_samples // profile.window
+    if windows == 0:
+        raise ValidationError(f"{n_samples} samples, less than one window of {profile.window}.")
+    return windows
 
 
 SLEEPFM1 = TargetProfile(
@@ -53,6 +84,7 @@ SLEEPFM1 = TargetProfile(
     chunks=(38400,),
     compression="gzip",
     file_extension=".hdf5",
+    groups_filename="channel_groups.json",
     channel_list_path=os.path.join(_RESOURCES, "channel_groups.json"),
     source="https://github.com/zou-group/sleepfm-clinical",
     source_commit="2bcbae0",
@@ -61,6 +93,4 @@ SLEEPFM1 = TargetProfile(
     normalization=NORMALIZE_ZSCORE_RECORDING,
     write=write_flat_hdf5,
     validate=validate_sleepfm1,
-    # A share is at most 1: these thresholds never exclude
-    channel_check_settings=(("flat_exclude_above", 1.0), ("clip_exclude_above", 1.0)),
 )

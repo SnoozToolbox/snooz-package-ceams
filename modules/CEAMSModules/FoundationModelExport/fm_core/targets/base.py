@@ -4,8 +4,8 @@ See the file LICENCE for full license details.
 
     TargetProfile holds everything that belongs to one foundation model.
 
-    The shared code (mapping, checks, resampling, normalization, reports) takes a profile as an argument
-    and reads every value of the model from it. A new model is a new profile in targets/, with no change
+    The shared code (the export and its reports) takes a profile as an argument and reads every value of
+    the model from it. A new model is a new profile in targets/, with no change
     to the shared code.
 """
 from dataclasses import dataclass, field
@@ -54,8 +54,12 @@ class TargetProfile:
             Compression of each output dataset, or None.
         file_extension: str
             Extension of an output file, with its dot.
+        groups_filename: str
+            Name of the file written with the output files: the channel names of the exported files by modality,
+            {modality: [names]}, in the format of channel_list_path.
         channel_list_path: str
-            JSON file {modality: [channel names]} of the model. An output name must be in it.
+            JSON file {modality: [channel names]} of the model: its own channel list, the channel dictionary
+            used when the user gives none.
         source: str
             Where the rules of the model come from (repository or paper).
         source_commit: str
@@ -69,10 +73,8 @@ class TargetProfile:
         write: callable
             write(path, channels, attrs, profile) writes one output file.
         validate: callable
-            validate(path, profile) reopens an output file with the loading rules of the model.
-        channel_check_settings: tuple of (str, value) pairs
-            Settings of the module ChannelChecks for this model, over its defaults (ex: no exclusion for the
-            flat parts when the model was trained on such channels). Empty: the defaults of the module.
+            validate(path, profile, groups) reopens an output file with the loading rules of the model and the
+            channel groups {modality: [names]} written with the files, and gives the number of windows.
     """
     name: str
     label: str
@@ -84,6 +86,7 @@ class TargetProfile:
     chunks: Optional[Tuple[int, ...]]
     compression: Optional[str]
     file_extension: str
+    groups_filename: str
     channel_list_path: str
     source: str
     source_commit: str
@@ -92,19 +95,12 @@ class TargetProfile:
     normalization: str
     write: Callable = field(repr=False)
     validate: Callable = field(repr=False)
-    channel_check_settings: Tuple[Tuple[str, object], ...] = ()
 
     def __post_init__(self):
         problems = []
-        settings = self.channel_check_settings
-        if not (isinstance(settings, tuple) and all(isinstance(p, tuple) and len(p) == 2 and _is_text(p[0])
-                                                     for p in settings)):
-            problems.append("channel_check_settings must be a tuple of (name, value) pairs")
-        elif len({name for name, _ in settings}) != len(settings):
-            problems.append("channel_check_settings must not repeat a name")
         if not (isinstance(self.name, str) and self.name.isidentifier()):
             problems.append("name must be an identifier (letters, digits, underscores)")
-        for key in ("label", "channel_list_path", "source", "source_commit"):
+        for key in ("label", "groups_filename", "channel_list_path", "source", "source_commit"):
             if not _is_text(getattr(self, key)):
                 problems.append(f"{key} must be a non-empty text")
         if not (isinstance(self.target_fs, Real) and not isinstance(self.target_fs, bool) and self.target_fs > 0):
@@ -131,6 +127,8 @@ class TargetProfile:
         if not (isinstance(self.file_extension, str) and self.file_extension.startswith(".")
                 and len(self.file_extension) > 1):
             problems.append("file_extension must start with a dot")
+        if _is_text(self.groups_filename) and any(c in self.groups_filename for c in "/\\"):
+            problems.append("groups_filename must be a file name, not a path")
         if self.missing_modality_default not in MISSING_POLICIES:
             problems.append(f"missing_modality_default must be one of {MISSING_POLICIES}")
         if self.resampling not in RESAMPLING_METHODS:
@@ -142,11 +140,6 @@ class TargetProfile:
                 problems.append(f"{key} must be a function")
         if problems:
             raise ProfileError(f"Target profile {self.name!r}: " + "; ".join(problems) + ".")
-
-    @property
-    def check_settings(self):
-        """ The settings of the module ChannelChecks for this model, as a dictionary. """
-        return dict(self.channel_check_settings)
 
     @property
     def window_seconds(self):

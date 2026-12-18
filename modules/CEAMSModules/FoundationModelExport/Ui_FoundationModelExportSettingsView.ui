@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The settings view of a module, laid out as in ui_design_guideline.md (root of the package
-     repository): the settings in cards, no page title (the window of the module in the process
-     designer and the steps column of a tool already name it). One field per input: rename the
-     labels, choose the right widget for each input, add the units and a short help. -->
 <ui version="4.0">
  <class>FoundationModelExportSettingsView</class>
  <widget class="QWidget" name="FoundationModelExportSettingsView">
@@ -10,14 +6,17 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>711</width>
-    <height>333</height>
+    <width>900</width>
+    <height>700</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>16</number>
+   </property>
    <property name="leftMargin">
     <number>19</number>
    </property>
@@ -32,6 +31,18 @@
    </property>
    <item>
     <layout class="QHBoxLayout" name="content_row" stretch="1,0">
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
      <item>
       <widget class="QWidget" name="content_widget" native="true">
        <property name="maximumSize">
@@ -57,14 +68,14 @@
          <number>0</number>
         </property>
         <item>
-         <widget class="QFrame" name="settings_card">
+         <widget class="QFrame" name="output_card">
           <property name="frameShape">
            <enum>QFrame::Shape::StyledPanel</enum>
           </property>
           <property name="frameShadow">
            <enum>QFrame::Shadow::Raised</enum>
           </property>
-          <layout class="QVBoxLayout" name="settings_card_layout">
+          <layout class="QVBoxLayout" name="output_card_layout">
            <property name="spacing">
             <number>10</number>
            </property>
@@ -81,96 +92,255 @@
             <number>10</number>
            </property>
            <item>
-            <widget class="QLabel" name="settings_title_label">
+            <widget class="QLabel" name="output_title_label">
              <property name="font">
               <font>
                <bold>true</bold>
               </font>
              </property>
              <property name="text">
-              <string>Foundation Model Export settings</string>
+              <string>Output folder</string>
              </property>
             </widget>
            </item>
            <item>
-            <layout class="QGridLayout" name="settings_grid" columnstretch="0,1">
-             <property name="horizontalSpacing">
+            <widget class="QLabel" name="output_help_label">
+             <property name="text">
+              <string>The files of the recordings and of the cohort are written in this folder. A recording exported again replaces its file and its rows.</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="output_folder_layout">
+             <property name="spacing">
               <number>12</number>
              </property>
-             <property name="verticalSpacing">
-              <number>10</number>
+             <item>
+              <widget class="QLineEdit" name="output_folder_lineedit">
+               <property name="placeholderText">
+                <string>Choose a folder</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="output_folder_button">
+               <property name="text">
+                <string>Choose</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="output_files_card_layout">
+             <property name="leftMargin">
+              <number>0</number>
              </property>
-             <item row="0" column="0">
-              <widget class="QLabel" name="filename_label">
-               <property name="text">
-                <string>filename</string>
+             <property name="topMargin">
+              <number>6</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="output_files_section_layout">
+               <property name="spacing">
+                <number>8</number>
                </property>
-              </widget>
+               <item>
+                <widget class="QLabel" name="output_files_title_label">
+                 <property name="font">
+                  <font>
+                   <bold>true</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>The output files</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <layout class="QGridLayout" name="output_files_grid" columnstretch="1,1">
+                 <property name="horizontalSpacing">
+                  <number>12</number>
+                 </property>
+                 <property name="verticalSpacing">
+                  <number>12</number>
+                 </property>
+                 <item row="0" column="0">
+                  <widget class="QFrame" name="output_files_1_frame">
+                   <property name="frameShape">
+                    <enum>QFrame::Shape::NoFrame</enum>
+                   </property>
+                   <property name="variant" stdset="0">
+                    <string notr="true">info</string>
+                   </property>
+                   <layout class="QHBoxLayout" name="output_files_1_layout">
+                    <property name="leftMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>10</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>10</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="output_files_1_label">
+                      <property name="text">
+                       <string>&lt;b&gt;&amp;lt;study ID&amp;gt;.hdf5&lt;/b&gt;&lt;br/&gt;The file of a recording for SleepFM, named as the PSG file with &quot;_&quot; for the dots and the spaces. A second PSG file with the same name gets &quot;_2&quot;.</string>
+                      </property>
+                      <property name="textFormat">
+                       <enum>Qt::TextFormat::RichText</enum>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QFrame" name="output_files_2_frame">
+                   <property name="frameShape">
+                    <enum>QFrame::Shape::NoFrame</enum>
+                   </property>
+                   <property name="variant" stdset="0">
+                    <string notr="true">info</string>
+                   </property>
+                   <layout class="QHBoxLayout" name="output_files_2_layout">
+                    <property name="leftMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>10</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>10</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="output_files_2_label">
+                      <property name="text">
+                       <string>&lt;b&gt;channel_groups.json&lt;/b&gt;&lt;br/&gt;The channel names of the exported files by modality. Give it to SleepFM with the files.</string>
+                      </property>
+                      <property name="textFormat">
+                       <enum>Qt::TextFormat::RichText</enum>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="1" column="0">
+                  <widget class="QFrame" name="output_files_3_frame">
+                   <property name="frameShape">
+                    <enum>QFrame::Shape::NoFrame</enum>
+                   </property>
+                   <property name="variant" stdset="0">
+                    <string notr="true">info</string>
+                   </property>
+                   <layout class="QHBoxLayout" name="output_files_3_layout">
+                    <property name="leftMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>10</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>10</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="output_files_3_label">
+                      <property name="text">
+                       <string>&lt;b&gt;export_log.tsv&lt;/b&gt;&lt;br/&gt;One row per recording, with its status, its number of windows of 5 minutes, the channels of each modality and the problems found.</string>
+                      </property>
+                      <property name="textFormat">
+                       <enum>Qt::TextFormat::RichText</enum>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="1" column="1">
+                  <widget class="QFrame" name="output_files_4_frame">
+                   <property name="frameShape">
+                    <enum>QFrame::Shape::NoFrame</enum>
+                   </property>
+                   <property name="variant" stdset="0">
+                    <string notr="true">info</string>
+                   </property>
+                   <layout class="QHBoxLayout" name="output_files_4_layout">
+                    <property name="leftMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>10</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>10</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="output_files_4_label">
+                      <property name="text">
+                       <string>&lt;b&gt;export_exclusions.tsv&lt;/b&gt;&lt;br/&gt;One row per recording or channel left out, with the code of its reason.</string>
+                      </property>
+                      <property name="textFormat">
+                       <enum>Qt::TextFormat::RichText</enum>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
              </item>
-             <item row="0" column="1">
-              <widget class="QLineEdit" name="filename_lineedit"/>
-             </item>
-             <item row="1" column="0">
-              <widget class="QLabel" name="signals_label">
-               <property name="text">
-                <string>signals</string>
-               </property>
-              </widget>
-             </item>
-             <item row="1" column="1">
-              <widget class="QLineEdit" name="signals_lineedit"/>
-             </item>
-             <item row="2" column="0">
-              <widget class="QLabel" name="sleep_stages_label">
-               <property name="text">
-                <string>sleep_stages</string>
-               </property>
-              </widget>
-             </item>
-             <item row="2" column="1">
-              <widget class="QLineEdit" name="sleep_stages_lineedit"/>
-             </item>
-             <item row="3" column="0">
-              <widget class="QLabel" name="events_label">
-               <property name="text">
-                <string>events</string>
-               </property>
-              </widget>
-             </item>
-             <item row="3" column="1">
-              <widget class="QLineEdit" name="events_lineedit"/>
-             </item>
-             <item row="5" column="0">
-              <widget class="QLabel" name="options_label">
-               <property name="text">
-                <string>options</string>
-               </property>
-              </widget>
-             </item>
-             <item row="5" column="1">
-              <widget class="QLineEdit" name="options_lineedit"/>
-             </item>
-             <item row="6" column="0">
-              <widget class="QLabel" name="output_dir_label">
-               <property name="text">
-                <string>output_dir</string>
-               </property>
-              </widget>
-             </item>
-             <item row="6" column="1">
-              <widget class="QLineEdit" name="output_dir_lineedit"/>
-             </item>
-             <item row="7" column="0">
-              <widget class="QLabel" name="target_model_label">
-               <property name="text">
-                <string>target_model</string>
-               </property>
-              </widget>
-             </item>
-             <item row="7" column="1">
-              <widget class="QLineEdit" name="target_model_lineedit"/>
-             </item>
-             </layout>
+            </layout>
            </item>
           </layout>
          </widget>
@@ -185,7 +355,7 @@
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>0</width>
+         <width>40</width>
          <height>20</height>
         </size>
        </property>
@@ -208,8 +378,6 @@
    </item>
   </layout>
  </widget>
- <resources>
-  <include location="../../../../snooz-toolbox/src/main/python/ui/themes/themes.qrc"/>
- </resources>
+ <resources/>
  <connections/>
 </ui>
