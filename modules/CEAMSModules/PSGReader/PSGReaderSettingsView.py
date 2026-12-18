@@ -160,6 +160,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         self.sleep_stages_mandatory = False
         # The problems of the annotation files read again by on_validate_settings, kept for on_confirm_run
         self._run_problems = None
+        # A tool page that shows the PSG files that could not be read itself: a function given the table of
+        # these files (columns Filename, Path, Reason), called in place of the window that lists them
+        self.skipped_files_handler = None
         # The callout under the list of files says what the marks check and counts the files of each mark
         self._annotation_summary_timer = follow_annotation_summary(self.annotation_status_frame, self.annotation_status_label, self.files_model,
             lambda: self._sleep_stages_needed)
@@ -360,6 +363,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                 })
 
         details_df = pd.DataFrame(rows, columns=["Filename", "Path", "Reason"])
+        if self.skipped_files_handler is not None:
+            self.skipped_files_handler(details_df)
+            return
         message = f"{len(removed_files)} file(s) were skipped while loading."
         table_dialog_msg = TableDialog(df=details_df, title=title, message=message, showDownloadButton=True)
         table_dialog_msg.exec_()
