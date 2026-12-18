@@ -105,6 +105,20 @@
             ]
         },
         {
+            "item_name": "ExportSleepFMHDF5",
+            "item_type": "tool",
+            "item_version": "1.0.0",
+            "item_hooks": [
+                {
+                    "endpoint_name": "menu_endpoint",
+                    "parameters": {
+                        "menu_category": "1-Preprocessing",
+                        "menu_label": "Export to SleepFM HDF5"
+                    }
+                }
+            ]
+        },
+        {
             "item_name": "ExtractAnnotation",
             "item_type": "tool",
             "item_version": "2.4.3",
