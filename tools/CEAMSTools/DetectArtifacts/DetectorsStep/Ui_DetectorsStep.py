@@ -474,12 +474,12 @@ class Ui_DetectorsStep(object):
         self.label_3.setText(QCoreApplication.translate("DetectorsStep", u"Artifact events", None))
         self.common_radioButton.setText(QCoreApplication.translate("DetectorsStep", u"Common to all the detectors", None))
 #if QT_CONFIG(tooltip)
-        self.label_4.setToolTip(QCoreApplication.translate("DetectorsStep", u"The group of the artifact events of all the detectors in the accessory file. Use letters, digits, spaces, hyphens or underscores (64 at most).", None))
+        self.label_4.setToolTip(QCoreApplication.translate("DetectorsStep", u"The group of the artifact events of all the detectors in the annotation file. Use letters, digits, spaces, hyphens or underscores (64 at most).", None))
 #endif // QT_CONFIG(tooltip)
         self.label_4.setText(QCoreApplication.translate("DetectorsStep", u"Group", None))
         self.unique_group_lineEdit.setText(QCoreApplication.translate("DetectorsStep", u"art_snooz_NREM_set1", None))
 #if QT_CONFIG(tooltip)
-        self.label_5.setToolTip(QCoreApplication.translate("DetectorsStep", u"The name of the artifact events of all the detectors in the accessory file. Use letters, digits, spaces, hyphens or underscores (64 at most).", None))
+        self.label_5.setToolTip(QCoreApplication.translate("DetectorsStep", u"The name of the artifact events of all the detectors in the annotation file. Use letters, digits, spaces, hyphens or underscores (64 at most).", None))
 #endif // QT_CONFIG(tooltip)
         self.label_5.setText(QCoreApplication.translate("DetectorsStep", u"Name", None))
         self.unique_name_lineEdit.setText(QCoreApplication.translate("DetectorsStep", u"art_snooz_NREM_set1", None))
@@ -504,6 +504,6 @@ class Ui_DetectorsStep(object):
         self.muscle_checkBox.setText(QCoreApplication.translate("DetectorsStep", u"Muscle artifact", None))
         self.muscle_checkBox_help_label.setText(QCoreApplication.translate("DetectorsStep", u"Bursts of activity between 20.25 and 32\u00a0Hz.", None))
         self.about_tuning_title_label.setText(QCoreApplication.translate("DetectorsStep", u"About the thresholds", None))
-        self.about_tuning_label.setText(QCoreApplication.translate("DetectorsStep", u"<html><head/><body><p><span style=\" font-weight:700;\">To detect fewer artifacts</span> (more precise)<br/>\u2022 Flatline: Lower the threshold.<br/>\u2022 The other detectors: Raise the thresholds, starting with the fixed thresholds (e.g. 4 to 5 \u00d7 SD).<br/><br/><span style=\" font-weight:700;\">To detect more artifacts</span> (more sensitive)<br/>\u2022 Flatline: Raise the threshold.<br/>\u2022 The other detectors: Lower the thresholds, starting with the fixed thresholds (e.g. 4 to 3 \u00d7 SD). Keep the baseline variation at <span style=\" font-family:'Times New Roman'; font-size:medium; color:#000000;\">\u2265 </span>3.5 \u00d7 SD.</p></body></html>", None))
+        self.about_tuning_label.setText(QCoreApplication.translate("DetectorsStep", u"<html><head/><body><p><span style=\" font-weight:700;\">To detect fewer artifacts</span> (more precise)<br/>\u2022 Flatline: Lower the threshold.<br/>\u2022 The other detectors: Raise the thresholds, starting with the fixed thresholds (e.g. 4 to 5 \u00d7 SD).<br/><br/><span style=\" font-weight:700;\">To detect more artifacts</span> (more sensitive)<br/>\u2022 Flatline: Raise the threshold.<br/>\u2022 The other detectors: Lower the thresholds, starting with the fixed thresholds (e.g. 4 to 3 \u00d7 SD). Keep the baseline variation at \u2265 3.5 \u00d7 SD.</p></body></html>", None))
     # retranslateUi
 

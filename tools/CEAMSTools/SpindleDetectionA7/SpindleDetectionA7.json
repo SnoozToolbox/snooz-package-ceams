@@ -6,7 +6,7 @@
     "item_author": "",
     "item_description": "",
     "tool_params": {
-        "tool_version": "3.9.3",
+        "tool_version": "3.9.4",
         "tool_label": "Detect Spindles with A7",
         "tool_category": "2-Processing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "A7 Detector",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "SpindleDetectionDoc",
                 "show_index": false,
                 "configs": {

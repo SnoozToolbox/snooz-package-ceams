@@ -778,7 +778,7 @@
                     </font>
                    </property>
                    <property name="text">
-                    <string>Does not detect spindles: analyzes the spindles previously detected and saved in the accessory file.</string>
+                    <string>Does not detect spindles: analyzes the spindles previously detected and saved in the annotation file.</string>
                    </property>
                    <property name="wordWrap">
                     <bool>true</bool>

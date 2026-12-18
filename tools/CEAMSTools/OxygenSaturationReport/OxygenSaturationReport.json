@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "Oxygen saturation",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "IntroStep",
                 "show_index": false,
                 "configs": {

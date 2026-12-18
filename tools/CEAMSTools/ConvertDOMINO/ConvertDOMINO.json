@@ -4,9 +4,9 @@
     "item_api_version": "3.0.0",
     "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/DominoScreen_Converter.html#convert-domino",
     "item_author": "Karine Lacourse",
-    "item_description": "To convert the DOMINO ASCII accessory files (without stages) to Snooz accessory tsv file.",
+    "item_description": "To convert the DOMINO ASCII annotation files (without stages) to a Snooz .tsv annotation file.",
     "tool_params": {
-        "tool_version": "2.2.2",
+        "tool_version": "2.2.3",
         "tool_label": "Convert Annotations from DOMINOScreen",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -14,7 +14,7 @@
         "steps": [
             {
                 "name": "DOMINOScreen Converter",
-                "description": "Click <strong>Read more!</strong> below for details.",
+                "description": "Click <strong>Tool documentation</strong> below for details.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },

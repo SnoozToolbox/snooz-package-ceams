@@ -307,7 +307,7 @@ class Ui_IntroStep(object):
     def retranslateUi(self, IntroStep):
         IntroStep.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("IntroStep", u"Import Annotations from Text", None))
-        self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Imports annotations from text files into the Snooz accessory file (.tsv) of each PSG file.", None))
+        self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Imports annotations from text files into the Snooz .tsv annotation file of each PSG file.", None))
         self.steps_title_label.setText(QCoreApplication.translate("IntroStep", u"What you will do", None))
         self.step_1_number_label.setText(QCoreApplication.translate("IntroStep", u"1", None))
         self.step_1_name_label.setText(QCoreApplication.translate("IntroStep", u"Input PSG Files", None))
@@ -320,11 +320,11 @@ class Ui_IntroStep(object):
         self.step_3_label.setText(QCoreApplication.translate("IntroStep", u"Describe the separator, rows to skip, encoding and columns of the text file, and how it writes the onset and the duration.", None))
         self.files_title_label.setText(QCoreApplication.translate("IntroStep", u"Accepted files", None))
         self.file_1_name_label.setText(QCoreApplication.translate("IntroStep", u"PSG files", None))
-        self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"EDF files (.edf), the only format supported. The Snooz accessory file (.tsv) of a PSG file is optional. Snooz creates it when it is absent.", None))
+        self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"EDF files (.edf), the only format supported. The Snooz .tsv annotation file of a PSG file is optional. Snooz creates it when it is absent.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("IntroStep", u"Text files", None))
         self.file_2_label.setText(QCoreApplication.translate("IntroStep", u"Text files (.tsv, .txt or .csv) with the annotations to import, one per row. Each PSG file has its own text file, in the folder of the PSG file.", None))
-        self.same_name_warning_label.setText(QCoreApplication.translate("IntroStep", u"<b>The text file must not have the name of the PSG file</b><br/>Otherwise Snooz reads it as the accessory file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.", None))
+        self.same_name_warning_label.setText(QCoreApplication.translate("IntroStep", u"<b>The text file must not have the name of the PSG file</b><br/>Otherwise Snooz reads it as the annotation file of the PSG file. To prevent processing errors, add a prefix or a suffix to the name of the text file.", None))
         self.about_import_title_label.setText(QCoreApplication.translate("IntroStep", u"About the import", None))
-        self.about_import_label.setText(QCoreApplication.translate("IntroStep", u"<b>Adding the annotations</b><br/>The annotations of the text file are added to the accessory file of its PSG file. Snooz first removes, on every channel, the annotations of the accessory file that have the same group and name as an imported annotation.<br/><br/><b>Default values</b><br/>The default values of \"Text File Format\" read a text file written like a Snooz accessory file. It has these columns.<br/>\u2022 group is the category of the annotation, for example spindle.<br/>\u2022 name is its text label, for example spindle_a7.<br/>\u2022 start_sec is its onset in seconds, for example 300.<br/>\u2022 duration_sec is its duration in seconds, for example 0.9.<br/>\u2022 channels is the list of its channels, for example [C3-A2].", None))
+        self.about_import_label.setText(QCoreApplication.translate("IntroStep", u"<b>Adding the annotations</b><br/>The annotations of the text file are added to the annotation file of its PSG file. Snooz first removes, on every channel, the annotations of the annotation file that have the same group and name as an imported annotation.<br/><br/><b>Default values</b><br/>The default values of \"Text File Format\" read a text file written like a Snooz .tsv annotation file. It has these columns.<br/>\u2022 group is the category of the annotation, for example spindle.<br/>\u2022 name is its text label, for example spindle_a7.<br/>\u2022 start_sec is its onset in seconds, for example 300.<br/>\u2022 duration_sec is its duration in seconds, for example 0.9.<br/>\u2022 channels is the list of its channels, for example [C3-A2].", None))
     # retranslateUi
 

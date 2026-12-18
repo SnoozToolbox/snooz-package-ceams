@@ -298,7 +298,7 @@ class Ui_AnnotIntroStep(object):
         self.step_2_label.setText(QCoreApplication.translate("AnnotIntroStep", u"Uncheck the annotations to remove and edit the labels to rename, for one recording or for the cohort.", None))
         self.files_title_label.setText(QCoreApplication.translate("AnnotIntroStep", u"Accepted files", None))
         self.file_1_name_label.setText(QCoreApplication.translate("AnnotIntroStep", u"EDF", None))
-        self.file_1_label.setText(QCoreApplication.translate("AnnotIntroStep", u"The .edf and .tsv files must have the exact same filename and be stored in the same directory.", None))
+        self.file_1_label.setText(QCoreApplication.translate("AnnotIntroStep", u"The .edf file and its annotation file (a .tsv file in the Snooz format) must have the exact same filename and be stored in the same directory.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("AnnotIntroStep", u"Stellate", None))
         self.file_2_label.setText(QCoreApplication.translate("AnnotIntroStep", u"The .sig and .sts files must have the exact same filename and be stored in the same directory.", None))
         self.file_3_name_label.setText(QCoreApplication.translate("AnnotIntroStep", u"NATUS", None))

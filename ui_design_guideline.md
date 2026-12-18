@@ -38,6 +38,8 @@ When you are asked to design or change a page:
    - the widgets you added or removed;
    - what still has to be checked in Snooz.
 
+When you change the code of a module, give its errors their "What to do" (see [Errors of a module](#errors-of-a-module)).
+
 ## Where the look comes from
 
 The forms only **mark** their widgets, with a frame shape or a `variant` dynamic property. Everything else comes from the Snooz toolbox:
@@ -185,7 +187,7 @@ The first step of a tool presents it. From top to bottom:
 
    | Format | What it needs |
    |---|---|
-   | EDF | The .edf and .tsv files have the same filename and are in the same directory. |
+   | EDF | The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory. |
    | Stellate | The .sig and .sts files have the same filename and are in the same directory. |
    | NATUS | The entire NATUS subject folder is required *(for CEAMS users)*. |
 5. **Methods and references**, shown on demand. Name the links "Methods" when the tool cites nothing, and leave them out when there is no method to describe.
@@ -247,14 +249,14 @@ A page of lists (files, events, channels, reports):
 - **Callouts:** a title of a few words, then one sentence.
 - **Names from the interface in quotation marks:** the name of a step, a section, a field, a check box, an option, a button, a list or a column, written as on the page: In "Events from selection", the changes apply to the selected recording. Not the technical identifiers of a file (group, start_sec), nor everyday words (the suffix, the PSG files).
 - **Sentences:** short. No colon or semicolon in the middle of a sentence. A definition is a sentence of its own. Lists, cases and the columns of a file are bullet points (`• ...<br/>`) after a short sentence that ends with a period. A long About block has small bold subheadings (`<b>Reading the stages</b><br/>`).
-- **Files:** name the kind of file (the PSG file, the sleep stage file, the accessory file). Never a bare "file" when the tool has several kinds of files.
+- **Files:** name the kind of file (the PSG file, the sleep stage file, the annotation file). Never a bare "file" when the tool has several kinds of files.
 - **One place for each text:** a callout or an About block is on one page, the step where it applies. An important warning (the orange callout) can stay on the introduction too.
 - **Examples:** explain a setting with a worked example (a path before and after, a file name with its suffix), and check it against the code.
-- **Introduction:** only what is needed to use the tool and understand how it works. File examples, long lists and column-by-column details go to the documentation of the tool, and the page points to it (the documentation of the tool, "Read more!" below).
+- **Introduction:** only what is needed to use the tool and understand how it works. File examples, long lists and column-by-column details go to the documentation of the tool, and the page points to it (the documentation of the tool, "Tool documentation" below).
 - **Step description** (`description` of the step in the json file of the tool, shown in the steps column, left of the pages): what the user does in the step, in one or two short sentences (30 words at most), with the meaning of the step's row in What you will do.
   - Plain text: no blank lines, lists, HTML layout or file formats (the accepted files are in the introduction, the details on the page).
   - No "Click", "i.e." or "your study"; no "To define..." (write "Define..."). Start with a capital letter, end with a period.
-  - Rewrite the description of every step of the tool you redesign, the first step (the page of the tool) excepted: it keeps its link to Read more!.
+  - Rewrite the description of every step of the tool you redesign, the first step (the page of the tool) excepted: it keeps its link to "Tool documentation".
   - A step description is a display text: a workspace keeps the one it was saved with.
 - **Abbreviations:** write them out in full ("power spectral analysis", not "PSA"), except the usual units and formats (Hz, EDF, FFT).
 - **Tooltips:**
@@ -271,6 +273,24 @@ A page of lists (files, events, channels, reports):
   ```html
   [1] Feinberg, I., &amp; Floyd, T. C. (1979). Systematic trends across the night in human sleep cycles. <i>Psychophysiology</i>, <i>16</i>(3), 283–291. <a href="https://doi.org/10.1111/j.1469-8986.1979.tb02991.x">https://doi.org/10.1111/j.1469-8986.1979.tb02991.x</a>
   ```
+
+## Errors of a module
+
+A module stops a run with a `NodeRuntimeException` (a problem with a file, the run goes on with the next file) or a `NodeInputException` (a wrong input). Snooz shows its message in the window at the end of the run, the log and the file list, each time with "What to do".
+
+- **A hint for each error a user can meet.** The hint is the "What to do" of the error, written next to its message where the cause is known.
+
+  ```python
+  raise NodeRuntimeException(self.identifier, "files",
+      f"PSGReader file not found:{filename}",
+      hint="Check that the file was not moved, renamed or deleted after it was added to the tool, "
+           "and that its drive is connected.")
+  ```
+
+- **In the same change.** When you edit a module, give the hints of its errors and raise its version as usual. Every module gets its hints over time.
+- **What the user does.** The step, the tool or the file to check, the program to close, in one or two short sentences. The hint does not repeat the message. Names from the interface are in quotation marks, as on the pages.
+- **No hint when the cause is not known**, and none for the checks a user cannot meet (an input of the wrong type, a setting the page already checks). Snooz then gives a general hint when the message matches a common problem (a file open in another program, a missing file), or none.
+- **Snooz version.** The argument `hint` exists in the versions of Snooz after 1.1.0. With an older Snooz, a module that uses it stops with a Python error. A package made from the template that uses it needs one of these versions.
 
 ## Things not to do
 
@@ -331,6 +351,7 @@ A page of lists (files, events, channels, reports):
 - Python files generated with pyside6-uic 6.8.2, fonts checked.
 - Checked in Snooz: light and dark themes, about 1300 px, 1500 px and maximized, no text cut.
 - Existing tool or module: same saved workspaces before and after, input widgets, button groups and tooltips kept, version raised.
+- Module edited: each error a user can meet has its hint, when its cause is known.
 
 ## XML of the building blocks
 

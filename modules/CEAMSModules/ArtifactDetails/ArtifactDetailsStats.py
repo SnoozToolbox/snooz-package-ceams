@@ -18,23 +18,84 @@ STAGES = {
 }
 
 
-def _selected_exclusions(events, groups, names, channel):
+def _union(intervals):
+    merged = []
+    for start, end in sorted(intervals):
+        if end <= start:
+            continue
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def _intersect(first, second):
+    result = []
+    i = j = 0
+    while i < len(first) and j < len(second):
+        start = max(first[i][0], second[j][0])
+        end = min(first[i][1], second[j][1])
+        if start < end:
+            result.append((start, end))
+        if first[i][1] <= second[j][1]:
+            i += 1
+        else:
+            j += 1
+    return result
+
+
+def _subtract(intervals, excluded):
+    result = []
+    j = 0
+    for start, end in intervals:
+        while j < len(excluded) and excluded[j][1] <= start:
+            j += 1
+        cursor = start
+        k = j
+        while k < len(excluded) and excluded[k][0] < end:
+            left, right = excluded[k]
+            if left > cursor:
+                result.append((cursor, min(left, end)))
+            cursor = max(cursor, right)
+            if cursor >= end:
+                break
+            k += 1
+        if cursor < end:
+            result.append((cursor, end))
+    return result
+
+
+def _intervals(events):
+    result = []
+    for event in events.itertuples(index=False):
+        start = float(event.start_sec)
+        duration = float(event.duration_sec)
+        if not np.isfinite(start) or not np.isfinite(duration) or duration <= 0 or not np.isfinite(start + duration):
+            raise ValueError('Interval starts must be finite and durations must be positive and finite.')
+        result.append((start, start + duration))
+    return _union(result)
+
+
+def _selected_events(events, groups, names):
     groups = groups.split(',') if groups else []
     names = names.split(',') if names else []
     if groups and names and len(groups) != len(names):
         raise ValueError('Excluded event groups and names must have the same length.')
-    selected = events[events['channels'] == channel]
     if groups and names:
         pairs = set(zip(groups, names))
-        selected = selected[
-            [(group, name) in pairs for group, name in zip(selected['group'], selected['name'])]
+        return events.loc[
+            [(group, name) in pairs for group, name in zip(events['group'], events['name'])]
         ]
-    elif groups:
-        selected = selected[selected['group'].isin(groups)]
-    elif names:
-        selected = selected[selected['name'].isin(names)]
-    else:
-        selected = selected.iloc[0:0]
+    if groups:
+        return events[events['group'].isin(groups)]
+    if names:
+        return events[events['name'].isin(names)]
+    return events.iloc[0:0]
+
+
+def _selected_exclusions(events, groups, names, channel):
+    selected = _selected_events(events[events['channels'] == channel], groups, names)
     return _intervals(selected)
 
 

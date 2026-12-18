@@ -371,7 +371,7 @@ class Ui_SleepCycleDoc(object):
         self.step_3_label.setText(QCoreApplication.translate("SleepCycleDoc", u"Choose the cohort report and the suffix of the hypnogram images. The sleep stages and periods of each recording, and a log of the warnings, are saved next to its PSG file.", None))
         self.files_title_label.setText(QCoreApplication.translate("SleepCycleDoc", u"Accepted files", None))
         self.file_1_name_label.setText(QCoreApplication.translate("SleepCycleDoc", u"EDF", None))
-        self.file_1_label.setText(QCoreApplication.translate("SleepCycleDoc", u"The .edf and .tsv files have the same filename and are in the same directory.", None))
+        self.file_1_label.setText(QCoreApplication.translate("SleepCycleDoc", u"The .edf file and its annotation file (a .tsv file in the Snooz format) have the same filename and are in the same directory.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("SleepCycleDoc", u"Stellate", None))
         self.file_2_label.setText(QCoreApplication.translate("SleepCycleDoc", u"The .sig and .sts files have the same filename and are in the same directory.", None))
         self.file_3_name_label.setText(QCoreApplication.translate("SleepCycleDoc", u"NATUS", None))

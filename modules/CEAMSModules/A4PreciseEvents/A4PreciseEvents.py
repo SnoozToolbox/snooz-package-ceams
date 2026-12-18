@@ -14,7 +14,7 @@ See the file LICENCE for full license details.
     - The new RMS windows is a sliding window sample per sample with a duration of 0.25 sec.
     - The spindle limits (onset and end) are stretched until the RMS value of
      the evaluated sample goes below the threshold.
-    - The threshold is the same as the one used originnaly.
+    - The threshold is the same as the one used originally.
 
 """
 from commons.NodeInputException import NodeInputException

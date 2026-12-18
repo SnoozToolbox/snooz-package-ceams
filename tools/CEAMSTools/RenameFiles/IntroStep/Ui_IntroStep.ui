@@ -85,7 +85,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Renames a list of files with your rules, for example to give each accessory file the name of its PSG file.</string>
+             <string>Renames a list of files with your rules, for example to give each annotation file the name of its PSG file.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -296,7 +296,7 @@
                <item row="0" column="1">
                 <widget class="QLabel" name="file_1_label">
                  <property name="text">
-                  <string>Any kind of file, for example Snooz accessory files (.tsv) or text files (.txt). The extension of each file is kept.</string>
+                  <string>Any kind of file, for example Snooz .tsv annotation files or text files (.txt). The extension of each file is kept.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -334,7 +334,7 @@
            <item>
             <widget class="QLabel" name="names_info_label">
              <property name="text">
-              <string>&lt;b&gt;Why the names matter&lt;/b&gt;&lt;br/&gt;In many tools, you add the PSG files, and Snooz looks for the accessory file of each one in the same folder, with the same name. For example, the accessory file of subject01.edf is subject01.tsv.</string>
+              <string>&lt;b&gt;Why the names matter&lt;/b&gt;&lt;br/&gt;In many tools, you add the PSG files, and Snooz looks for the annotation file of each one in the same folder, with the same name. For example, the annotation file of subject01.edf is subject01.tsv.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>
