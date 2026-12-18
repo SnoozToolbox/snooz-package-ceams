@@ -6,9 +6,9 @@ See the file LICENCE for full license details.
     ChannelNamesStep
     The channel names of the cohort that are not in the channel dictionary, each with the modality suggested by
     channel_suggestions.py. The user confirms or changes it, or chooses "Not used". The names come from the page
-    "Input Files" (the selected channels of each recording): no signal is read.
+    "Files" (the selected channels of each recording, and the channel dictionary): no signal is read.
 
-    The page gives the module ChannelDictionaryWriter its inputs recordings, dictionary_file and choices.
+    The page gives the module ChannelDictionaryWriter its inputs recordings and choices ("Files" gives dictionary_file).
 """
 import os
 
@@ -16,21 +16,21 @@ from qtpy import QtCore, QtWidgets
 
 from CEAMSModules.ApplyChannelMapping.channel_dictionary import ChannelDictionary, DictionaryError
 from CEAMSModules.ChannelDictionaryWriter.dictionary_writing import updated_names
-from CEAMSTools.ChannelMapping.ChannelNamesStep.channel_suggestions import NOT_USED, Suggestions
-from CEAMSTools.ChannelMapping.ChannelNamesStep.cohort_names import new_names, recordings_of, without_modality
-from CEAMSTools.ChannelMapping.ChannelNamesStep.Ui_ChannelNamesStep import Ui_ChannelNamesStep
+from CEAMSTools.MapChannelsToModalities.ChannelNamesStep.channel_suggestions import NOT_USED, Suggestions
+from CEAMSTools.MapChannelsToModalities.ChannelNamesStep.cohort_names import new_names, recordings_of, without_modality
+from CEAMSTools.MapChannelsToModalities.ChannelNamesStep.Ui_ChannelNamesStep import Ui_ChannelNamesStep
+from CEAMSTools.MapChannelsToModalities.FilesStep.FilesStep import DICTIONARY_FILE, FILES_VIEW
 from commons.BaseStepView import BaseStepView
 from widgets.WarningDialog import WarningDialog
 
-# The module ChannelDictionaryWriter of the tool (ChannelMapping.json)
+# The module ChannelDictionaryWriter of the tool (MapChannelsToModalities.json)
 WRITER_IDENTIFIER = "c4bbf85f-c551-41e1-86d2-6da646084ad5"
-# The PSGReader page of the step "Input Files" in the context of the tool
-FILES_VIEW = "input_files_settings_view"
 NOT_USED_TEXT = "Not used"
 # The recordings listed in the tooltip of a name
 _TOOLTIP_RECORDINGS = 15
-_NAME, _RECORDINGS, _RATES, _MODALITY, _SUGGESTION = range(5)
-_HEADERS = ("Name", "Recordings", "Sample rate (Hz)", "Modality", "Suggestion")
+# The modality and its reason first: on a narrow page, only the counts are behind the scroll bar
+_NAME, _MODALITY, _SUGGESTION, _RECORDINGS, _RATES = range(5)
+_HEADERS = ("Name", "Modality", "Suggestion", "Recordings", "Sample rate (Hz)")
 
 
 class _ModalityBox(QtWidgets.QComboBox):
@@ -62,7 +62,7 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
         self.missing_tablewidget.setHorizontalHeaderLabels(("Recording", "Without"))
         self.missing_tablewidget.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
 
-        self._topics = {name: f"{WRITER_IDENTIFIER}.{name}" for name in ("recordings", "dictionary_file", "choices")}
+        self._topics = {name: f"{WRITER_IDENTIFIER}.{name}" for name in ("recordings", "choices")}
         for topic in self._topics.values():
             self._pub_sub_manager.subscribe(self, topic)
 
@@ -79,8 +79,6 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
         self._saved = {}          # the choices of the workspace, for the names chosen before
         self._shown_key = None    # the names and the modalities of the list, to rebuild it only when they change
 
-        self.dictionary_file_button.clicked.connect(self._choose_dictionary)
-        self.dictionary_file_lineedit.editingFinished.connect(self._on_dictionary_changed)
         self.suggestions_pushbutton.clicked.connect(self._use_suggestions)
 
     # ------------------------------------------------------------ the names
@@ -95,7 +93,7 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
             self.refresh()
 
     def refresh(self):
-        """ Read the recordings of the page "Input Files" again, and list their names. """
+        """ Read the recordings and the dictionary of the page "Files" again, and list their names. """
         self._files_view = self._context_manager.get(FILES_VIEW, self._files_view)
         if self._files_view is not None:
             paths = self._files_view.get_files_list(self._files_view.files_model)
@@ -104,7 +102,7 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
         self._list_names()
 
     def _load_dictionary(self):
-        path = self.dictionary_file_lineedit.text().strip()
+        path = self._context_manager.get(DICTIONARY_FILE) or ""
         if self._dictionary is not None and self._dictionary_path == path:
             return
         self._dictionary_path = path
@@ -113,7 +111,8 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
             self._suggestions = Suggestions(self._dictionary)
         except DictionaryError as error:
             self._dictionary, self._suggestions = None, None
-            self._error = f"{error} Choose another file, or leave the field empty for the dictionary of SleepFM."
+            self._error = (f"{error} Choose another file in \"Files\", or leave the field empty for the dictionary of "
+                           "SleepFM.")
         self._suggested = {}
 
     def _list_names(self):
@@ -156,7 +155,7 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
             box.currentTextChanged.connect(lambda text, name=new.name: self._on_choice(name, text))
             table.setCellWidget(row, _MODALITY, box)
         # Once, after the last row: a column sized to its texts at each row is slow with many names
-        for column in (_NAME, _RECORDINGS, _RATES, _MODALITY):
+        for column in (_NAME, _MODALITY, _SUGGESTION, _RECORDINGS):
             table.resizeColumnToContents(column)
         table.setUpdatesEnabled(True)
 
@@ -176,7 +175,10 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
     def _show_choices(self):
         """ The titles, the recordings without a modality and the callout, with the modalities chosen. """
         choices = self._current_choices()
-        self.names_title_label.setText(f"New channel names ({len(self._names):,})")
+        self.names_title_label.setText(f"Channel names not in the dictionary ({len(self._names):,})")
+        added = sum(1 for modality in choices.values() if modality)
+        self.names_count_label.setText(f"{added:,} to add to the dictionary, {len(self._names) - added:,} not read "
+                                       "by the model" if self._names else "")
         missing = {}
         if self._dictionary is not None:
             names, _ = updated_names(self._dictionary, choices)
@@ -195,58 +197,41 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
         self._show_summary(choices)
 
     def _show_summary(self, choices):
-        """ The callout under the dictionary: the names of the cohort, or why the dictionary cannot be used. """
+        """ The callout above the lists, only when there is no name to list: why the dictionary cannot be used, no
+            recording yet, or all the names in the dictionary. The counts are in the titles of the lists. """
         if self._error is not None:
             title, text, variant = "Channel dictionary", self._error, "warning"
         elif not self._recordings:
-            title, text, variant = "No recording yet", "Add the PSG files in \"Input Files\".", "info"
-        else:
-            count = len(self._recordings)
+            title, text, variant = "No recording yet", "Add the PSG files in \"Files\".", "info"
+        elif not self._names:
             names = len({name for recording in self._recordings.values() for name in recording["channels"]})
-            title = f"{count:,} recording{'s' if count > 1 else ''}"
-            variant = "info"
-            if not self._names:
-                text = f"All the {names:,} channel names are in the channel dictionary."
-            else:
-                added = sum(1 for modality in choices.values() if modality)
-                text = (f"{len(self._names):,} of the {names:,} channel names are not in the channel dictionary. "
-                        f"{added:,} of them will be added.")
+            title, text, variant = ("No name to add", f"All the {names:,} channel names are in the channel "
+                                    "dictionary.", "info")
+        else:
+            self.summary_frame.setVisible(False)
+            return
         self.summary_label.setText(f"<b>{title}</b><br/>{text}")
+        self.summary_frame.setVisible(True)
         if self.summary_frame.property("variant") != variant:
             self.summary_frame.setProperty("variant", variant)
             # The style sheet colors the callout from its variant: read again when it changes
             self.summary_frame.style().unpolish(self.summary_frame)
             self.summary_frame.style().polish(self.summary_frame)
 
-    # ------------------------------------------------------------ the dictionary
-    def _choose_dictionary(self):
-        folder = os.path.dirname(self.dictionary_file_lineedit.text().strip())
-        filename, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Choose the channel dictionary",
-                                                            folder if os.path.isdir(folder) else "", "JSON (*.json)")
-        if filename:
-            self.dictionary_file_lineedit.setText(filename)
-            self._on_dictionary_changed()
-
-    def _on_dictionary_changed(self):
-        self._load_dictionary()
-        self._list_names()
-
     # ------------------------------------------------------------ the step
     def load_settings(self):
-        for name in ("dictionary_file", "choices"):
-            self._pub_sub_manager.publish(self, self._topics[name], 'ping')
+        self._pub_sub_manager.publish(self, self._topics["choices"], 'ping')
 
     def on_topic_update(self, topic, message, sender):
-        # The files of "Input Files" changed: listed again now when the page is shown, otherwise when it is shown
-        if topic == self._context_manager.topic and message == FILES_VIEW:
-            self._files_view = self._context_manager[FILES_VIEW]
+        # The files or the dictionary of "Files" changed: listed again now when the page is shown, otherwise when it
+        # is shown
+        if topic == self._context_manager.topic and message in (FILES_VIEW, DICTIONARY_FILE):
+            if message == FILES_VIEW:
+                self._files_view = self._context_manager[FILES_VIEW]
             if self.isVisible():
                 self.refresh()
 
     def on_topic_response(self, topic, message, sender):
-        if topic == self._topics["dictionary_file"]:
-            self.dictionary_file_lineedit.setText("" if not isinstance(message, str) else message)
-            self._dictionary = None
         if topic == self._topics["choices"]:
             self._saved = message if isinstance(message, dict) else {}
             self._choices = {}
@@ -257,7 +242,7 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
             WarningDialog(f"\"Channel dictionary\" cannot be used. {self._error}")
             return False
         if not self._recordings:
-            WarningDialog("Add the PSG files in \"Input Files\".")
+            WarningDialog("Add the PSG files in \"Files\".")
             return False
         return True
 
@@ -266,8 +251,6 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
             been shown. """
         self.refresh()
         self._pub_sub_manager.publish(self, self._topics["recordings"], self._recordings)
-        self._pub_sub_manager.publish(self, self._topics["dictionary_file"],
-                                      self.dictionary_file_lineedit.text().strip())
         # A dictionary that cannot be used lists no name: the choices saved are kept
         choices = self._current_choices() if self._dictionary is not None else self._saved
         self._pub_sub_manager.publish(self, self._topics["choices"], choices)

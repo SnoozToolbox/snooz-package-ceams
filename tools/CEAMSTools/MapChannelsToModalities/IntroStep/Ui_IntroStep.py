@@ -149,38 +149,6 @@ class Ui_IntroStep(object):
 
         self.steps_grid.addWidget(self.step_2_label, 2, 3, 1, 1)
 
-        self.step_line_3 = QFrame(self.steps_card)
-        self.step_line_3.setObjectName(u"step_line_3")
-        self.step_line_3.setFrameShape(QFrame.Shape.HLine)
-        self.step_line_3.setFrameShadow(QFrame.Shadow.Plain)
-
-        self.steps_grid.addWidget(self.step_line_3, 3, 0, 1, 4)
-
-        self.step_3_number_label = QLabel(self.steps_card)
-        self.step_3_number_label.setObjectName(u"step_3_number_label")
-        self.step_3_number_label.setFont(font2)
-        self.step_3_number_label.setProperty(u"variant", u"step_number")
-        self.step_3_number_label.setMinimumSize(QSize(24, 24))
-        self.step_3_number_label.setMaximumSize(QSize(24, 24))
-        self.step_3_number_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.steps_grid.addWidget(self.step_3_number_label, 4, 0, 1, 1, Qt.AlignmentFlag.AlignTop)
-
-        self.step_3_name_label = QLabel(self.steps_card)
-        self.step_3_name_label.setObjectName(u"step_3_name_label")
-        self.step_3_name_label.setFont(font3)
-        self.step_3_name_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
-
-        self.steps_grid.addWidget(self.step_3_name_label, 4, 1, 1, 1)
-
-        self.step_3_label = QLabel(self.steps_card)
-        self.step_3_label.setObjectName(u"step_3_label")
-        self.step_3_label.setWordWrap(True)
-        self.step_3_label.setProperty(u"variant", u"help")
-        self.step_3_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
-
-        self.steps_grid.addWidget(self.step_3_label, 4, 3, 1, 1)
-
         self.steps_grid.setColumnStretch(3, 1)
 
         self.steps_card_layout.addLayout(self.steps_grid)
@@ -299,21 +267,18 @@ class Ui_IntroStep(object):
 
     def retranslateUi(self, IntroStep):
         IntroStep.setWindowTitle("")
-        self.title_label.setText(QCoreApplication.translate("IntroStep", u"Channel Mapping", None))
+        self.title_label.setText(QCoreApplication.translate("IntroStep", u"Map Channels to Modalities", None))
         self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Makes the channel dictionary of a cohort for a foundation model. Each channel name that is not in the dictionary is added with its modality, written as in the recordings.", None))
         self.steps_title_label.setText(QCoreApplication.translate("IntroStep", u"What you will do", None))
         self.step_1_number_label.setText(QCoreApplication.translate("IntroStep", u"1", None))
-        self.step_1_name_label.setText(QCoreApplication.translate("IntroStep", u"Input Files", None))
-        self.step_1_label.setText(QCoreApplication.translate("IntroStep", u"Add the PSG files or folders of the cohort. One montage and all its channels are selected in each recording.", None))
+        self.step_1_name_label.setText(QCoreApplication.translate("IntroStep", u"Files", None))
+        self.step_1_label.setText(QCoreApplication.translate("IntroStep", u"Add the PSG files or folders of the cohort. Choose the channel dictionary to start from and the output folder.", None))
         self.step_2_number_label.setText(QCoreApplication.translate("IntroStep", u"2", None))
         self.step_2_name_label.setText(QCoreApplication.translate("IntroStep", u"Channel Names", None))
         self.step_2_label.setText(QCoreApplication.translate("IntroStep", u"Check the modality suggested for each channel name that is not in the channel dictionary, or choose \"Not used\".", None))
-        self.step_3_number_label.setText(QCoreApplication.translate("IntroStep", u"3", None))
-        self.step_3_name_label.setText(QCoreApplication.translate("IntroStep", u"Output Files", None))
-        self.step_3_label.setText(QCoreApplication.translate("IntroStep", u"Choose the folder of the new channel dictionary and of the report.", None))
         self.files_title_label.setText(QCoreApplication.translate("IntroStep", u"Accepted files", None))
         self.file_1_name_label.setText(QCoreApplication.translate("IntroStep", u"EDF", None))
-        self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"The .edf file. Its annotation file is checked here, since the export reads the channels marked as corrupted in it.", None))
+        self.file_1_label.setText(QCoreApplication.translate("IntroStep", u"The .edf file. Its annotation file is not needed.", None))
         self.file_2_name_label.setText(QCoreApplication.translate("IntroStep", u"Stellate", None))
         self.file_2_label.setText(QCoreApplication.translate("IntroStep", u"The .sig and .sts files have the same filename and are in the same directory.", None))
         self.file_3_name_label.setText(QCoreApplication.translate("IntroStep", u"NATUS", None))

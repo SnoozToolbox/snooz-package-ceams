@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QHBoxLayout,
-    QHeaderView, QLabel, QLineEdit, QPushButton,
-    QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout,
+    QHeaderView, QLabel, QPushButton, QSizePolicy,
+    QSpacerItem, QTableWidget, QTableWidgetItem, QVBoxLayout,
     QWidget)
 
 class Ui_ChannelNamesStep(object):
@@ -51,50 +51,9 @@ class Ui_ChannelNamesStep(object):
 
         self.verticalLayout.addLayout(self.header_layout)
 
-        self.dictionary_card = QFrame(ChannelNamesStep)
-        self.dictionary_card.setObjectName(u"dictionary_card")
-        self.dictionary_card.setFrameShape(QFrame.Shape.StyledPanel)
-        self.dictionary_card.setFrameShadow(QFrame.Shadow.Raised)
-        self.dictionary_card_layout = QVBoxLayout(self.dictionary_card)
-        self.dictionary_card_layout.setSpacing(10)
-        self.dictionary_card_layout.setObjectName(u"dictionary_card_layout")
-        self.dictionary_card_layout.setContentsMargins(10, 10, 10, 10)
-        self.dictionary_title_label = QLabel(self.dictionary_card)
-        self.dictionary_title_label.setObjectName(u"dictionary_title_label")
-        font1 = QFont()
-        font1.setBold(True)
-        self.dictionary_title_label.setFont(font1)
-
-        self.dictionary_card_layout.addWidget(self.dictionary_title_label)
-
-        self.dictionary_help_label = QLabel(self.dictionary_card)
-        self.dictionary_help_label.setObjectName(u"dictionary_help_label")
-        self.dictionary_help_label.setWordWrap(True)
-        self.dictionary_help_label.setProperty(u"variant", u"help")
-
-        self.dictionary_card_layout.addWidget(self.dictionary_help_label)
-
-        self.dictionary_file_layout = QHBoxLayout()
-        self.dictionary_file_layout.setSpacing(12)
-        self.dictionary_file_layout.setObjectName(u"dictionary_file_layout")
-        self.dictionary_file_lineedit = QLineEdit(self.dictionary_card)
-        self.dictionary_file_lineedit.setObjectName(u"dictionary_file_lineedit")
-
-        self.dictionary_file_layout.addWidget(self.dictionary_file_lineedit)
-
-        self.dictionary_file_button = QPushButton(self.dictionary_card)
-        self.dictionary_file_button.setObjectName(u"dictionary_file_button")
-
-        self.dictionary_file_layout.addWidget(self.dictionary_file_button)
-
-
-        self.dictionary_card_layout.addLayout(self.dictionary_file_layout)
-
-
-        self.verticalLayout.addWidget(self.dictionary_card)
-
         self.summary_frame = QFrame(ChannelNamesStep)
         self.summary_frame.setObjectName(u"summary_frame")
+        self.summary_frame.setVisible(False)
         self.summary_frame.setFrameShape(QFrame.Shape.NoFrame)
         self.summary_frame.setProperty(u"variant", u"info")
         self.summary_layout = QHBoxLayout(self.summary_frame)
@@ -110,26 +69,66 @@ class Ui_ChannelNamesStep(object):
 
         self.verticalLayout.addWidget(self.summary_frame)
 
+        self.lists_layout = QHBoxLayout()
+        self.lists_layout.setSpacing(16)
+        self.lists_layout.setObjectName(u"lists_layout")
         self.names_card = QFrame(ChannelNamesStep)
         self.names_card.setObjectName(u"names_card")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(3)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.names_card.sizePolicy().hasHeightForWidth())
+        self.names_card.setSizePolicy(sizePolicy)
+        self.names_card.setMinimumSize(QSize(400, 0))
         self.names_card.setFrameShape(QFrame.Shape.StyledPanel)
         self.names_card.setFrameShadow(QFrame.Shadow.Raised)
         self.names_card_layout = QVBoxLayout(self.names_card)
         self.names_card_layout.setSpacing(10)
         self.names_card_layout.setObjectName(u"names_card_layout")
         self.names_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.names_title_layout = QHBoxLayout()
+        self.names_title_layout.setSpacing(12)
+        self.names_title_layout.setObjectName(u"names_title_layout")
         self.names_title_label = QLabel(self.names_card)
         self.names_title_label.setObjectName(u"names_title_label")
+        font1 = QFont()
+        font1.setBold(True)
         self.names_title_label.setFont(font1)
+        self.names_title_label.setWordWrap(True)
 
-        self.names_card_layout.addWidget(self.names_title_label)
+        self.names_title_layout.addWidget(self.names_title_label)
 
+        self.names_count_label = QLabel(self.names_card)
+        self.names_count_label.setObjectName(u"names_count_label")
+        self.names_count_label.setWordWrap(True)
+        self.names_count_label.setProperty(u"variant", u"help")
+        self.names_count_label.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTop)
+
+        self.names_title_layout.addWidget(self.names_count_label)
+
+        self.names_title_layout.setStretch(0, 1)
+        self.names_title_layout.setStretch(1, 1)
+
+        self.names_card_layout.addLayout(self.names_title_layout)
+
+        self.names_help_layout = QHBoxLayout()
+        self.names_help_layout.setSpacing(12)
+        self.names_help_layout.setObjectName(u"names_help_layout")
         self.names_help_label = QLabel(self.names_card)
         self.names_help_label.setObjectName(u"names_help_label")
         self.names_help_label.setWordWrap(True)
         self.names_help_label.setProperty(u"variant", u"help")
 
-        self.names_card_layout.addWidget(self.names_help_label)
+        self.names_help_layout.addWidget(self.names_help_label)
+
+        self.suggestions_pushbutton = QPushButton(self.names_card)
+        self.suggestions_pushbutton.setObjectName(u"suggestions_pushbutton")
+
+        self.names_help_layout.addWidget(self.suggestions_pushbutton, 0, Qt.AlignmentFlag.AlignTop)
+
+        self.names_help_layout.setStretch(0, 1)
+
+        self.names_card_layout.addLayout(self.names_help_layout)
 
         self.names_tablewidget = QTableWidget(self.names_card)
         self.names_tablewidget.setObjectName(u"names_tablewidget")
@@ -143,32 +142,17 @@ class Ui_ChannelNamesStep(object):
 
         self.names_card_layout.addWidget(self.names_tablewidget)
 
-        self.names_buttons_layout = QHBoxLayout()
-        self.names_buttons_layout.setObjectName(u"names_buttons_layout")
-        self.names_note_label = QLabel(self.names_card)
-        self.names_note_label.setObjectName(u"names_note_label")
-        font2 = QFont()
-        font2.setPointSize(10)
-        self.names_note_label.setFont(font2)
-        self.names_note_label.setWordWrap(True)
-        self.names_note_label.setProperty(u"variant", u"help")
 
-        self.names_buttons_layout.addWidget(self.names_note_label)
-
-        self.suggestions_pushbutton = QPushButton(self.names_card)
-        self.suggestions_pushbutton.setObjectName(u"suggestions_pushbutton")
-
-        self.names_buttons_layout.addWidget(self.suggestions_pushbutton)
-
-        self.names_buttons_layout.setStretch(0, 1)
-
-        self.names_card_layout.addLayout(self.names_buttons_layout)
-
-
-        self.verticalLayout.addWidget(self.names_card)
+        self.lists_layout.addWidget(self.names_card)
 
         self.missing_card = QFrame(ChannelNamesStep)
         self.missing_card.setObjectName(u"missing_card")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy1.setHorizontalStretch(1)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.missing_card.sizePolicy().hasHeightForWidth())
+        self.missing_card.setSizePolicy(sizePolicy1)
+        self.missing_card.setMinimumSize(QSize(240, 0))
         self.missing_card.setFrameShape(QFrame.Shape.StyledPanel)
         self.missing_card.setFrameShadow(QFrame.Shadow.Raised)
         self.missing_card_layout = QVBoxLayout(self.missing_card)
@@ -178,6 +162,7 @@ class Ui_ChannelNamesStep(object):
         self.missing_title_label = QLabel(self.missing_card)
         self.missing_title_label.setObjectName(u"missing_title_label")
         self.missing_title_label.setFont(font1)
+        self.missing_title_label.setWordWrap(True)
 
         self.missing_card_layout.addWidget(self.missing_title_label)
 
@@ -190,7 +175,7 @@ class Ui_ChannelNamesStep(object):
 
         self.missing_tablewidget = QTableWidget(self.missing_card)
         self.missing_tablewidget.setObjectName(u"missing_tablewidget")
-        self.missing_tablewidget.setMinimumSize(QSize(0, 160))
+        self.missing_tablewidget.setMinimumSize(QSize(0, 240))
         self.missing_tablewidget.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.missing_tablewidget.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.missing_tablewidget.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
@@ -201,31 +186,73 @@ class Ui_ChannelNamesStep(object):
         self.missing_card_layout.addWidget(self.missing_tablewidget)
 
 
-        self.verticalLayout.addWidget(self.missing_card)
+        self.lists_layout.addWidget(self.missing_card)
+
+        self.lists_layout.setStretch(0, 3)
+        self.lists_layout.setStretch(1, 1)
+
+        self.verticalLayout.addLayout(self.lists_layout)
 
         self.about_names_layout = QVBoxLayout()
-        self.about_names_layout.setSpacing(6)
+        self.about_names_layout.setSpacing(2)
         self.about_names_layout.setObjectName(u"about_names_layout")
-        self.about_names_title_label = QLabel(ChannelNamesStep)
-        self.about_names_title_label.setObjectName(u"about_names_title_label")
-        self.about_names_title_label.setFont(font1)
+        self.about_names_buttons_layout = QHBoxLayout()
+        self.about_names_buttons_layout.setSpacing(0)
+        self.about_names_buttons_layout.setObjectName(u"about_names_buttons_layout")
+        self.about_names_show_button = QPushButton(ChannelNamesStep)
+        self.about_names_show_button.setObjectName(u"about_names_show_button")
+        self.about_names_show_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_names_show_button.setFlat(True)
+        self.about_names_show_button.setProperty(u"variant", u"link")
 
-        self.about_names_layout.addWidget(self.about_names_title_label)
+        self.about_names_buttons_layout.addWidget(self.about_names_show_button)
 
-        self.about_names_label = QLabel(ChannelNamesStep)
+        self.about_names_hide_button = QPushButton(ChannelNamesStep)
+        self.about_names_hide_button.setObjectName(u"about_names_hide_button")
+        self.about_names_hide_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_names_hide_button.setVisible(False)
+        self.about_names_hide_button.setFlat(True)
+        self.about_names_hide_button.setProperty(u"variant", u"link")
+
+        self.about_names_buttons_layout.addWidget(self.about_names_hide_button)
+
+        self.about_names_buttons_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.about_names_buttons_layout.addItem(self.about_names_buttons_spacer)
+
+
+        self.about_names_layout.addLayout(self.about_names_buttons_layout)
+
+        self.about_names_widget = QWidget(ChannelNamesStep)
+        self.about_names_widget.setObjectName(u"about_names_widget")
+        self.about_names_widget.setVisible(False)
+        self.about_names_widget_layout = QVBoxLayout(self.about_names_widget)
+        self.about_names_widget_layout.setSpacing(6)
+        self.about_names_widget_layout.setObjectName(u"about_names_widget_layout")
+        self.about_names_widget_layout.setContentsMargins(0, 6, 0, 0)
+        self.about_names_label = QLabel(self.about_names_widget)
         self.about_names_label.setObjectName(u"about_names_label")
         self.about_names_label.setTextFormat(Qt.TextFormat.RichText)
         self.about_names_label.setWordWrap(True)
         self.about_names_label.setProperty(u"variant", u"help")
 
-        self.about_names_layout.addWidget(self.about_names_label)
+        self.about_names_widget_layout.addWidget(self.about_names_label)
+
+
+        self.about_names_layout.addWidget(self.about_names_widget)
 
 
         self.verticalLayout.addLayout(self.about_names_layout)
 
-        self.verticalLayout.setStretch(3, 1)
+        self.verticalLayout.setStretch(2, 1)
 
         self.retranslateUi(ChannelNamesStep)
+        self.about_names_show_button.clicked.connect(self.about_names_widget.show)
+        self.about_names_show_button.clicked.connect(self.about_names_hide_button.show)
+        self.about_names_show_button.clicked.connect(self.about_names_show_button.hide)
+        self.about_names_hide_button.clicked.connect(self.about_names_widget.hide)
+        self.about_names_hide_button.clicked.connect(self.about_names_hide_button.hide)
+        self.about_names_hide_button.clicked.connect(self.about_names_show_button.show)
 
         QMetaObject.connectSlotsByName(ChannelNamesStep)
     # setupUi
@@ -234,18 +261,15 @@ class Ui_ChannelNamesStep(object):
         ChannelNamesStep.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Channel Names", None))
         self.subtitle_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Check the modality suggested for each channel name that is not in the channel dictionary. The names are added as they are written in the recordings.", None))
-        self.dictionary_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Channel dictionary", None))
-        self.dictionary_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Leave it empty to start from the dictionary of SleepFM. To add the names of a new cohort to a dictionary made by this tool, choose it here.", None))
-        self.dictionary_file_lineedit.setPlaceholderText(QCoreApplication.translate("ChannelNamesStep", u"The dictionary of SleepFM", None))
-        self.dictionary_file_button.setText(QCoreApplication.translate("ChannelNamesStep", u"Choose", None))
         self.summary_label.setText("")
-        self.names_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"New channel names", None))
+        self.names_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Channel names not in the dictionary", None))
+        self.names_count_label.setText("")
         self.names_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Choose \"Not used\" for a channel the model must not read. Point at a name for its recordings.", None))
-        self.names_note_label.setText(QCoreApplication.translate("ChannelNamesStep", u"The names of the most recordings first.", None))
         self.suggestions_pushbutton.setText(QCoreApplication.translate("ChannelNamesStep", u"Use the suggestions", None))
         self.missing_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Recordings without a modality", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"With the modalities chosen here. SleepFM uses a recording only when each modality has a channel.", None))
-        self.about_names_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"About the channel names", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"SleepFM uses a recording only when each modality has at least one channel. The list is updated each time you choose a modality.", None))
+        self.about_names_show_button.setText(QCoreApplication.translate("ChannelNamesStep", u"\u203a About the channel names", None))
+        self.about_names_hide_button.setText(QCoreApplication.translate("ChannelNamesStep", u"\u2304 About the channel names", None))
         self.about_names_label.setText(QCoreApplication.translate("ChannelNamesStep", u"A channel is found in the dictionary by its exact name. Another spelling is another name, added with the modality chosen here. The names of the recordings are never changed.<br/><b>The suggestions</b><br/>They come from the names of the dictionary.<br/>\u2022 The same name written another way, or without its reference (\"C3-LE\" is like \"C3\").<br/>\u2022 An EEG electrode of the 10-10 system (\"P7\").<br/>\u2022 A close name, or most of the names starting with the same letters.<br/>\u2022 The position, the light, the battery and the other channels that are not body signals are not used.<br/><b>The modalities of SleepFM</b><br/>They group the channels by kind of recording. The EOG (LOC, ROC) is in BAS with the EEG, the heart rate and the oxygen saturation are in RESP, and the plethysmography (Pleth) is in EMG.", None))
     # retranslateUi
 

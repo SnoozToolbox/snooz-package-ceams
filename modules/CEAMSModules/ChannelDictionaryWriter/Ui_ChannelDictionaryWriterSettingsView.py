@@ -15,9 +15,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QSizePolicy, QSpacerItem,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
+    QLabel, QLineEdit, QPushButton, QSizePolicy,
+    QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_ChannelDictionaryWriterSettingsView(object):
     def setupUi(self, ChannelDictionaryWriterSettingsView):
@@ -77,28 +77,71 @@ class Ui_ChannelDictionaryWriterSettingsView(object):
 
         self.output_card_layout.addLayout(self.output_folder_layout)
 
+        self.output_files_card_layout = QVBoxLayout()
+        self.output_files_card_layout.setObjectName(u"output_files_card_layout")
+        self.output_files_card_layout.setContentsMargins(0, 6, 0, 0)
+        self.output_files_section_layout = QVBoxLayout()
+        self.output_files_section_layout.setSpacing(8)
+        self.output_files_section_layout.setObjectName(u"output_files_section_layout")
+        self.output_files_title_label = QLabel(self.output_card)
+        self.output_files_title_label.setObjectName(u"output_files_title_label")
+        self.output_files_title_label.setFont(font)
+
+        self.output_files_section_layout.addWidget(self.output_files_title_label)
+
+        self.output_files_grid = QGridLayout()
+        self.output_files_grid.setObjectName(u"output_files_grid")
+        self.output_files_grid.setHorizontalSpacing(12)
+        self.output_files_grid.setVerticalSpacing(12)
+        self.output_files_1_frame = QFrame(self.output_card)
+        self.output_files_1_frame.setObjectName(u"output_files_1_frame")
+        self.output_files_1_frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.output_files_1_frame.setProperty(u"variant", u"info")
+        self.output_files_1_layout = QHBoxLayout(self.output_files_1_frame)
+        self.output_files_1_layout.setObjectName(u"output_files_1_layout")
+        self.output_files_1_layout.setContentsMargins(14, 10, 14, 10)
+        self.output_files_1_label = QLabel(self.output_files_1_frame)
+        self.output_files_1_label.setObjectName(u"output_files_1_label")
+        self.output_files_1_label.setTextFormat(Qt.TextFormat.RichText)
+        self.output_files_1_label.setWordWrap(True)
+        self.output_files_1_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.output_files_1_layout.addWidget(self.output_files_1_label)
+
+
+        self.output_files_grid.addWidget(self.output_files_1_frame, 0, 0, 1, 1)
+
+        self.output_files_2_frame = QFrame(self.output_card)
+        self.output_files_2_frame.setObjectName(u"output_files_2_frame")
+        self.output_files_2_frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.output_files_2_frame.setProperty(u"variant", u"info")
+        self.output_files_2_layout = QHBoxLayout(self.output_files_2_frame)
+        self.output_files_2_layout.setObjectName(u"output_files_2_layout")
+        self.output_files_2_layout.setContentsMargins(14, 10, 14, 10)
+        self.output_files_2_label = QLabel(self.output_files_2_frame)
+        self.output_files_2_label.setObjectName(u"output_files_2_label")
+        self.output_files_2_label.setTextFormat(Qt.TextFormat.RichText)
+        self.output_files_2_label.setWordWrap(True)
+        self.output_files_2_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+
+        self.output_files_2_layout.addWidget(self.output_files_2_label)
+
+
+        self.output_files_grid.addWidget(self.output_files_2_frame, 0, 1, 1, 1)
+
+        self.output_files_grid.setColumnStretch(0, 1)
+        self.output_files_grid.setColumnStretch(1, 1)
+
+        self.output_files_section_layout.addLayout(self.output_files_grid)
+
+
+        self.output_files_card_layout.addLayout(self.output_files_section_layout)
+
+
+        self.output_card_layout.addLayout(self.output_files_card_layout)
+
 
         self.content_layout.addWidget(self.output_card)
-
-        self.about_output_layout = QVBoxLayout()
-        self.about_output_layout.setSpacing(6)
-        self.about_output_layout.setObjectName(u"about_output_layout")
-        self.about_output_title_label = QLabel(self.content_widget)
-        self.about_output_title_label.setObjectName(u"about_output_title_label")
-        self.about_output_title_label.setFont(font)
-
-        self.about_output_layout.addWidget(self.about_output_title_label)
-
-        self.about_output_label = QLabel(self.content_widget)
-        self.about_output_label.setObjectName(u"about_output_label")
-        self.about_output_label.setTextFormat(Qt.TextFormat.RichText)
-        self.about_output_label.setWordWrap(True)
-        self.about_output_label.setProperty(u"variant", u"help")
-
-        self.about_output_layout.addWidget(self.about_output_label)
-
-
-        self.content_layout.addLayout(self.about_output_layout)
 
 
         self.content_row.addWidget(self.content_widget)
@@ -124,10 +167,11 @@ class Ui_ChannelDictionaryWriterSettingsView(object):
     def retranslateUi(self, ChannelDictionaryWriterSettingsView):
         ChannelDictionaryWriterSettingsView.setWindowTitle("")
         self.output_title_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"Output folder", None))
-        self.output_help_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"The channel dictionary and the report are written in this folder.", None))
+        self.output_help_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"The channel dictionary and the report are written in this folder. The files with the same names are replaced.", None))
         self.output_folder_lineedit.setPlaceholderText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"Choose a folder", None))
         self.output_folder_button.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"Choose", None))
-        self.about_output_title_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"About the output files", None))
-        self.about_output_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"Two files are written in the output folder. The files with the same names are replaced.<br/>\u2022 channel_dictionary.json, the channel dictionary with the new names, in the format of channel_groups.json of SleepFM. Choose it as the \"Channel dictionary\" of the export.<br/>\u2022 channel_mapping_report.tsv, one row per recording. Its columns give the file, its folder, its montage, the channels of each modality, the channels not used (\"Not used\") and the modalities without a channel (\"Without\").", None))
+        self.output_files_title_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"The output files", None))
+        self.output_files_1_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"<b>channel_dictionary.json</b><br/>The channel dictionary with the new names, in the format of channel_groups.json of SleepFM. Choose it as the \"Channel dictionary\" of the export.", None))
+        self.output_files_2_label.setText(QCoreApplication.translate("ChannelDictionaryWriterSettingsView", u"<b>channel_mapping_report.tsv</b><br/>One row per recording, with its montage, the channels of each modality, the channels not used and the modalities without a channel.", None))
     # retranslateUi
 

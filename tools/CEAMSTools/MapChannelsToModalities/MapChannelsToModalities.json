@@ -1,5 +1,5 @@
 {
-    "item_name": "ChannelMapping",
+    "item_name": "MapChannelsToModalities",
     "item_type": "tool",
     "item_api_version": "3.0.0",
     "item_url": "",
@@ -7,21 +7,21 @@
     "item_description": "Makes the channel dictionary of a cohort for a foundation model: the modality of each channel name that is not in the dictionary yet.",
     "tool_params": {
         "tool_version": "1.0.0",
-        "tool_label": "Channel Mapping",
+        "tool_label": "Map Channels to Modalities",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
         "package_name": "CEAMSTools",
         "steps": [
             {
-                "name": "Channel Mapping",
-                "description": "For details on the channel mapping, click <strong>Tool documentation</strong> below.",
+                "name": "Map Channels to Modalities",
+                "description": "For details on mapping the channels to modalities, click <strong>Tool documentation</strong> below.",
                 "custom_step_name": "IntroStep",
                 "show_index": false
             },
             {
-                "name": "Input Files",
-                "description": "Add the PSG files or folders of the cohort. One montage and all its channels are selected in each recording.",
-                "custom_step_name": "InputFiles",
+                "name": "Files",
+                "description": "Add the PSG files or folders of the cohort. Choose the channel dictionary to start from and the output folder.",
+                "custom_step_name": "FilesStep",
                 "show_index": true
             },
             {
@@ -29,11 +29,6 @@
                 "description": "Check the modality suggested for each channel name that is not in the channel dictionary, or choose \"Not used\".",
                 "custom_step_name": "ChannelNamesStep",
                 "show_index": true
-            },
-            {
-                "name": "Output Files",
-                "description": "Choose the folder of the new channel dictionary and of the report.",
-                "module_id": "c4bbf85f-c551-41e1-86d2-6da646084ad5"
             }
         ]
     },
@@ -49,7 +44,7 @@
         }
     ],
     "process_params": {
-        "process_label": "Channel Mapping",
+        "process_label": "Map Channels to Modalities",
         "subgraph_params": {},
         "nodes": [
             {

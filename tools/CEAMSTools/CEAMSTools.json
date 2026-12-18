@@ -161,6 +161,20 @@
             ]
         },
         {
+            "item_name": "MapChannelsToModalities",
+            "item_type": "tool",
+            "item_version": "1.0.0",
+            "item_hooks": [
+                {
+                    "endpoint_name": "menu_endpoint",
+                    "parameters": {
+                        "menu_category": "1-Preprocessing",
+                        "menu_label": "Map Channels to Modalities"
+                    }
+                }
+            ]
+        },
+        {
             "item_name": "RenameFiles",
             "item_type": "tool",
             "item_version": "2.1.3",
@@ -422,20 +436,6 @@
                     "parameters": {
                         "menu_category": "3-Postprocessing",
                         "menu_label": "Visualize Slow Waves"
-                    }
-                }
-            ]
-        },
-        {
-            "item_name": "ChannelMapping",
-            "item_type": "tool",
-            "item_version": "1.0.0",
-            "item_hooks": [
-                {
-                    "endpoint_name": "menu_endpoint",
-                    "parameters": {
-                        "menu_category": "1-Preprocessing",
-                        "menu_label": "Channel Mapping"
                     }
                 }
             ]

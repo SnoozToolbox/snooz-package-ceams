@@ -106,7 +106,7 @@
            <item>
             <widget class="QLabel" name="output_help_label">
              <property name="text">
-              <string>The channel dictionary and the report are written in this folder.</string>
+              <string>The channel dictionary and the report are written in this folder. The files with the same names are replaced.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -137,43 +137,133 @@
              </item>
             </layout>
            </item>
+           <item>
+            <layout class="QVBoxLayout" name="output_files_card_layout">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>6</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="output_files_section_layout">
+               <property name="spacing">
+                <number>8</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="output_files_title_label">
+                 <property name="font">
+                  <font>
+                   <bold>true</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>The output files</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <layout class="QGridLayout" name="output_files_grid" columnstretch="1,1">
+                 <property name="horizontalSpacing">
+                  <number>12</number>
+                 </property>
+                 <property name="verticalSpacing">
+                  <number>12</number>
+                 </property>
+                 <item row="0" column="0">
+                  <widget class="QFrame" name="output_files_1_frame">
+                   <property name="frameShape">
+                    <enum>QFrame::Shape::NoFrame</enum>
+                   </property>
+                   <property name="variant" stdset="0">
+                    <string notr="true">info</string>
+                   </property>
+                   <layout class="QHBoxLayout" name="output_files_1_layout">
+                    <property name="leftMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>10</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>10</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="output_files_1_label">
+                      <property name="text">
+                       <string>&lt;b&gt;channel_dictionary.json&lt;/b&gt;&lt;br/&gt;The channel dictionary with the new names, in the format of channel_groups.json of SleepFM. Choose it as the &quot;Channel dictionary&quot; of the export.</string>
+                      </property>
+                      <property name="textFormat">
+                       <enum>Qt::TextFormat::RichText</enum>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QFrame" name="output_files_2_frame">
+                   <property name="frameShape">
+                    <enum>QFrame::Shape::NoFrame</enum>
+                   </property>
+                   <property name="variant" stdset="0">
+                    <string notr="true">info</string>
+                   </property>
+                   <layout class="QHBoxLayout" name="output_files_2_layout">
+                    <property name="leftMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>10</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>10</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="output_files_2_label">
+                      <property name="text">
+                       <string>&lt;b&gt;channel_mapping_report.tsv&lt;/b&gt;&lt;br/&gt;One row per recording, with its montage, the channels of each modality, the channels not used and the modalities without a channel.</string>
+                      </property>
+                      <property name="textFormat">
+                       <enum>Qt::TextFormat::RichText</enum>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
           </layout>
          </widget>
-        </item>
-        <item>
-         <layout class="QVBoxLayout" name="about_output_layout">
-          <property name="spacing">
-           <number>6</number>
-          </property>
-          <item>
-           <widget class="QLabel" name="about_output_title_label">
-            <property name="font">
-             <font>
-              <bold>true</bold>
-             </font>
-            </property>
-            <property name="text">
-             <string>About the output files</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="about_output_label">
-            <property name="text">
-             <string>Two files are written in the output folder. The files with the same names are replaced.&lt;br/&gt;• channel_dictionary.json, the channel dictionary with the new names, in the format of channel_groups.json of SleepFM. Choose it as the &quot;Channel dictionary&quot; of the export.&lt;br/&gt;• channel_mapping_report.tsv, one row per recording. Its columns give the file, its folder, its montage, the channels of each modality, the channels not used (&quot;Not used&quot;) and the modalities without a channel (&quot;Without&quot;).</string>
-            </property>
-            <property name="textFormat">
-             <enum>Qt::TextFormat::RichText</enum>
-            </property>
-            <property name="wordWrap">
-             <bool>true</bool>
-            </property>
-            <property name="variant" stdset="0">
-             <string notr="true">help</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
         </item>
        </layout>
       </widget>

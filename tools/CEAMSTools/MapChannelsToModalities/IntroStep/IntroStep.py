@@ -4,12 +4,12 @@
 See the file LICENCE for full license details.
 
     IntroStep
-    The introduction of the tool Channel Mapping: what it makes, its steps and the accepted files.
+    The introduction of the tool Map Channels to Modalities: what it makes, its steps and the accepted files.
 """
 
 from qtpy import QtWidgets
 
-from CEAMSTools.ChannelMapping.IntroStep.Ui_IntroStep import Ui_IntroStep
+from CEAMSTools.MapChannelsToModalities.IntroStep.Ui_IntroStep import Ui_IntroStep
 from commons.BaseStepView import BaseStepView
 
 

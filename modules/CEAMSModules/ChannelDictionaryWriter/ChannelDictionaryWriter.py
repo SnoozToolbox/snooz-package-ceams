@@ -3,8 +3,8 @@
 See the file LICENCE for full license details.
 
     ChannelDictionaryWriter
-    Writes the channel dictionary with the new names chosen in the tool Channel Mapping, and the report of the
-    recordings (one row per recording: its montage, the channels of each modality, the channels not used and the
+    Writes the channel dictionary with the new names chosen in the tool Map Channels to Modalities, and the report of
+    the recordings (one row per recording: its montage, the channels of each modality, the channels not used and the
     modalities without a channel). The files are made in dictionary_writing.py.
 """
 import os
@@ -88,22 +88,22 @@ class ChannelDictionaryWriter(SciNode):
 
         if not isinstance(recordings, dict) or len(recordings) == 0:
             raise NodeInputException(self.identifier, "recordings", "ChannelDictionaryWriter has no recording.",
-                hint="Add the PSG files in \"Input Files\".")
+                hint="Add the PSG files in \"Files\".")
         choices = choices if isinstance(choices, dict) else {}
         folder = output_folder.strip() if isinstance(output_folder, str) else ""
         if not folder:
             raise NodeInputException(self.identifier, "output_folder", "ChannelDictionaryWriter has no output folder.",
-                hint="Choose the output folder in \"Output Files\".")
+                hint="Choose the output folder in \"Files\".")
         if not os.path.isdir(folder):
             raise NodeInputException(self.identifier, "output_folder",
                 f"ChannelDictionaryWriter cannot find the output folder {folder}.",
-                hint="Choose an existing folder in \"Output Files\", or check that its drive is connected.")
+                hint="Choose an existing folder in \"Files\", or check that its drive is connected.")
         try:
             dictionary = ChannelDictionary.load(dictionary_file.strip() if isinstance(dictionary_file, str) else "")
         except DictionaryError as error:
             raise NodeInputException(self.identifier, "dictionary_file",
                 f"ChannelDictionaryWriter cannot use the channel dictionary {dictionary_file}. {error}",
-                hint="Correct the channel dictionary, or choose another one in \"Channel Names\".") from None
+                hint="Correct the channel dictionary, or choose another one in \"Files\".") from None
         try:
             dictionary_new, added = new_dictionary(dictionary, choices)
         except (ValueError, DictionaryError) as error:

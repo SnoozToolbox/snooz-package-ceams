@@ -2,15 +2,16 @@
 @ Valorisation Recherche HSCM, Societe en Commandite – 2026
 See the file LICENCE for full license details.
 
-    Settings viewer of the ChannelDictionaryWriter plugin: the output folder. In the tool Channel Mapping, it is the
-    step "Output Files". The other inputs (recordings, dictionary_file, choices) are given by the page "Channel Names"
-    of the tool.
+    Settings viewer of the ChannelDictionaryWriter plugin: the output folder. In the tool Map Channels to Modalities,
+    it is the bottom of the step "Files". The other inputs (recordings, dictionary_file, choices) are given by the page
+    "Channel Names" of the tool.
 """
 import os
 
 from qtpy import QtWidgets
 
-from CEAMSModules.ChannelDictionaryWriter.Ui_ChannelDictionaryWriterSettingsView import Ui_ChannelDictionaryWriterSettingsView
+from CEAMSModules.ChannelDictionaryWriter.Ui_ChannelDictionaryWriterSettingsView import \
+    Ui_ChannelDictionaryWriterSettingsView
 from commons.BaseSettingsView import BaseSettingsView
 from widgets.WarningDialog import WarningDialog
 

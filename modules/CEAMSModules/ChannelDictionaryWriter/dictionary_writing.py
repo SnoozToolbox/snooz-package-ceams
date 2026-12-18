@@ -2,8 +2,8 @@
 @ Valorisation Recherche HSCM, Societe en Commandite – 2026
 See the file LICENCE for full license details.
 
-    The files of the tool Channel Mapping (module ChannelDictionaryWriter): the channel dictionary with the new names,
-    and the report of the recordings.
+    The files of the tool Map Channels to Modalities (module ChannelDictionaryWriter): the channel dictionary with the
+    new names, and the report of the recordings.
 
     Plain Python (pandas): no Qt and no Snooz import, so it is tested without the application.
 

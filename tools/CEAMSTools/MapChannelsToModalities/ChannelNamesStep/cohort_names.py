@@ -2,9 +2,9 @@
 @ Valorisation Recherche HSCM, Societe en Commandite – 2026
 See the file LICENCE for full license details.
 
-    The channel names of a cohort, for the page "Channel Names" of the tool Channel Mapping: the selected channels of
-    each recording (from the page "Input Files"), the names that are not in the channel dictionary, and the recordings
-    without a channel for a modality.
+    The channel names of a cohort, for the page "Channel Names" of the tool Map Channels to Modalities: the selected
+    channels of each recording (from the page "Files"), the names that are not in the channel dictionary, and
+    the recordings without a channel for a modality.
 
     Plain Python: no Qt.
 """

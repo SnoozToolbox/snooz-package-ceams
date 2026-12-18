@@ -3,7 +3,7 @@
 See the file LICENCE for full license details.
 
     The modality suggested for a channel name that is not in the channel dictionary. The user confirms or changes it
-    on the page "Channel Names" of the tool Channel Mapping.
+    on the page "Channel Names" of the tool Map Channels to Modalities.
 
     The suggestion comes from the names of the dictionary, so it works for any model. The rules, in this order:
         1. A channel that is not a body signal (position, light, battery, markers...): not used.
