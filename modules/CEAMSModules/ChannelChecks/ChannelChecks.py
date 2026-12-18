@@ -5,7 +5,8 @@ See the file LICENCE for full license details.
     ChannelChecks
     Checks the channels of a recording before they are used. The decisions of the artifact detections come
     first: a channel with an exclusion marker (art_snooz_channel of Detect Artifacts) is excluded. Then the
-    missing values and the sections of a discontinuous recording (the short runs and gaps filled), the flat
+    sections of a discontinuous recording (the short gaps filled, after a longer gap only the longest part
+    kept), the missing values (the short runs filled), the flat
     parts and the clipping of the channels that no artifact detection analysed, the sample rates and, for EDF
     files, the header. The checks are in channel_checks.py.
 """
@@ -38,8 +39,9 @@ class ChannelChecks(SciNode):
     Returns
     -------
         signals: list of SignalModel
-            One signal per channel, the sections merged, the short gaps and runs of missing values filled.
-            Every channel is kept, the excluded ones too: the "checks" tell which ones to use.
+            One signal per channel, the sections merged, the short gaps and runs of missing values filled. After
+            a longer gap, only the longest part of the recording. Every channel is kept, the excluded ones too:
+            the "checks" tell which ones to use.
         checks: pandas.DataFrame
             One row per channel (status usable, warning or excluded, reason codes, message, measures) and one
             row per issue of the file (level "file").

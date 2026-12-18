@@ -486,11 +486,11 @@ class Ui_ChannelChecksSettingsView(object):
         self.nan_limit_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"Fill runs up to", None))
         self.nan_limit_unit_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"s", None))
 #if QT_CONFIG(tooltip)
-        self.gap_limit_label.setToolTip(QCoreApplication.translate("ChannelChecksSettingsView", u"Gaps between two sections of a discontinuous recording are filled up to this length. A longer gap excludes the recording.", None))
+        self.gap_limit_label.setToolTip(QCoreApplication.translate("ChannelChecksSettingsView", u"Gaps between two sections of a discontinuous recording are filled up to this length. After a longer gap, only the longest part of the recording is kept.", None))
 #endif // QT_CONFIG(tooltip)
         self.gap_limit_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"Fill gaps up to", None))
         self.gap_limit_unit_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"s", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"Longer runs exclude the channel, longer gaps the recording.", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"A longer run excludes the channel. After a longer gap, only the longest part of the recording is kept.", None))
         self.about_checks_title_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"About the checks", None))
         self.about_checks_label.setText(QCoreApplication.translate("ChannelChecksSettingsView", u"Each channel is usable, usable with a warning, or excluded.<br/>\u2022 An exclusion marker of an artifact detection excludes its channel. On the channels a detection analysed, the flat parts and the clipping are left to it.<br/>\u2022 A window is flat when its variation is under the share set in \"Flat under\" of the variation of the active signal.<br/>\u2022 A sample is clipped when it is at the limit of the header range (EDF files) or at the lowest or highest value of the channel.<br/>\u2022 Flat parts and clipping are not checked on the channels whose values change in steps, such as SpO2 or a heart rate.", None))
     # retranslateUi

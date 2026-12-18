@@ -11,8 +11,10 @@ See the file LICENCE for full license details.
     The decisions of the artifact detections come first: a channel with an exclusion marker (the event
     art_snooz_channel that Detect Artifacts writes over a channel it excludes) is excluded.
     Then the checks, which do not depend on the kind of signal:
-    - missing values (NaN, Inf), the short runs filled, and the sections of a discontinuous recording, the
-      short gaps filled: for every channel, since the resampling cannot use them;
+    - the parts of a discontinuous recording: the short gaps between its sections filled, and after a longer
+      gap only the longest part kept (the recording was paused, for example while the participant went to the
+      toilet);
+    - missing values (NaN, Inf), the short runs filled: for every channel, since the resampling cannot use them;
     - flat parts and clipping: only for the channels that no artifact detection analysed (no event of its
       groups on the channel), such as the ECG, the EMG or the breathing, and only when the values change
       continuously (see STEP_REPEAT_SHARE);
@@ -37,7 +39,7 @@ DEFAULTS = {
     "clip_warn_above": 0.01,    # share of clipped samples: warning above
     "clip_exclude_above": 0.2,  # share of clipped samples: excluded above
     "nan_gap_limit_s": 1.0,     # longest run of missing values filled, in seconds
-    "gap_fill_limit_s": 30.0,   # longest gap between two sections filled, in seconds
+    "gap_fill_limit_s": 30.0,   # longest gap between two sections filled, in seconds (longer: the longest part kept)
     # Event groups, separated by commas, * for any text:
     # - exclusion markers: an event of these groups on a channel excludes it (Detect Artifacts writes
     #   art_snooz_channel, as group and name, over each channel it excludes);
@@ -191,11 +193,49 @@ def _runs(mask):
     return starts, ends - starts
 
 
-# ---------------------------------------------------------------- sections of a channel
+# ---------------------------------------------------------------- parts of a recording, sections of a channel
+def recording_parts(signals, gap_limit_s):
+    """ The parts of a recording: the time spans with samples in at least one channel, separated by gaps longer
+    than gap_limit_s (the recording was paused). A gap of a single channel is not a gap of the recording.
+
+    Returns
+    -------
+        list of [start s, end s], in time order (empty without signals)
+    """
+    spans = sorted((s.start_time, s.start_time + len(s.samples) / s.sample_rate) for s in signals)
+    parts = []
+    for start, end in spans:
+        if parts and start - parts[-1][1] <= gap_limit_s:
+            parts[-1][1] = max(parts[-1][1], end)
+        else:
+            parts.append([start, end])
+    return parts
+
+
+def _longest_part(parts, gap_limit_s):
+    """ The part kept (the longest one, the first of equal ones) and the row of the file when there are several
+    parts. """
+    if not parts:
+        return None, None
+    kept = max(parts, key=lambda part: part[1] - part[0])
+    if len(parts) == 1:
+        return kept, None
+    gaps = [after[0] - before[1] for before, after in zip(parts, parts[1:])]
+    left_out = sum(end - start for start, end in parts) - (kept[1] - kept[0])
+    separated = f"separated by a gap of {_seconds(gaps[0])}" if len(gaps) == 1 else \
+        f"separated by gaps of up to {_seconds(max(gaps))}"
+    where = "the first one" if kept is parts[0] else \
+        f"starting {_seconds(kept[0] - parts[0][0])} after the start of the recording"
+    message = f"The recording has {len(parts)} parts, {separated} (gaps up to {_seconds(gap_limit_s)} are " \
+              f"filled). Only the longest part is kept, {_seconds(kept[1] - kept[0])}, {where}. " \
+              f"{_seconds(left_out)} of recording left out."
+    return kept, _file_row(DISCONTINUOUS, WARNING, message, max(gaps), gap_limit_s)
+
+
 def _merge_segments(channel, segments, gap_limit_s):
     """ The sections of a channel as one signal: the gaps up to gap_limit_s filled by a straight line, the
-    longer ones with NaN (the recording is discontinuous). Returns the samples and the gaps (start s, length s,
-    filled). """
+    longer ones with NaN (missing values of this channel, since the sections are those of one part of the
+    recording). Returns the samples and the gaps (start s, length s, filled). """
     fs = segments[0].sample_rate
     parts, gaps = [], []
     end_time = None
@@ -224,13 +264,11 @@ def _merge_segments(channel, segments, gap_limit_s):
 # ---------------------------------------------------------------- checks of one channel
 def _check_missing(checked, limit_s):
     """ Missing values (NaN, Inf): the runs up to limit_s are filled by straight lines, a longer run excludes
-    the channel. The gaps of a discontinuous recording are left out (reported by the file). """
+    the channel. A long gap of this channel alone (the other channels go on) counts as missing values. """
     x = checked.samples
     fs = checked.sample_rate
     missing = ~np.isfinite(x)
     checked.metrics["_all_finite"] = not missing.any()
-    for start, length in checked.metrics.pop("_unfilled_gaps", []):
-        missing[start:start + length] = False
     checked.metrics["nan_fraction"] = float(missing.mean()) if len(x) else 0.0
     checked.metrics["longest_nan_s"] = 0.0
     if not missing.any():
@@ -427,7 +465,8 @@ def check_recording(signals, parameters=None, filename=None, events=None):
     Parameters
     ----------
         signals: list of SignalModel (or objects with channel, samples, sample_rate and start_time)
-            Several sections of a channel (a discontinuous recording) are merged.
+            Several sections of a channel (a discontinuous recording) are merged. When gaps longer than the gap
+            limit split the recording into parts, only the sections of the longest part are kept.
         parameters: dict, its text or empty
             The settings (see DEFAULTS).
         filename: str
@@ -450,27 +489,32 @@ def check_recording(signals, parameters=None, filename=None, events=None):
     analysed = groups_by_channel(events, _patterns(values["analysed_groups"]))
 
     checked_channels, file_rows = [], []
+    kept, part_row = _longest_part(recording_parts(signals, values["gap_fill_limit_s"]), values["gap_fill_limit_s"])
+    if part_row is not None:
+        file_rows.append(part_row)
     for channel, segments in by_channel.items():
         segments = sorted(segments, key=lambda s: s.start_time)
         fs = segments[0].sample_rate
+        if part_row is not None:
+            in_part = [s for s in segments if kept[0] <= s.start_time <= kept[1]]
+            if not in_part:
+                # No sample of this channel in the part kept: excluded, nothing else to check
+                checked = CheckedChannel(channel, fs, kept[0], np.empty(0), segments[:1])
+                checked.changed = True
+                checked.add(DISCONTINUOUS, EXCLUDED, "No sample in the part of the recording that is kept.")
+                checked_channels.append(checked)
+                continue
+            segments = in_part
         if len(segments) == 1:
             samples, gaps = np.asarray(segments[0].samples, dtype=float), []
         else:
             samples, gaps = _merge_segments(channel, segments, values["gap_fill_limit_s"])
         checked = CheckedChannel(channel, fs, segments[0].start_time, samples, segments)
         checked.changed = len(segments) > 1
-        unfilled = [(int(round((start - checked.start_time) * fs)), int(round(length * fs)))
-                    for start, length, filled in gaps if not filled]
-        checked.metrics["_unfilled_gaps"] = unfilled
         filled_s = sum(length for _, length, filled in gaps if filled)
         checked.metrics["filled_gap_s"] = float(filled_s)
         if filled_s > 0:
             checked.notes.append(f"Gaps of {_seconds(filled_s)} in total filled between {len(segments)} sections.")
-        if any(not filled for _, _, filled in gaps) and not any(r["reason_codes"] == DISCONTINUOUS for r in file_rows):
-            longest = max(length for _, length, filled in gaps if not filled)
-            file_rows.append(_file_row(DISCONTINUOUS, EXCLUDED, f"Gap of {_seconds(longest)} between two sections "
-                                       f"(the limit is {_seconds(values['gap_fill_limit_s'])}).", longest,
-                                       values["gap_fill_limit_s"]))
         if abs(fs - round(fs)) > 1e-9:
             checked.add(NONINTEGER_FS, INFO, f"Sample rate {fs:g} Hz, not a whole number.", value=fs)
 
@@ -490,7 +534,8 @@ def check_recording(signals, parameters=None, filename=None, events=None):
         if detections:
             # The artifact detection judges the flat parts (its flatline detector) and the artifacts
             if not markers:
-                checked.notes.append(f"Flat parts and clipping left to the artifact detection ({', '.join(detections)}).")
+                checked.notes.append("Flat parts and clipping left to the artifact detection "
+                                     f"({', '.join(detections)}).")
         else:
             _check_flat(checked, values)
             _check_clipping(checked, values, header)
