@@ -28,7 +28,7 @@ from CEAMSModules.PSGReader.SignalModel import SignalModel
 from CEAMSModules.PSGReader import commons
 from CEAMSModules.SleepReport import SleepReport
 
-from CEAMSModules.OxygenDesatDetector.OxygenDesatDetector_doc import write_doc_file
+from CEAMSModules.OxygenDesatDetector.OxygenDesatDetector_doc import write_doc_file, write_saturation_events
 from CEAMSModules.OxygenDesatDetector.OxygenDesatDetector_doc import _get_doc
 from CEAMSModules.OxygenDesatDetector.OxygenArtifactReports import (
     compile_artifact_reports, write_artifact_reports,
@@ -418,8 +418,7 @@ class OxygenDesatDetector(SciNode):
         # Save the list of desaturation events detected and their characteristics
         #----------------------------------------------------------------------
         if len(picture_dir)>0:
-            file_events_name = os.path.join(picture_dir, f"{subject_info['filename']}_oxygen_saturation_events.tsv")
-            pd.DataFrame.to_csv(desat_recovery_df, path_or_buf=file_events_name, sep='\t', index=False, encoding="utf_8")
+            write_saturation_events(desat_recovery_df, picture_dir, subject_info['filename'])
             
         # Compute desaturation stats
         #----------------------------------------------------------------------

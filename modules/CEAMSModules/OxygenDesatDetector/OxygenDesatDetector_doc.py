@@ -3,6 +3,41 @@
 See the file LICENCE for full license details.
 """
 import csv
+from pathlib import Path
+
+import pandas as pd
+
+
+SATURATION_EVENT_DESCRIPTIONS = {
+    'group': 'Event group (SpO2).',
+    'name': 'Event type: desat_SpO2 for an oxygen desaturation or recovery_SpO2 for an oxygen recovery.',
+    'start_sec': 'Start in seconds from recording start. A desaturation starts at the saturation peak before the drop; a recovery starts at the end of its desaturation.',
+    'duration_sec': 'Event duration in seconds.',
+    'channels': 'Oximeter channel.',
+    'slope': 'Mean slope in %/s: negative for a desaturation (drop / duration), positive for a recovery (rise / duration).',
+    'depth': 'Saturation drop (%) for a desaturation or saturation rise (%) for a recovery.',
+    'area_percent_sec': 'Event area in %*s: area below the starting saturation for a desaturation, area below the final saturation for a recovery.',
+}
+
+
+def write_info(path, descriptions):
+    """Write the companion <report>_info.tsv defining the columns of a per-recording list."""
+    pd.DataFrame([{'column': column, 'description': description}
+                  for column, description in descriptions.items()]).to_csv(
+        path.with_name(f'{path.stem}_info.tsv'), sep='\t', index=False, encoding='utf-8',
+    )
+
+
+def saturation_events_path(output_folder, filename):
+    return Path(output_folder) / f'{filename}_oxygen_saturation_events.tsv'
+
+
+def write_saturation_events(events, output_folder, filename):
+    """Write the per-recording desaturation and recovery list with its column definitions."""
+    path = saturation_events_path(output_folder, filename)
+    events.to_csv(path, sep='\t', index=False, encoding='utf-8')
+    write_info(path, SATURATION_EVENT_DESCRIPTIONS)
+
 
 def write_doc_file(filepath, N_CYCLE, stage_stats_labels, values_below):
     with open(filepath, 'w', newline='', encoding='utf-8') as csvfile:
@@ -56,8 +91,8 @@ def _get_doc(N_CYCLE, stage_stats_labels, values_below):
     total_dict = \
     {            
             'sleep_period_min' : 'Sleep Period (min): The duration (min) from the first epoch scored as sleep (N1, N2, N3, R) to the final awakening (includes last epoch scored as sleep).',
-            'total_invalid_min' : 'Invalid duration for oxygen saturation analysis (min).',
-            'total_valid_min' : 'Valid (no invalid section) duration for oxygen saturation analysis (min) during the sleep period.',
+            'total_invalid_min' : 'Invalid duration (min) for oxygen saturation analysis during the sleep period (detected non-interpolated artifacts and preselected invalid sections; signal discontinuities are not included).',
+            'total_valid_min' : 'Valid duration (min) for oxygen saturation analysis during the sleep period: recorded signal time excluding invalid sections.',
             'total_saturation_avg' : 'The average value of the oxygen saturation (%) during the valid sleep period (total_valid_min).',
             'total_saturation_std' : 'The standard deviation value of the oxygen saturation (%) during the valid sleep period.',
             'total_saturation_min' : 'The minimum value of the oxygen saturation (%) during the valid sleep period.',
@@ -118,7 +153,7 @@ def _get_doc(N_CYCLE, stage_stats_labels, values_below):
     {            
             'desat_count' : 'The number of oxygen desaturation during the valid sleep period.',
             'desat_ODI' : 'The Oxygen Desaturation Index (ODI) : number of desaturations per hour during the valid sleep period.',
-            'desat_severity' : 'Desaturation severity : The sum of areas under the desaturation events in percent*sec over the valid sleep period (sec).',
+            'desat_severity' : 'Desaturation severity: The sum of areas under the desaturation events in percent*sec divided by the valid sleep duration (sec).',
             'desat_SP_percent' : 'The percentage of time spent in desaturation during the valid sleep period (SP).',
             'desat_dur_avg_sec' : 'The average duration in sec of the oxygen desaturation events occuring during the valid sleep period.',
             'desat_dur_med_sec' : 'The median value of the duration in sec of the oxygen desaturation events occuring during the valid sleep period.',
@@ -134,7 +169,7 @@ def _get_doc(N_CYCLE, stage_stats_labels, values_below):
     {
             'recovery_count' : 'The number of oxygen recovery events during the valid sleep period.',
             'recovery_index' : 'The Recovery Index (RI): number of recovery events per hour during the valid sleep period.',
-            'recovery_severity' : 'Recovery severity: The sum of areas under the recovery events in percent*sec over the valid sleep period (sec).',
+            'recovery_severity' : 'Recovery severity: The sum of areas under the recovery events in percent*sec divided by the valid sleep duration (sec).',
             'recovery_SP_percent' : 'The percentage of time spent in recovery during the valid sleep period (SP).',
             'recovery_dur_avg_sec' : 'The average duration in sec of the oxygen recovery events occurring during the valid sleep period.',
             'recovery_dur_med_sec' : 'The median duration in sec of the oxygen recovery events occurring during the valid sleep period.',
@@ -148,7 +183,7 @@ def _get_doc(N_CYCLE, stage_stats_labels, values_below):
 
     integrated_dict = \
     {
-            'total_severity' : 'Total Severity of desaturation and recovery areas by summing individual desaturation and recovery areas in percent*sec over the valid sleep period (sec).'
+            'total_severity' : 'Total severity: The sum of desaturation and recovery areas in percent*sec divided by the valid sleep duration (sec) (desat_severity + recovery_severity).'
     }
 
 

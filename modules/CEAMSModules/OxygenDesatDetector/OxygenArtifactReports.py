@@ -16,6 +16,7 @@ import pandas as pd
 from CEAMSModules.PSGReader import commons
 from CEAMSModules.PSGReader.encoding_utils import ensure_utf8_string
 from CEAMSModules.EventReader.manage_events import event_intervals, intersect_intervals, union_intervals
+from CEAMSModules.OxygenDesatDetector.OxygenDesatDetector_doc import saturation_events_path, write_info
 
 
 EVENT_COLUMNS = ['group', 'name', 'start_sec', 'duration_sec', 'channels']
@@ -93,13 +94,6 @@ def compile_artifact_reports(subject_info, channel, fs_chan, selected_events,
     return cohort, details
 
 
-def _write_info(path, descriptions):
-    pd.DataFrame([{'column': column, 'description': description}
-                  for column, description in descriptions.items()]).to_csv(
-        path.with_name(f'{path.stem}_info.tsv'), sep='\t', index=False, encoding='utf-8',
-    )
-
-
 def write_artifact_reports(cohort, details, cohort_filename, output_folder):
     """Append the companion cohort and replace the optional per-recording artifact list."""
     saturation_path = Path(cohort_filename) if cohort_filename else None
@@ -114,7 +108,8 @@ def write_artifact_reports(cohort, details, cohort_filename, output_folder):
         protected.update((saturation_path.resolve(),
                           saturation_path.with_name(f'{saturation_path.stem}_info{saturation_path.suffix}').resolve()))
     if output_folder:
-        protected.add((Path(output_folder) / f"{cohort.iloc[0]['filename']}_oxygen_saturation_events.tsv").resolve())
+        events_path = saturation_events_path(output_folder, cohort.iloc[0]['filename'])
+        protected.update((events_path.resolve(), events_path.with_name(f'{events_path.stem}_info.tsv').resolve()))
     if len(set(outputs)) != len(outputs) or protected.intersection(outputs):
         raise ValueError('Artifact report paths overlap other outputs. Choose a different cohort filename or output folder.')
     if cohort_path is not None:
@@ -123,7 +118,7 @@ def write_artifact_reports(cohort, details, cohort_filename, output_folder):
         if not write_header and pd.read_csv(path, sep='\t', nrows=0).columns.tolist() != cohort.columns.tolist():
             raise ValueError(f'The existing artifact cohort report has different columns: {path}. Choose a new cohort filename.')
         cohort.to_csv(path, sep='\t', index=False, mode='a', header=write_header, encoding='utf-8')
-        _write_info(path, COHORT_DESCRIPTIONS)
+        write_info(path, COHORT_DESCRIPTIONS)
     if detail_path is not None:
         path = detail_path
         if details.empty:
@@ -131,4 +126,4 @@ def write_artifact_reports(cohort, details, cohort_filename, output_folder):
             path.with_name(f'{path.stem}_info.tsv').unlink(missing_ok=True)
         else:
             details.to_csv(path, sep='\t', index=False, encoding='utf-8')
-            _write_info(path, EVENT_DESCRIPTIONS)
+            write_info(path, EVENT_DESCRIPTIONS)

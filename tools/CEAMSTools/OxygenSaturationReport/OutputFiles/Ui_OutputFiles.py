@@ -24,7 +24,7 @@ class Ui_OutputFiles(object):
     def setupUi(self, OutputFiles):
         if not OutputFiles.objectName():
             OutputFiles.setObjectName(u"OutputFiles")
-        OutputFiles.resize(875, 869)
+        OutputFiles.resize(875, 956)
         self.verticalLayout = QVBoxLayout(OutputFiles)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(19, 12, 19, 12)
@@ -215,18 +215,26 @@ class Ui_OutputFiles(object):
         self.about_report_layout = QVBoxLayout()
         self.about_report_layout.setSpacing(6)
         self.about_report_layout.setObjectName(u"about_report_layout")
-        self.about_report_title_label = QLabel(self.content_widget)
-        self.about_report_title_label.setObjectName(u"about_report_title_label")
-        self.about_report_title_label.setFont(font1)
-
-        self.about_report_layout.addWidget(self.about_report_title_label)
-
-        self.about_report_label = QLabel(self.content_widget)
+        self.analyzed_period_note = QFrame(self.content_widget)
+        self.analyzed_period_note.setObjectName(u"analyzed_period_note")
+        self.analyzed_period_note.setFrameShape(QFrame.Shape.NoFrame)
+        self.analyzed_period_note.setProperty(u"variant", u"info")
+        self.analyzed_period_note_layout = QHBoxLayout(self.analyzed_period_note)
+        self.analyzed_period_note_layout.setObjectName(u"analyzed_period_note_layout")
+        self.analyzed_period_note_layout.setContentsMargins(14, 10, 14, 10)
+        self.about_report_label = QLabel(self.analyzed_period_note)
         self.about_report_label.setObjectName(u"about_report_label")
+        self.about_report_label.setTextFormat(Qt.TextFormat.RichText)
         self.about_report_label.setWordWrap(True)
-        self.about_report_label.setProperty(u"variant", u"help")
 
-        self.about_report_layout.addWidget(self.about_report_label)
+        self.analyzed_period_note_layout.addWidget(self.about_report_label)
+
+
+        self.about_report_layout.addWidget(self.analyzed_period_note)
+
+        self.analyzed_period_spacer = QSpacerItem(20, 6, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+
+        self.about_report_layout.addItem(self.analyzed_period_spacer)
 
         self.variables_layout = QVBoxLayout()
         self.variables_layout.setSpacing(10)
@@ -239,24 +247,6 @@ class Ui_OutputFiles(object):
         self.saturation_label.setProperty(u"variant", u"help")
 
         self.variables_layout.addWidget(self.saturation_label)
-
-        self.desaturation_label = QLabel(self.content_widget)
-        self.desaturation_label.setObjectName(u"desaturation_label")
-        self.desaturation_label.setTextFormat(Qt.TextFormat.RichText)
-        self.desaturation_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
-        self.desaturation_label.setWordWrap(True)
-        self.desaturation_label.setProperty(u"variant", u"help")
-
-        self.variables_layout.addWidget(self.desaturation_label)
-
-        self.recovery_label = QLabel(self.content_widget)
-        self.recovery_label.setObjectName(u"recovery_label")
-        self.recovery_label.setTextFormat(Qt.TextFormat.RichText)
-        self.recovery_label.setAlignment(Qt.AlignmentFlag.AlignLeading|Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
-        self.recovery_label.setWordWrap(True)
-        self.recovery_label.setProperty(u"variant", u"help")
-
-        self.variables_layout.addWidget(self.recovery_label)
 
 
         self.about_report_layout.addLayout(self.variables_layout)
@@ -316,7 +306,7 @@ class Ui_OutputFiles(object):
         self.label_4.setText(QCoreApplication.translate("OutputFiles", u"One row per recording in a .tsv report. A companion artifact quality report is saved in the same folder. Set the number of sleep cycles in \"Hours and Cycles\", under \"Optional settings\" in the left panel.", None))
         self.append_warning_label.setText(QCoreApplication.translate("OutputFiles", u"<b>The data are appended</b><br/>New recordings are added at the end of the report, so the file is modified each time the tool is run.", None))
         self.label.setText(QCoreApplication.translate("OutputFiles", u"Optional outputs", None))
-        self.checkBox_writeEvts.setText(QCoreApplication.translate("OutputFiles", u"Write the detected events in the accessory file", None))
+        self.checkBox_writeEvts.setText(QCoreApplication.translate("OutputFiles", u"Write the detected events in the annotation file", None))
         self.label_5.setText(QCoreApplication.translate("OutputFiles", u"Desaturations use group <b>SpO2</b> and name <b>desat_SpO2</b>.<br/>Recoveries use group <b>SpO2</b> and name <b>recovery_SpO2</b>.<br/>Detected artefacts use group <b>SpO2</b> and name <b>det_art_SpO2</b>.<br/>Preselected exclusions keep their original group and name.", None))
 #if QT_CONFIG(tooltip)
         self.label_2.setToolTip(QCoreApplication.translate("OutputFiles", u"Output filenames use the PSG filename followed by _oxygen_saturation_events.tsv, _oxygen_saturation_artifacts.tsv or _oxygen_saturation_graph and a segment number (.pdf). The artifact list is saved only when artifacts are present.", None))
@@ -326,12 +316,9 @@ class Ui_OutputFiles(object):
         self.lineEdit_picturename.setPlaceholderText(QCoreApplication.translate("OutputFiles", u"Select a folder", None))
         self.pushButton_browse_pic.setText(QCoreApplication.translate("OutputFiles", u"Browse", None))
         self.label_3.setText(QCoreApplication.translate("OutputFiles", u"Optional. Save event characteristics, an artifact list when present, and a saturation graph for each recording.", None))
-        self.about_report_title_label.setText(QCoreApplication.translate("OutputFiles", u"About the report", None))
-        self.about_report_label.setText(QCoreApplication.translate("OutputFiles", u"Oxygen saturation is analyzed from the first sleep epoch (N1, N2, N3 or R) through the last sleep epoch before final awakening. Short artefacts up to 5 s are interpolated when valid bounding samples and the interpolation slope allow it. Other detected artefacts and preselected invalid sections are excluded.", None))
-        self.saturation_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Oxygen saturation</b><br/>Minimum, maximum, mean, standard deviation and percentage of time below thresholds from 96% to 60%. Metrics cover the entire sleep period, sleep thirds and halves, sleep cycles and sleep stages (W, N1, N2, N3, REM, NREM, N2\u2013N3 and total sleep).", None))
-        self.desaturation_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Oxygen desaturations</b><br/>Event count, oxygen desaturation index (ODI, events per hour), severity and percentage of sleep time in desaturation. Mean and median duration (s), area (%\u00b7s), slope (%/s) and drop (%). Severity is the sum of event areas (%\u00b7s) over the sleep period.", None))
-        self.recovery_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Oxygen recoveries</b><br/>Event count, index (events per hour), severity and percentage of sleep time in recovery. Mean and median duration (s), area (%\u00b7s), slope (%/s) and amplitude (%). Severity is the sum of event areas (%\u00b7s) over the sleep period.", None))
-        self.artifact_report_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Artifact quality</b><br/>The companion cohort report gives artifact counts, durations and the percentage of corrupted signal time. It combines preselected exclusions and detected non-interpolated artefacts without counting overlapping time twice. The percentage uses signal coverage within the sleep period before exclusions. Signal discontinuities are not counted as artefacts.", None))
-        self.about_report_end_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Total severity</b><br/>Sum of desaturation and recovery areas (%\u00b7s) over the valid sleep period (s).<br/><br/><b>Per-recording outputs</b><br/>The saturation event report contains each event's start time (s), duration (s), slope (%/s), depth (%) and area (%\u00b7s). The artifact list contains group, name, channel, start, duration, stage and cycle. An annotation crossing a signal discontinuity produces separate observed segments. Companion info files describe the artifact report columns. The graph shows saturation throughout the recording, with invalid sections highlighted.", None))
+        self.about_report_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Note: analyzed period</b><ul style=\"margin-top:2px; margin-bottom:0px; margin-left:0px; -qt-list-indent:1;\"><li>From the first sleep epoch (N1, N2, N3 or R) to the last sleep epoch before final awakening.</li><li>Artifacts up to 5 s may be interpolated.</li><li>Other detected artifacts and preselected invalid sections are excluded.</li></ul>", None))
+        self.saturation_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Cohort oxygen saturation report</b><br/>Both sets of metrics are included in the same TSV, with one row per recording.<ul style=\"margin-top:2px; margin-bottom:0px; margin-left:0px; -qt-list-indent:1;\"><li><b>Oxygen saturation levels:</b> minimum, maximum, mean, standard deviation and percentage of valid time below thresholds from 96% to 60%. Reported for the entire sleep period, sleep thirds and halves, sleep cycles and sleep stages.</li><li><b>Desaturations and recoveries:</b> counts, hourly indices (including ODI), percentage of valid sleep time and mean and median event characteristics (duration, area, slope and drop or rise).</li><li><b>Severity:</b> sum of event areas (%\u00b7s) divided by valid sleep time (s), for each event type. Total severity is the sum of both severities.</li></ul>", None))
+        self.artifact_report_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Companion cohort report: oximetry signal quality</b><br/>A separate TSV summarizing artifacts for each recording.<ul style=\"margin-top:2px; margin-bottom:0px; margin-left:0px; -qt-list-indent:1;\"><li>Reports artifact counts, durations and percentage of corrupted signal time.</li><li>Combines preselected exclusions and detected non-interpolated artifacts without counting overlapping time twice.</li><li>The percentage is based on signal coverage within the sleep period before exclusions.</li></ul>", None))
+        self.about_report_end_label.setText(QCoreApplication.translate("OutputFiles", u"<b>Per-recording outputs</b><ul style=\"margin-top:2px; margin-bottom:0px; margin-left:0px; -qt-list-indent:1;\"><li><b>Saturation event list:</b> one row per oxygen desaturation or recovery event, with its group, name, channel, start (s), duration (s), slope (%/s), depth (%) and area (%\u00b7s).</li><li><b>Artifact list:</b> one row per artifact, with its group, name, channel, start (s), duration (s), sleep stage and sleep cycle.</li><li><b>Info files:</b> each list has a companion _info file defining its columns.</li><li><b>Graph:</b> saturation throughout the recording, with invalid sections highlighted.</li></ul>", None))
     # retranslateUi
 

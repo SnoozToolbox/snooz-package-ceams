@@ -272,6 +272,9 @@ class OxygenArtifactIntegrationTests(unittest.TestCase):
             self.assertAlmostEqual(cohort['artifact_sec'], saturation['total_invalid_min'] * 60)
             self.assertNotIn('artifact_count', saturation.index)
             self.assertFalse(any('slope' in column for column in artifacts))
+            saturation_events = pd.read_csv(path / 'recording_oxygen_saturation_events.tsv', sep='\t')
+            events_info = pd.read_csv(path / 'recording_oxygen_saturation_events_info.tsv', sep='\t')
+            self.assertEqual(events_info['column'].tolist(), saturation_events.columns.tolist())
         np.testing.assert_array_equal(self.signal.samples, original_samples)
 
     def test_simplified_graph_loads_and_masks_selected_sections_without_upstream_reset(self):
