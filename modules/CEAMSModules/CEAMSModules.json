@@ -1321,6 +1321,20 @@
                     }
                 }
             ]
+        },
+        {
+            "item_name": "ChannelDictionaryWriter",
+            "item_type": "module",
+            "item_version": "1.0.0",
+            "item_hooks": [
+                {
+                    "endpoint_name": "module_endpoint",
+                    "parameters": {
+                        "module_category": "Files I/O",
+                        "module_label": "Channel Dictionary Writer"
+                    }
+                }
+            ]
         }
     ]
 }

@@ -1,0 +1,188 @@
+{
+    "item_name": "ChannelMapping",
+    "item_type": "tool",
+    "item_api_version": "3.0.0",
+    "item_url": "",
+    "item_author": "CEAMS",
+    "item_description": "Makes the channel dictionary of a cohort for a foundation model: the modality of each channel name that is not in the dictionary yet.",
+    "tool_params": {
+        "tool_version": "1.0.0",
+        "tool_label": "Channel Mapping",
+        "tool_category": "1-Preprocessing",
+        "asset_directory": "",
+        "package_name": "CEAMSTools",
+        "steps": [
+            {
+                "name": "Channel Mapping",
+                "description": "For details on the channel mapping, click <strong>Tool documentation</strong> below.",
+                "custom_step_name": "IntroStep",
+                "show_index": false
+            },
+            {
+                "name": "Input Files",
+                "description": "Add the PSG files or folders of the cohort. One montage and all its channels are selected in each recording.",
+                "custom_step_name": "InputFiles",
+                "show_index": true
+            },
+            {
+                "name": "Channel Names",
+                "description": "Check the modality suggested for each channel name that is not in the channel dictionary, or choose \"Not used\".",
+                "custom_step_name": "ChannelNamesStep",
+                "show_index": true
+            },
+            {
+                "name": "Output Files",
+                "description": "Choose the folder of the new channel dictionary and of the report.",
+                "module_id": "c4bbf85f-c551-41e1-86d2-6da646084ad5"
+            }
+        ]
+    },
+    "dependencies": [
+        {
+            "package_name": "CEAMSTools",
+            "package_version": "7.6.0",
+            "deleteable": false
+        },
+        {
+            "package_name": "CEAMSModules",
+            "package_version": "7.6.0"
+        }
+    ],
+    "process_params": {
+        "process_label": "Channel Mapping",
+        "subgraph_params": {},
+        "nodes": [
+            {
+                "cls": "PSGReader",
+                "name": "PSGReader",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "PSGReader",
+                "module_category": "Files I/O",
+                "module_options": {
+                    "alias": {
+                        "value": "",
+                        "tooltip": "List of aliases separated by a semicolon(;) character"
+                    },
+                    "file_selection_only": {
+                        "value": "0",
+                        "tooltip": "Set it to 1 if you only need to select a file and not its montages and channels."
+                    },
+                    "sleep_stages_needed": {
+                        "value": "0",
+                        "tooltip": "Set it to 0 if the tool does not need the sleep stages of the files, because it makes them or does not use them."
+                    },
+                    "automatic_selection": {
+                        "value": "1",
+                        "tooltip": "Set it to 1 to select the montage and all its channels automatically in each file."
+                    }
+                },
+                "inputs": {
+                    "files": {
+                        "name": "files",
+                        "value": {},
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "alias": {
+                        "name": "alias",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "filename": {
+                        "name": "filename",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "events": {
+                        "name": "events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "sleep_stages": {
+                        "name": "sleep_stages",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "subject_info": {
+                        "name": "subject_info",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "module": "CEAMSModules.PSGReader",
+                "identifier": "4f8728e1-439e-45d2-8d56-e7ea316ae34b",
+                "pos_x": -400.0,
+                "pos_y": 0.0,
+                "package": {
+                    "package_name": "CEAMSModules"
+                },
+                "activation_state": "deactivated"
+            },
+            {
+                "cls": "ChannelDictionaryWriter",
+                "name": "ChannelDictionaryWriter",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Channel Dictionary Writer",
+                "module_category": "Files I/O",
+                "module_options": {},
+                "inputs": {
+                    "recordings": {
+                        "name": "recordings",
+                        "value": {},
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "dictionary_file": {
+                        "name": "dictionary_file",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "choices": {
+                        "name": "choices",
+                        "value": {},
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "output_folder": {
+                        "name": "output_folder",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "dictionary_file": {
+                        "name": "dictionary_file",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "module": "CEAMSModules.ChannelDictionaryWriter",
+                "identifier": "c4bbf85f-c551-41e1-86d2-6da646084ad5",
+                "pos_x": 0.0,
+                "pos_y": 0.0,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            }
+        ]
+    }
+}
