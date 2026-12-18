@@ -116,6 +116,10 @@ class PSGReader(SciNode):
                     montage_index = files[filename]['montages'][montage]['montage_index']
 
                     return filename, montage_index, selected_channels
+
+            raise NodeRuntimeException(self.identifier, "files", \
+                f"PSGReader no montage is selected in the file:{filename}",
+                hint="Select one montage and its channels for this file in the list of the PSG files.")
         else:
             return filename, None, None
 
@@ -131,12 +135,18 @@ class PSGReader(SciNode):
                 "PSGReader files parameter must be set.")
 
         filenames = list(files.keys())
-        filename, montage_index, selected_channels = self.get_next(files, filenames)
+
+        # Update the progression information before anything can fail, the run stops after the last file
+        # even when this file cannot be read.
+        self.iteration_count = len(filenames)
+        self.is_done = self.iteration_counter + 1 == len(filenames)
 
         # Set the iteration_identifier in case there is a problem during the process.
         # This will be used to identify the problematic file.
-        self.iteration_identifier = filename
-        
+        self.iteration_identifier = filenames[self.iteration_counter]
+
+        filename, montage_index, selected_channels = self.get_next(files, filenames)
+
         # Check if the file exist
         if(not os.path.isfile(filename)):
             raise NodeRuntimeException(self.identifier, "files", \
@@ -219,10 +229,6 @@ class PSGReader(SciNode):
 
         self._psg_reader_manager.close_file()
         self._log_manager.log(self.identifier, f"{filename} has been read.")
-
-        # Update progression information
-        self.iteration_count = len(filenames)
-        self.is_done = self.iteration_counter + 1 == len(filenames)
 
         return {
             'filename':filename,

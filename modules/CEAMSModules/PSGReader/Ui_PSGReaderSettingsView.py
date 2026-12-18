@@ -15,11 +15,11 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QHBoxLayout,
-    QHeaderView, QLabel, QLayout, QLineEdit,
-    QListView, QPushButton, QScrollArea, QSizePolicy,
-    QSpacerItem, QSplitter, QTableView, QTreeView,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QFrame,
+    QHBoxLayout, QHeaderView, QLabel, QLayout,
+    QLineEdit, QListView, QPushButton, QScrollArea,
+    QSizePolicy, QSpacerItem, QSplitter, QTableView,
+    QTreeView, QVBoxLayout, QWidget)
 import themes_rc
 
 class Ui_PSGReaderSettingsView(object):
@@ -160,11 +160,26 @@ class Ui_PSGReaderSettingsView(object):
         self.verticalLayout_7.setContentsMargins(0, 0, 0, 0)
         self.verticalLayout_3 = QVBoxLayout()
         self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.montages_title_layout = QHBoxLayout()
+        self.montages_title_layout.setSpacing(8)
+        self.montages_title_layout.setObjectName(u"montages_title_layout")
         self.label_Montages = QLabel(self.frame_montages)
         self.label_Montages.setObjectName(u"label_Montages")
         self.label_Montages.setFont(font)
 
-        self.verticalLayout_3.addWidget(self.label_Montages)
+        self.montages_title_layout.addWidget(self.label_Montages)
+
+        self.montages_title_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.montages_title_layout.addItem(self.montages_title_spacer)
+
+        self.automatic_selection_checkbox = QCheckBox(self.frame_montages)
+        self.automatic_selection_checkbox.setObjectName(u"automatic_selection_checkbox")
+
+        self.montages_title_layout.addWidget(self.automatic_selection_checkbox)
+
+
+        self.verticalLayout_3.addLayout(self.montages_title_layout)
 
         self.montages_tableview = QTableView(self.frame_montages)
         self.montages_tableview.setObjectName(u"montages_tableview")
@@ -322,6 +337,10 @@ class Ui_PSGReaderSettingsView(object):
         self.add_files_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Add files", None))
         self.label_4.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Events details", None))
         self.label_Montages.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Montages", None))
+#if QT_CONFIG(tooltip)
+        self.automatic_selection_checkbox.setToolTip(QCoreApplication.translate("PSGReaderSettingsView", u"Selects one montage in each PSG file and all its channels. In a NATUS file it is the second montage, because the first one holds the raw inputs of the amplifier. In a Stellate file it is the first montage, or the second one when the first has the channel A2-A1 or M2-M1. The only montage of a file is always selected.", None))
+#endif // QT_CONFIG(tooltip)
+        self.automatic_selection_checkbox.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Automatic selection", None))
         self.unselect_all_montage_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Unselect all", None))
         self.select_all_montage_pushbutton.setText(QCoreApplication.translate("PSGReaderSettingsView", u"Select all", None))
         self.montage_search_lineedit.setPlaceholderText(QCoreApplication.translate("PSGReaderSettingsView", u"Search", None))

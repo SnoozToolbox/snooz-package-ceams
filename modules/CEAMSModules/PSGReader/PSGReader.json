@@ -25,6 +25,10 @@
             "sleep_stages_needed": {
                 "value": "1",
                 "tooltip": "Set it to 0 if the tool does not need the sleep stages of the files, because it makes them or does not use them."
+            },
+            "automatic_selection": {
+                "value": "0",
+                "tooltip": "Set it to 1 to select the montage and all its channels automatically in each file."
             }
         },
         "inputs": {

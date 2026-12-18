@@ -267,17 +267,47 @@
        <item>
         <layout class="QVBoxLayout" name="verticalLayout_3">
          <item>
-          <widget class="QLabel" name="label_Montages">
-           <property name="font">
-            <font>
-             <italic>false</italic>
-             <bold>true</bold>
-            </font>
+          <layout class="QHBoxLayout" name="montages_title_layout">
+           <property name="spacing">
+            <number>8</number>
            </property>
-           <property name="text">
-            <string>Montages</string>
-           </property>
-          </widget>
+           <item>
+            <widget class="QLabel" name="label_Montages">
+             <property name="font">
+              <font>
+               <italic>false</italic>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>Montages</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="montages_title_spacer">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="automatic_selection_checkbox">
+             <property name="toolTip">
+              <string>Selects one montage in each PSG file and all its channels. In a NATUS file it is the second montage, because the first one holds the raw inputs of the amplifier. In a Stellate file it is the first montage, or the second one when the first has the channel A2-A1 or M2-M1. The only montage of a file is always selected.</string>
+             </property>
+             <property name="text">
+              <string>Automatic selection</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </item>
          <item>
           <widget class="QTableView" name="montages_tableview">

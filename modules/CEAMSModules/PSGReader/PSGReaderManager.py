@@ -651,7 +651,13 @@ class PSGReaderManager:
 
 
     def find_psg_within_folder(self, folder_path):
-        files = [folder_path + '/' + f for f in listdir(folder_path) if isfile(folder_path + '/' + f)]
+        """ The PSG files of a folder and of all its subfolders (a NATUS recording is a folder), the files of
+            the folder first, then the ones of each subfolder. A subfolder that cannot be read is left out. """
+        files = []
+        for root, subfolders, names in os.walk(folder_path):
+            subfolders.sort()
+            root = root.replace('\\', '/').rstrip('/')
+            files.extend(root + '/' + name for name in sorted(names))
         valid_file_extensions = self.get_file_extensions()
         valid_file_extensions = [string.lower() for string in valid_file_extensions]
         

@@ -37,7 +37,7 @@
         {
             "item_name": "PSGReader",
             "item_type": "module",
-            "item_version": "2.5.6",
+            "item_version": "2.6.0",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",

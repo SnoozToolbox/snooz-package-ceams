@@ -31,6 +31,7 @@ from CEAMSModules.PSGReader.MontagesProxyModel import MontagesProxyModel
 from CEAMSModules.PSGReader.ChannelsTableModel import ChannelsTableModel
 from CEAMSModules.PSGReader.ChannelsProxyModel import ChannelsProxyModel
 from CEAMSModules.PSGReader.annotation_check import not_added_reason, read_annotation_facts
+from CEAMSModules.PSGReader.automatic_selection import AutomaticSelection
 from CEAMSModules.PSGReader.file_status import apply_status, check_annotation_files, confirm_run_with_problems, \
     file_without_sleep_stages, follow_annotation_summary, read_problems_for_run, update_marks
 
@@ -57,6 +58,10 @@ def _open_error_reason(error, filename):
     for prefix in ("ERROR", "Error", ":", "PSGReaderManager"):
         text = text[len(prefix):].strip() if text.startswith(prefix) else text
     return text[:1].upper() + text[1:]
+
+
+def _same_path(path, other):
+    return os.path.normcase(os.path.abspath(path)) == os.path.normcase(os.path.abspath(other))
 
 
 class _FileNameDelegate(QtWidgets.QStyledItemDelegate):
@@ -143,6 +148,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             else:
                 self.frame_montages.setVisible(False)
                 self.frame_channels.setVisible(False)
+
+        # The check box "Automatic selection" (option "automatic_selection")
+        self._automatic_selection = AutomaticSelection(self, self._options)
 
         # The tools that make the sleep stages or do not use them set the option "sleep_stages_needed"
         # to "0" in their JSON file: a file without sleep stages is then not a problem.
@@ -289,9 +297,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         # Generate a signal to inform that self.files_model has been updated
         self.model_updated_signal.emit()   
         if self._options['file_selection_only']['value'] == "0":
-            # Generate signals to inform that Montage and Channel tables have been updated and the check state has changed
-            self.montages_table_model.dataChangedWithCheckState.emit(self.montages_table_model.checkedItemCount())
-            self.channels_table_model.dataChangedWithCheckState.emit(self.channels_table_model.checkedItemCount())
+            self.update_selection_counts()
 
         return self.files_model.rowCount() > 0
 
@@ -303,7 +309,8 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
         if row is None:
             file_item = self.get_file_item(filename, self.files_model)
-            if isinstance(file_item, QtGui.QStandardItem):
+            # Not the file of another folder with the same name
+            if isinstance(file_item, QtGui.QStandardItem) and file_item.data(Qt.UserRole + 1) == filename:
                 row = file_item.row()
 
         if row is not None and row >= 0:
@@ -538,54 +545,66 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         dlg.setNameFilters(self._psg_reader_manager.get_file_extensions_filters())
 
         if dlg.exec_():
-            filenames = dlg.selectedFiles()
-
-            # Add a QProgressDialog to show the progression bar
-            n_files = len(filenames)
-            progress = QtWidgets.QProgressDialog("Loading files...", None, 0, n_files)
-            progress.setWindowModality(Qt.ApplicationModal)
-            progress.setMinimumDuration(0) # Settings a minimum time greater than 0 makes the UI update slower
-            progress.show()
-
-            removed_files = []
-            files_read = False
-
-            # Add the file only if is it not already added
-            for i, filename in enumerate(filenames):
-                progress.setValue(i)
-                matches = self.files_model.findItems(os.path.basename(filename),QtCore.Qt.MatchExactly)
-                if len(matches) == 0:
-                    # The montage and channel tables are refreshed once, after the last file
-                    success = self.load_file_info(filename, show_error_dialog=False, refresh_tables=False) # self._psg_reader_manager is used
-
-                    if success:
-                        files_read = True
-                        # tree item : parent=file, child=group and count, child=name and count
-                        item, item_stages = self.create_file_item_count(filename, show_error_dialog=False) # The file is read
-                        if item is None or item_stages is None:
-                            removed_files.append(f"{filename} (could not read metadata)")
-                            continue
-                        self.files_model.setColumnCount(2)
-                        self.files_model.appendRow(item)  
-                        self.files_stages_model.setColumnCount(2)
-                        self.files_stages_model.appendRow(item_stages)  
-                    else:
-                        removed_files.append((filename, not_added_reason(filename)))
-
-            if files_read and self._options['file_selection_only']['value'] == "0":
-                self.refresh_montage_and_channel_tables()
-
-            progress.setValue(n_files)
-            progress.close()
-                        
-            # Update the number of files in the title
-            self.label_PSG.setText(f"PSG files ({self.files_model.rowCount()})")
-            # Generate a signal to inform that self.files_model has been updated
-            self.model_updated_signal.emit() 
-            self._show_batch_load_warnings(removed_files, title="File load completed with warnings")
+            self._add_recordings(dlg.selectedFiles())
 
         for i in range(self.files_model.columnCount()):
             self.events_treeView.hideColumn(i)
+
+
+    def _add_recordings(self, filenames):
+        """ Add the PSG files to the list, the ones that are not in it yet ("Add files" and "Add folders"). """
+        # Add a QProgressDialog to show the progression bar
+        n_files = len(filenames)
+        progress = QtWidgets.QProgressDialog("Loading files...", None, 0, n_files)
+        progress.setWindowModality(Qt.ApplicationModal)
+        progress.setMinimumDuration(0) # Settings a minimum time greater than 0 makes the UI update slower
+        progress.show()
+
+        removed_files = []
+        files_read = False
+
+        for i, filename in enumerate(filenames):
+            progress.setValue(i)
+            same_name = self.files_model.findItems(os.path.basename(filename),QtCore.Qt.MatchExactly)
+            listed = [item.data(Qt.UserRole + 1) for item in same_name]
+            if any(_same_path(filename, path) for path in listed):
+                continue
+            # Other steps of the tools find a file by its name without the path: two files with the same name
+            # would be mixed up. The automatic selection is for the tools that keep the whole path.
+            if listed and not self._automatic_selection.is_on():
+                removed_files.append((filename, "Another PSG file with the same name is already in the list, "
+                    f"{listed[0]}. Rename one of them to add both."))
+                continue
+            # The montage and channel tables are refreshed once, after the last file
+            success = self.load_file_info(filename, show_error_dialog=False, refresh_tables=False) # self._psg_reader_manager is used
+
+            if success:
+                files_read = True
+                # tree item : parent=file, child=group and count, child=name and count
+                item, item_stages = self.create_file_item_count(filename, show_error_dialog=False) # The file is read
+                if item is None or item_stages is None:
+                    removed_files.append(f"{filename} (could not read metadata)")
+                    self._remove_file_from_models(filename)
+                    continue
+                self.files_model.setColumnCount(2)
+                self.files_model.appendRow(item)
+                self.files_stages_model.setColumnCount(2)
+                self.files_stages_model.appendRow(item_stages)
+            else:
+                removed_files.append((filename, not_added_reason(filename)))
+
+        if files_read and self._options['file_selection_only']['value'] == "0":
+            self.refresh_montage_and_channel_tables()
+            self.update_selection_counts()
+
+        progress.setValue(n_files)
+        progress.close()
+
+        # Update the number of files in the title
+        self.label_PSG.setText(f"PSG files ({self.files_model.rowCount()})")
+        # Generate a signal to inform that self.files_model has been updated
+        self.model_updated_signal.emit()
+        self._show_batch_load_warnings(removed_files, title="File load completed with warnings")
 
 
     # Return 2 tree items : parent=file, child=group and count, child=name and count
@@ -921,67 +940,10 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
             f_tree_view.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
 
         if file_dialog.exec():
-            folders = file_dialog.selectedFiles()
-            removed_files = []
-            files_read = False
+            self._add_recordings([filename for folder in file_dialog.selectedFiles()
+                for filename in self._psg_reader_manager.find_psg_within_folder(folder)])
 
-            # Add a QProgressDialog to show the progression bar
-            n_files = len(folders)
-            if n_files > 1:
-                progress = QtWidgets.QProgressDialog("Loading files...", None, 0, n_files)
-                progress.setWindowModality(Qt.ApplicationModal)
-                progress.setMinimumDuration(0) # Settings a minimum time greater than 0 makes the UI update slower
-                progress.show()
-            for i, folder in enumerate(folders):
-                filenames = self._psg_reader_manager.find_psg_within_folder(folder)
 
-                if n_files > 1:
-                    progress.setValue(i)
-                else:
-                    progress = QtWidgets.QProgressDialog("Loading files...", None, 0, len(filenames))
-                    progress.setWindowModality(Qt.ApplicationModal)
-                    progress.setMinimumDuration(0) # Settings a minimum time greater than 0 makes the UI update slower
-                    progress.show()                    
-
-                for i_f, filename in enumerate(filenames):
-                    progress.setValue(i_f)
-                    matches = self.files_model.findItems(os.path.basename(filename),QtCore.Qt.MatchExactly)
-                    if len(matches) == 0:
-                        if filename is not None:
-                            # The montage and channel tables are refreshed once, after the last file
-                            success = self.load_file_info(filename, show_error_dialog=False, refresh_tables=False) # self._psg_reader_manager is used
-
-                            if success:
-                                files_read = True
-                                # tree item : parent=file, child=group and count, child=name and count
-                                item, item_stages = self.create_file_item_count(filename, show_error_dialog=False) # The file is read
-                                if item is None or item_stages is None:
-                                    removed_files.append(f"{filename} (could not read metadata)")
-                                    continue
-                                self.files_model.setColumnCount(2)
-                                self.files_model.appendRow(item)    
-                                self.files_stages_model.setColumnCount(2)
-                                self.files_stages_model.appendRow(item_stages)    
-                            else:
-                                removed_files.append((filename, not_added_reason(filename)))
-                        else:
-                            #TODO Log empty folders
-                            # Couldnt find PSG file in folder:{folder}
-                            pass
-            if files_read and self._options['file_selection_only']['value'] == "0":
-                self.refresh_montage_and_channel_tables()
-            if n_files > 1:
-                progress.setValue(n_files)
-            else:
-                progress.setValue(len(filenames))
-            progress.close()
-            # Update the number of files in the title
-            self.label_PSG.setText(f"PSG files ({self.files_model.rowCount()})")
-            # Generate a signal to inform that self.files_model has been updated
-            self.model_updated_signal.emit() 
-            self._show_batch_load_warnings(removed_files, title="File load completed with warnings")
-
-    
     # Called when the user press on Remove push button
     def remove_entries_slot(self):
         selected_rows = set()
@@ -1016,9 +978,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         # Generate a signal to inform that self.files_model has been updated
         self.model_updated_signal.emit() 
         if self._options['file_selection_only']['value'] == "0":
-            # Generate signals to inform that Montage and Channel tables have been updated and the check state has changed
-            self.montages_table_model.dataChangedWithCheckState.emit(self.montages_table_model.checkedItemCount())
-            self.channels_table_model.dataChangedWithCheckState.emit(self.channels_table_model.checkedItemCount())
+            self.update_selection_counts()
 
 
     def _on_files_selection_changed(self, *args):
@@ -1057,6 +1017,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                 montage_used = montages_info_df[(montages_info_df['Filename']==file) & (montages_info_df['Use']==True)]
                 if len(montage_used) > 1:
                     WarningDialog(f"Only one montage per recording is allowed. Check the montages selection of the file : {file}.")
+                    return False
+                if len(montage_used) == 0:
+                    WarningDialog(f"At least one recording has no montage selected, check the montages selection of the file : {file}.")
                     return False
             for file in file_list:
                 chans_used = channels_info_df[(channels_info_df['Filename']==file) & (channels_info_df['Use']==True)]
@@ -1131,6 +1094,7 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
     # Called when the user save a tool that include the PsgReaderSettingsView or 
     # press the "apply" push button of the settingsView
     def on_apply_settings(self):
+        self._automatic_selection.save()
         files = self.files_details.copy()
         if self._options['file_selection_only']['value'] == "0":
             # Update the files selection (montage and channels) and return the dict of files
@@ -1374,6 +1338,9 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
         if self._options['file_selection_only']['value'] == "0":
             # For each montage get the list of channels
             montages = self._psg_reader_manager.get_montages()
+            # The montage selected with all its channels, None when the user selects them
+            selected = self._automatic_selection.choose(filename,
+                [[ch.name for ch in self._psg_reader_manager.get_channels(montage.index)] for montage in montages])
 
             # count list size
             count = 0
@@ -1399,13 +1366,14 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
                 channels = self._psg_reader_manager.get_channels(montage.index)
                 channels_text = ','.join([ch.name for ch in channels])
                 
-                montage_uses[jdx] = False
+                montage_uses[jdx] = jdx == selected
                 montage_names[jdx] = montage.name
                 montage_filename[jdx] = filename
                 montage_channels[jdx] = channels_text
                 montage_indexes[jdx] = montage.index
 
                 for channel in channels:
+                    total_uses[index] = jdx == selected
                     total_chs[index] = channel.name
                     total_sample_rates[index] = str(channel.sample_rate)
                     total_montages[index] = montage.name
@@ -1444,6 +1412,12 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
 
         self._psg_reader_manager.close_file()
         return True
+
+    def update_selection_counts(self):
+        """ Generate signals to inform that Montage and Channel tables have been updated and the check state has changed. """
+        self.montages_table_model.dataChangedWithCheckState.emit(self.montages_table_model.checkedItemCount())
+        self.channels_table_model.dataChangedWithCheckState.emit(self.channels_table_model.checkedItemCount())
+
 
     def refresh_montage_and_channel_tables(self):
         """ Filter the montage and channel tables again and fit their columns to the rows.
@@ -1490,6 +1464,10 @@ class PSGReaderSettingsView( BaseSettingsView,  Ui_PSGReaderSettingsView, QtWidg
     def get_file_item(self, filename, files_model):
         file_item = files_model.findItems(os.path.basename(filename), flags=QtCore.Qt.MatchExactly, column=0)
         if file_item is not None:
+            # Two files of different folders can have the same name
+            for item in file_item:
+                if item.data(Qt.UserRole + 1) == filename:
+                    return item
             if len(file_item)>0:
                 return file_item[0]
             else:
