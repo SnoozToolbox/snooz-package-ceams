@@ -1,0 +1,12 @@
+channel_groups.json
+
+Copied unchanged from the SleepFM repository zou-group/sleepfm-clinical:
+https://github.com/zou-group/sleepfm-clinical/blob/2bcbae04c3592f61352addb7ac3d4193f0a3ca25/sleepfm/configs/channel_groups.json
+
+Commit 2bcbae04c3592f61352addb7ac3d4193f0a3ca25 (7 March 2026), git blob f18a19e6159a6841c938e45bf606bb84226c29a9.
+Copied on 14 December 2026.
+
+It is the channel list of the SleepFM-1 target: SleepFM reads only the datasets whose names are in this
+list, and the list decides the modality (BAS, RESP, EKG, EMG) of each name. Do not edit it: an output name
+must match a name of the list exactly. It is the channel dictionary used when no other one is chosen
+(module ApplyChannelMapping); a dictionary with more names is made by the tool Channel Mapping.
