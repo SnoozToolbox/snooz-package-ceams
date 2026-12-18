@@ -1,0 +1,65 @@
+{
+    "item_name": "ApplyChannelMapping",
+    "item_type": "module",
+    "item_api_version": "3.0.0",
+    "dependencies": [],
+    "module_params": {
+        "cls": "ApplyChannelMapping",
+        "name": "ApplyChannelMapping",
+        "metadata": {},
+        "file_location": null,
+        "module": "CEAMSModules.ApplyChannelMapping",
+        "module_label": "Apply Channel Mapping",
+        "module_category": "Signal Processing",
+        "module_author": "",
+        "module_url": "",
+        "module_description": "",
+        "module_options": {},
+        "inputs": {
+            "filename": {
+                "name": "filename",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },
+            "signals": {
+                "name": "signals",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },
+            "checks": {
+                "name": "checks",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },
+            "dictionary_file": {
+                "name": "dictionary_file",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },
+            "corrupted_channels": {
+                "name": "corrupted_channels",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            }
+        },
+        "outputs": {
+            "signals": {
+                "name": "signals",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            },
+            "mapping": {
+                "name": "mapping",
+                "value": "",
+                "connections": {},
+                "sub_plugs": {}
+            }
+        }
+    }
+}
