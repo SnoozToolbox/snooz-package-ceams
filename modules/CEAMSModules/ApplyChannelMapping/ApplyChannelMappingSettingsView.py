@@ -151,6 +151,13 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
         if self.isVisible():
             self.refresh()
 
+    def set_dictionary_file(self, path):
+        """ Called by a tool that chooses the channel dictionary on another page: the field of this page is then
+            hidden, and follows that page. """
+        if self.dictionary_file_lineedit.text() != path:
+            self.dictionary_file_lineedit.setText(path)
+            self._on_files_changed()
+
     def showEvent(self, event):
         super().showEvent(event)
         if self._files_view is not None and not event.spontaneous():

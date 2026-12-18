@@ -10,7 +10,7 @@ See the file LICENCE for full license details.
     Every channel of the recording whose exact name is in the dictionary is used, under its own name, unless
     "Channel Checks" excluded it or the user left it out. The names are never changed: the model finds the modality
     of a channel by its name in the same dictionary, and a name that is not in it is added to the dictionary (the
-    tool "Channel Mapping").
+    tool "Map Channels to Modalities").
 """
 from dataclasses import dataclass, field
 

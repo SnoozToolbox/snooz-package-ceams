@@ -68,7 +68,7 @@
       <item>
        <widget class="QLabel" name="files_help_label">
         <property name="text">
-         <string>Leave it empty to use the dictionary of SleepFM. When your recordings have channel names that are not in it, add them with the &quot;Channel Mapping&quot; tool, then choose the new dictionary here.</string>
+         <string>Leave it empty to use the dictionary of SleepFM. When your recordings have channel names that are not in it, add them with the tool &quot;Map Channels to Modalities&quot;, then choose the new dictionary here.</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -278,7 +278,7 @@
            <item>
             <widget class="QLabel" name="missing_help_label">
              <property name="text">
-              <string>SleepFM uses a recording only when each modality has a channel.</string>
+              <string>SleepFM uses a recording only when each modality has at least one channel.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -467,7 +467,7 @@
      <item>
       <widget class="QLabel" name="about_mapping_label">
        <property name="text">
-        <string>A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are never changed.&lt;br/&gt;• The dictionary gives the names of each modality, as channel_groups.json of SleepFM. Another spelling of a name is another name.&lt;br/&gt;• Give the model the same dictionary, since it finds the modality of a channel by its name.&lt;br/&gt;• The channels left out in &quot;Corrupted channels&quot; are not used, nor the channels that &quot;Channel Checks&quot; excludes during the run. The log of the run lists them, with the reason.</string>
+        <string>A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are kept, except a &quot;/&quot;, written &quot;-&quot; in the HDF5 files.&lt;br/&gt;• The dictionary gives the names of each modality, as channel_groups.json of SleepFM. Another spelling of a name is another name.&lt;br/&gt;• Give the model the same dictionary, since it finds the modality of a channel by its name.&lt;br/&gt;• The channels left out in &quot;Corrupted channels&quot; are not used, nor the channels that &quot;Channel Checks&quot; excludes during the run. The log of the run lists them, with the reason.</string>
        </property>
        <property name="textFormat">
         <enum>Qt::TextFormat::RichText</enum>

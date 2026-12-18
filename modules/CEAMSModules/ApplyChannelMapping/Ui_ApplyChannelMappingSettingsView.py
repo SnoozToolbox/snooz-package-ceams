@@ -273,20 +273,20 @@ class Ui_ApplyChannelMappingSettingsView(object):
     def retranslateUi(self, ApplyChannelMappingSettingsView):
         ApplyChannelMappingSettingsView.setWindowTitle(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Form", None))
         self.files_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Channel dictionary", None))
-        self.files_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Leave it empty to use the dictionary of SleepFM. When your recordings have channel names that are not in it, add them with the \"Channel Mapping\" tool, then choose the new dictionary here.", None))
+        self.files_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Leave it empty to use the dictionary of SleepFM. When your recordings have channel names that are not in it, add them with the tool \"Map Channels to Modalities\", then choose the new dictionary here.", None))
         self.dictionary_file_lineedit.setPlaceholderText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"The dictionary of SleepFM", None))
         self.dictionary_file_button.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Choose", None))
         self.summary_label.setText("")
         self.unknown_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Names not in the dictionary", None))
         self.unknown_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"These channels are not exported. Point at a name for its recordings.", None))
         self.missing_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Recordings without a modality", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"SleepFM uses a recording only when each modality has a channel.", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"SleepFM uses a recording only when each modality has at least one channel.", None))
         self.corrupted_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Corrupted channels", None))
         self.corrupted_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Marked as corrupted in the annotations. They are exported unless you untick them.", None))
         self.unselected_marks_label.setText("")
         self.unselect_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Unselect all", None))
         self.select_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Select all", None))
         self.about_mapping_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"About the channel dictionary", None))
-        self.about_mapping_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are never changed.<br/>\u2022 The dictionary gives the names of each modality, as channel_groups.json of SleepFM. Another spelling of a name is another name.<br/>\u2022 Give the model the same dictionary, since it finds the modality of a channel by its name.<br/>\u2022 The channels left out in \"Corrupted channels\" are not used, nor the channels that \"Channel Checks\" excludes during the run. The log of the run lists them, with the reason.", None))
+        self.about_mapping_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are kept, except a \"/\", written \"-\" in the HDF5 files.<br/>\u2022 The dictionary gives the names of each modality, as channel_groups.json of SleepFM. Another spelling of a name is another name.<br/>\u2022 Give the model the same dictionary, since it finds the modality of a channel by its name.<br/>\u2022 The channels left out in \"Corrupted channels\" are not used, nor the channels that \"Channel Checks\" excludes during the run. The log of the run lists them, with the reason.", None))
     # retranslateUi
 
