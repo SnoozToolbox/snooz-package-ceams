@@ -9,7 +9,7 @@
         "tool_author": "Hanieh Bazreagrzadeh",
         "tool_url": "",
         "tool_description": "",
-        "tool_version": "2.7.3",
+        "tool_version": "2.7.4",
         "package_name": "CEAMSTools",
         "steps": [
             {
@@ -890,6 +890,12 @@
                     "upsample": {
                         "name": "upsample",
                         "value": false,
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "method": {
+                        "name": "method",
+                        "value": "fft",
                         "sub_plugs": {},
                         "connections": {}
                     }

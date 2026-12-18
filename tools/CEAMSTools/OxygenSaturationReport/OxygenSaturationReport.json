@@ -6,7 +6,7 @@
     "item_author": "CEAMS",
     "item_description": "To generate oxygen saturation report.",
     "tool_params": {
-        "tool_version": "2.11.2",
+        "tool_version": "2.11.3",
         "tool_label": "Report Oxygen Saturation",
         "tool_category": "2-Processing",
         "asset_directory": "",
@@ -828,6 +828,12 @@
                     "upsample": {
                         "name": "upsample",
                         "value": "False",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "method": {
+                        "name": "method",
+                        "value": "fft",
                         "sub_plugs": {},
                         "connections": {}
                     }

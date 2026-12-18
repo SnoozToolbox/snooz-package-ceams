@@ -32,6 +32,12 @@
                 "value": true,
                 "connections": {},
                 "sub_plugs": {}
+            },
+            "method": {
+                "name": "method",
+                "value": "fft",
+                "connections": {},
+                "sub_plugs": {}
             }
         },
         "outputs": {

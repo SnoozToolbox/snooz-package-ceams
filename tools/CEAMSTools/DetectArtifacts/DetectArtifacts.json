@@ -6,7 +6,7 @@
     "item_author": "",
     "item_description": "Detect artifacts.",
     "tool_params": {
-        "tool_version": "2.9.1",
+        "tool_version": "2.9.2",
         "tool_label": "Detect EEG Artifacts",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",
@@ -744,6 +744,12 @@
                         "value": "False",
                         "sub_plugs": {},
                         "connections": {}
+                    },
+                    "method": {
+                        "name": "method",
+                        "value": "fft",
+                        "sub_plugs": {},
+                        "connections": {}
                     }
                 },
                 "outputs": {
@@ -795,6 +801,12 @@
                         "value": "False",
                         "sub_plugs": {},
                         "connections": {}
+                    },
+                    "method": {
+                        "name": "method",
+                        "value": "fft",
+                        "sub_plugs": {},
+                        "connections": {}
                     }
                 },
                 "outputs": {
@@ -844,6 +856,12 @@
                     "upsample": {
                         "name": "upsample",
                         "value": "False",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "method": {
+                        "name": "method",
+                        "value": "fft",
                         "sub_plugs": {},
                         "connections": {}
                     }
