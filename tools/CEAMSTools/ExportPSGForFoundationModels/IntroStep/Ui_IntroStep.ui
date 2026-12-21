@@ -81,14 +81,14 @@
              </font>
             </property>
             <property name="text">
-             <string>Export to SleepFM HDF5</string>
+             <string>Export PSG for Foundation Models</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Writes the recordings of a cohort as HDF5 files for the sleep foundation model SleepFM. The channels are checked, given the modality of the channel dictionary, resampled to 128 Hz and standardized.</string>
+             <string>Writes the recordings of a cohort as the files that a sleep foundation model reads. The channels are checked, given the modality of the channel dictionary, then resampled and normalized for the chosen model.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -214,7 +214,7 @@
                <item row="0" column="3">
                 <widget class="QLabel" name="step_1_label">
                  <property name="text">
-                  <string>Add the PSG files or folders of the cohort. Choose the channel dictionary and the folder of the HDF5 files.</string>
+                  <string>Add the PSG files or folders of the cohort. Choose the channel dictionary and the output folder.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -432,6 +432,201 @@
          </layout>
         </item>
         <item>
+         <layout class="QVBoxLayout" name="model_section_layout">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="model_title_label">
+            <property name="font">
+             <font>
+              <pointsize>15</pointsize>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>Foundation model</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="model_card">
+            <property name="frameShape">
+             <enum>QFrame::Shape::StyledPanel</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Shadow::Raised</enum>
+            </property>
+            <layout class="QVBoxLayout" name="model_card_layout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <property name="leftMargin">
+              <number>10</number>
+             </property>
+             <property name="topMargin">
+              <number>10</number>
+             </property>
+             <property name="rightMargin">
+              <number>10</number>
+             </property>
+             <property name="bottomMargin">
+              <number>10</number>
+             </property>
+             <item>
+              <layout class="QHBoxLayout" name="model_row_layout">
+               <property name="spacing">
+                <number>12</number>
+               </property>
+               <item>
+                <widget class="QComboBox" name="model_combobox">
+                 <property name="minimumSize">
+                  <size>
+                   <width>220</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="model_row_spacer">
+                 <property name="orientation">
+                  <enum>Qt::Orientation::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>40</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QLabel" name="model_description_label">
+               <property name="text">
+                <string/>
+               </property>
+               <property name="textFormat">
+                <enum>Qt::TextFormat::RichText</enum>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+               <property name="variant" stdset="0">
+                <string notr="true">help</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="about_model_layout">
+          <property name="spacing">
+           <number>2</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="about_model_buttons_layout">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QPushButton" name="about_model_show_button">
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::TabFocus</enum>
+              </property>
+              <property name="text">
+               <string>› About the model</string>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+              <property name="variant" stdset="0">
+               <string notr="true">link</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="about_model_hide_button">
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::TabFocus</enum>
+              </property>
+              <property name="visible">
+               <bool>false</bool>
+              </property>
+              <property name="text">
+               <string>⌄ About the model</string>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+              <property name="variant" stdset="0">
+               <string notr="true">link</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="about_model_buttons_spacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QWidget" name="about_model_widget" native="true">
+            <property name="visible">
+             <bool>false</bool>
+            </property>
+            <layout class="QVBoxLayout" name="about_model_widget_layout">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>6</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="about_model_label">
+               <property name="text">
+                <string/>
+               </property>
+               <property name="textFormat">
+                <enum>Qt::TextFormat::RichText</enum>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+               <property name="variant" stdset="0">
+                <string notr="true">help</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
          <widget class="QFrame" name="names_info">
           <property name="frameShape">
            <enum>QFrame::Shape::NoFrame</enum>
@@ -455,7 +650,7 @@
            <item>
             <widget class="QLabel" name="names_info_label">
              <property name="text">
-              <string>&lt;b&gt;Channel names&lt;/b&gt;&lt;br/&gt;SleepFM reads a channel only when its name is in the channel dictionary. When your recordings have other names, add them first with the tool &quot;Map Channels to Modalities&quot;.</string>
+              <string>&lt;b&gt;Channel names&lt;/b&gt;&lt;br/&gt;The model reads a channel only when its name is in the channel dictionary. When your recordings have other names, add them first with the tool &quot;Map Channels to Modalities&quot;.</string>
              </property>
              <property name="textFormat">
               <enum>Qt::TextFormat::RichText</enum>
@@ -471,34 +666,101 @@
         <item>
          <layout class="QVBoxLayout" name="about_export_layout">
           <property name="spacing">
-           <number>6</number>
+           <number>2</number>
           </property>
           <item>
-           <widget class="QLabel" name="about_export_title_label">
-            <property name="font">
-             <font>
-              <bold>true</bold>
-             </font>
+           <layout class="QHBoxLayout" name="about_export_buttons_layout">
+            <property name="spacing">
+             <number>0</number>
             </property>
-            <property name="text">
-             <string>About the export</string>
-            </property>
-           </widget>
+            <item>
+             <widget class="QPushButton" name="about_export_show_button">
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::TabFocus</enum>
+              </property>
+              <property name="text">
+               <string>› About the export</string>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+              <property name="variant" stdset="0">
+               <string notr="true">link</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="about_export_hide_button">
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::TabFocus</enum>
+              </property>
+              <property name="visible">
+               <bool>false</bool>
+              </property>
+              <property name="text">
+               <string>⌄ About the export</string>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+              <property name="variant" stdset="0">
+               <string notr="true">link</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="about_export_buttons_spacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
           </item>
           <item>
-           <widget class="QLabel" name="about_export_label">
-            <property name="text">
-             <string>&lt;b&gt;Missing values and gaps&lt;/b&gt;&lt;br/&gt;• A run of missing values of up to 1 s in a channel is filled by linear interpolation. A longer run leaves the channel out.&lt;br/&gt;• A recording paused and started again has several parts. A gap of up to 30 s between two parts is filled by linear interpolation.&lt;br/&gt;• After a longer gap, only the longest part of the recording is exported. The log gives the time left out.&lt;br/&gt;• Nothing is padded. The start of the exported signals in the recording, in seconds, is written in the file (start_s).&lt;br/&gt;&lt;b&gt;What SleepFM reads&lt;/b&gt;&lt;br/&gt;• Windows of 5 minutes. The end of a recording shorter than a window is not read, and a recording shorter than 5 minutes is not exported.&lt;br/&gt;• Each of the modalities BAS, RESP, EKG and EMG needs at least one channel, otherwise the recording is not exported.&lt;br/&gt;• The channels are resampled to 128 Hz and standardized, as by the converter of SleepFM. A channel recorded at a lower rate than the fastest channel of its file differs slightly, since that converter first raises it to the fastest rate.&lt;br/&gt;• A &quot;/&quot; in a channel name is written &quot;-&quot;, since HDF5 reads it as a folder.</string>
+           <widget class="QWidget" name="about_export_widget" native="true">
+            <property name="visible">
+             <bool>false</bool>
             </property>
-            <property name="textFormat">
-             <enum>Qt::TextFormat::RichText</enum>
-            </property>
-            <property name="wordWrap">
-             <bool>true</bool>
-            </property>
-            <property name="variant" stdset="0">
-             <string notr="true">help</string>
-            </property>
+            <layout class="QVBoxLayout" name="about_export_widget_layout">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>6</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="about_export_label">
+               <property name="text">
+                <string>&lt;b&gt;Missing values and gaps&lt;/b&gt;&lt;br/&gt;• A run of missing values of up to 1 s in a channel is filled by linear interpolation. A longer run leaves the channel out.&lt;br/&gt;• A recording paused and started again has several parts. A gap of up to 30 s between two parts is filled by linear interpolation.&lt;br/&gt;• After a longer gap, only the longest part of the recording is exported. The log gives the time left out.&lt;br/&gt;• Nothing is padded. The start of the exported signals in the recording, in seconds, is written in the file (start_s).</string>
+               </property>
+               <property name="textFormat">
+                <enum>Qt::TextFormat::RichText</enum>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+               <property name="variant" stdset="0">
+                <string notr="true">help</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
            </widget>
           </item>
          </layout>
@@ -537,5 +799,90 @@
   </layout>
  </widget>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>about_model_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_model_widget</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_model_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_model_hide_button</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_model_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_model_show_button</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_model_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_model_widget</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_model_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_model_hide_button</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_model_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_model_show_button</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_export_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_export_widget</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_export_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_export_hide_button</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_export_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_export_show_button</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_export_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_export_widget</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_export_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_export_hide_button</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_export_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_export_show_button</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+ </connections>
 </ui>

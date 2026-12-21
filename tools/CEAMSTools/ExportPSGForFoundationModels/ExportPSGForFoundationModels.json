@@ -1,0 +1,496 @@
+{
+    "item_name": "ExportPSGForFoundationModels",
+    "item_type": "tool",
+    "item_api_version": "3.0.0",
+    "item_url": "",
+    "item_author": "CEAMS",
+    "item_description": "Writes the recordings of a cohort as the files that a sleep foundation model reads.",
+    "tool_params": {
+        "tool_version": "1.0.0",
+        "tool_label": "Export PSG for Foundation Models",
+        "tool_category": "2-Processing",
+        "asset_directory": "",
+        "package_name": "CEAMSTools",
+        "steps": [
+            {
+                "name": "Export PSG for Foundation Models",
+                "description": "Choose the foundation model. For details on the export, click <strong>Tool documentation</strong> below.",
+                "custom_step_name": "IntroStep",
+                "show_index": false
+            },
+            {
+                "name": "Files",
+                "description": "Add the PSG files or folders of the cohort. Choose the channel dictionary and the output folder.",
+                "custom_step_name": "FilesStep",
+                "show_index": true
+            },
+            {
+                "name": "Manage Channels",
+                "description": "Check the channel names with the dictionary, and choose the corrupted, flat or clipped channels to leave out.",
+                "custom_step_name": "ManageChannelsStep",
+                "show_index": true
+            }
+        ]
+    },
+    "dependencies": [
+        {
+            "package_name": "CEAMSTools",
+            "package_version": "7.6.0",
+            "deleteable": false
+        },
+        {
+            "package_name": "CEAMSModules",
+            "package_version": "7.6.0"
+        }
+    ],
+    "process_params": {
+        "process_label": "Export PSG for Foundation Models",
+        "subgraph_params": {},
+        "nodes": [
+            {
+                "cls": "FoundationModelExport",
+                "name": "FoundationModelExport",
+                "metadata": {},
+                "file_location": null,
+                "module": "CEAMSModules.FoundationModelExport",
+                "module_label": "Foundation Model Export",
+                "module_category": "Files I/O",
+                "module_author": "",
+                "module_url": "",
+                "module_description": "Writes the file of one recording for a foundation model (SleepFM-1: an HDF5 file, one dataset per channel), checks it with the loading rules of the model, and keeps channel_groups.json, export_log.tsv and export_exclusions.tsv up to date in the output folder.",
+                "module_options": {},
+                "inputs": {
+                    "filename": {
+                        "name": "filename",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "edb49cd7-7162-4cd0-b15d-e2e474daa4de": "filename"
+                        }
+                    },
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "f421fd98-5fb2-4cc0-9a51-c98713b9c782": "signals_rescale"
+                        }
+                    },
+                    "checks": {
+                        "name": "checks",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9d83543c-b56d-41ad-b596-ca5a03aca99d": "checks"
+                        }
+                    },
+                    "mapping": {
+                        "name": "mapping",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "a531dbdf-ddff-4760-9ed2-dd5401500916": "mapping"
+                        }
+                    },
+                    "output_folder": {
+                        "name": "output_folder",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "target_model": {
+                        "name": "target_model",
+                        "value": "sleepfm1",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "report": {
+                        "name": "report",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "identifier": "5123edab-80af-4132-9bb4-1909e85e86ab",
+                "pos_x": 793.0,
+                "pos_y": 454.0,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "RescaleSignal",
+                "name": "RescaleSignal",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Rescale Signal",
+                "module_category": "Signal Processing",
+                "module_options": {},
+                "inputs": {
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "fcbd011e-d604-4edb-9241-fd81e2132374": "signals"
+                        }
+                    },
+                    "scaling_approach": {
+                        "name": "scaling_approach",
+                        "value": "Standardization",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "parameters": {
+                        "name": "parameters",
+                        "value": {
+                            "copy": true,
+                            "with_mean": true,
+                            "with_std": true
+                        },
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "signals_rescale": {
+                        "name": "signals_rescale",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "5123edab-80af-4132-9bb4-1909e85e86ab": [
+                                "signals"
+                            ]
+                        }
+                    }
+                },
+                "module": "CEAMSModules.RescaleSignal",
+                "identifier": "f421fd98-5fb2-4cc0-9a51-c98713b9c782",
+                "pos_x": 597.0,
+                "pos_y": 290.0,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "Resample",
+                "name": "Resample",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "Resample",
+                "module_category": "Signal Processing",
+                "module_options": {},
+                "inputs": {
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "a531dbdf-ddff-4760-9ed2-dd5401500916": "signals"
+                        }
+                    },
+                    "sample_rate": {
+                        "name": "sample_rate",
+                        "value": "128",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "upsample": {
+                        "name": "upsample",
+                        "value": "True",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "method": {
+                        "name": "method",
+                        "value": "linear",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "f421fd98-5fb2-4cc0-9a51-c98713b9c782": [
+                                "signals"
+                            ]
+                        }
+                    }
+                },
+                "module": "CEAMSModules.Resample",
+                "identifier": "fcbd011e-d604-4edb-9241-fd81e2132374",
+                "pos_x": 427.0,
+                "pos_y": 164.0,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "ApplyChannelMapping",
+                "name": "ApplyChannelMapping",
+                "metadata": {},
+                "file_location": null,
+                "module": "CEAMSModules.ApplyChannelMapping",
+                "module_label": "Apply Channel Mapping",
+                "module_category": "Signal Processing",
+                "module_author": "",
+                "module_url": "",
+                "module_description": "",
+                "module_options": {},
+                "inputs": {
+                    "filename": {
+                        "name": "filename",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "edb49cd7-7162-4cd0-b15d-e2e474daa4de": "filename"
+                        }
+                    },
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9d83543c-b56d-41ad-b596-ca5a03aca99d": "signals"
+                        }
+                    },
+                    "checks": {
+                        "name": "checks",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9d83543c-b56d-41ad-b596-ca5a03aca99d": "checks"
+                        }
+                    },
+                    "dictionary_file": {
+                        "name": "dictionary_file",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "corrupted_channels": {
+                        "name": "corrupted_channels",
+                        "value": {},
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "fcbd011e-d604-4edb-9241-fd81e2132374": [
+                                "signals"
+                            ]
+                        }
+                    },
+                    "mapping": {
+                        "name": "mapping",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "5123edab-80af-4132-9bb4-1909e85e86ab": [
+                                "mapping"
+                            ]
+                        }
+                    }
+                },
+                "identifier": "a531dbdf-ddff-4760-9ed2-dd5401500916",
+                "pos_x": 201.0,
+                "pos_y": 199.0,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "ChannelChecks",
+                "name": "ChannelChecks",
+                "metadata": {},
+                "file_location": null,
+                "module": "CEAMSModules.ChannelChecks",
+                "module_label": "Channel Checks",
+                "module_category": "Signal Processing",
+                "module_author": "",
+                "module_url": "",
+                "module_description": "",
+                "module_options": {},
+                "inputs": {
+                    "filename": {
+                        "name": "filename",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "edb49cd7-7162-4cd0-b15d-e2e474daa4de": "filename"
+                        }
+                    },
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "edb49cd7-7162-4cd0-b15d-e2e474daa4de": "signals"
+                        }
+                    },
+                    "events": {
+                        "name": "events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "edb49cd7-7162-4cd0-b15d-e2e474daa4de": "events"
+                        }
+                    },
+                    "parameters": {
+                        "name": "parameters",
+                        "value": {
+                            "flat_exclude_above": 0.5,
+                            "clip_exclude_above": 1.0
+                        },
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "a531dbdf-ddff-4760-9ed2-dd5401500916": [
+                                "signals"
+                            ]
+                        }
+                    },
+                    "checks": {
+                        "name": "checks",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "a531dbdf-ddff-4760-9ed2-dd5401500916": [
+                                "checks"
+                            ],
+                            "5123edab-80af-4132-9bb4-1909e85e86ab": [
+                                "checks"
+                            ]
+                        }
+                    }
+                },
+                "identifier": "9d83543c-b56d-41ad-b596-ca5a03aca99d",
+                "pos_x": -12.0,
+                "pos_y": -32.0,
+                "activation_state": "activated",
+                "package": {
+                    "package_name": "CEAMSModules"
+                }
+            },
+            {
+                "cls": "PSGReader",
+                "name": "PSGReader",
+                "metadata": {},
+                "file_location": "",
+                "module_label": "PSGReader",
+                "module_category": "Files I/O",
+                "module_options": {
+                    "alias": {
+                        "value": "",
+                        "tooltip": "List of aliases separated by a semicolon(;) character"
+                    },
+                    "file_selection_only": {
+                        "value": "0",
+                        "tooltip": "Set it to 1 if you only need to select a file and not its montages and channels."
+                    },
+                    "sleep_stages_needed": {
+                        "value": "0",
+                        "tooltip": "Set it to 0 if the tool does not need the sleep stages of the files, because it makes them or does not use them."
+                    },
+                    "automatic_selection": {
+                        "value": "1",
+                        "tooltip": "Set it to 1 to select the montage and all its channels automatically in each file."
+                    }
+                },
+                "inputs": {
+                    "files": {
+                        "name": "files",
+                        "value": {},
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "alias": {
+                        "name": "alias",
+                        "value": {},
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "outputs": {
+                    "filename": {
+                        "name": "filename",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9d83543c-b56d-41ad-b596-ca5a03aca99d": [
+                                "filename"
+                            ],
+                            "a531dbdf-ddff-4760-9ed2-dd5401500916": [
+                                "filename"
+                            ],
+                            "5123edab-80af-4132-9bb4-1909e85e86ab": [
+                                "filename"
+                            ]
+                        }
+                    },
+                    "signals": {
+                        "name": "signals",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9d83543c-b56d-41ad-b596-ca5a03aca99d": [
+                                "signals"
+                            ]
+                        }
+                    },
+                    "events": {
+                        "name": "events",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {
+                            "9d83543c-b56d-41ad-b596-ca5a03aca99d": [
+                                "events"
+                            ]
+                        }
+                    },
+                    "sleep_stages": {
+                        "name": "sleep_stages",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    },
+                    "subject_info": {
+                        "name": "subject_info",
+                        "value": "",
+                        "sub_plugs": {},
+                        "connections": {}
+                    }
+                },
+                "module": "CEAMSModules.PSGReader",
+                "identifier": "edb49cd7-7162-4cd0-b15d-e2e474daa4de",
+                "pos_x": -199.0,
+                "pos_y": 125.0,
+                "package": {
+                    "package_name": "CEAMSModules"
+                },
+                "activation_state": "activated"
+            }
+        ]
+    }
+}

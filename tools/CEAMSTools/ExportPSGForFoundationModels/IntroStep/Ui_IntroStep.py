@@ -15,9 +15,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QSizePolicy, QSpacerItem, QVBoxLayout,
-    QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
+    QHBoxLayout, QLabel, QPushButton, QSizePolicy,
+    QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_IntroStep(object):
     def setupUi(self, IntroStep):
@@ -227,6 +227,104 @@ class Ui_IntroStep(object):
 
         self.content_layout.addLayout(self.files_section_layout)
 
+        self.model_section_layout = QVBoxLayout()
+        self.model_section_layout.setSpacing(8)
+        self.model_section_layout.setObjectName(u"model_section_layout")
+        self.model_title_label = QLabel(self.content_widget)
+        self.model_title_label.setObjectName(u"model_title_label")
+        self.model_title_label.setFont(font1)
+
+        self.model_section_layout.addWidget(self.model_title_label)
+
+        self.model_card = QFrame(self.content_widget)
+        self.model_card.setObjectName(u"model_card")
+        self.model_card.setFrameShape(QFrame.Shape.StyledPanel)
+        self.model_card.setFrameShadow(QFrame.Shadow.Raised)
+        self.model_card_layout = QVBoxLayout(self.model_card)
+        self.model_card_layout.setSpacing(10)
+        self.model_card_layout.setObjectName(u"model_card_layout")
+        self.model_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.model_row_layout = QHBoxLayout()
+        self.model_row_layout.setSpacing(12)
+        self.model_row_layout.setObjectName(u"model_row_layout")
+        self.model_combobox = QComboBox(self.model_card)
+        self.model_combobox.setObjectName(u"model_combobox")
+        self.model_combobox.setMinimumSize(QSize(220, 0))
+
+        self.model_row_layout.addWidget(self.model_combobox)
+
+        self.model_row_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.model_row_layout.addItem(self.model_row_spacer)
+
+
+        self.model_card_layout.addLayout(self.model_row_layout)
+
+        self.model_description_label = QLabel(self.model_card)
+        self.model_description_label.setObjectName(u"model_description_label")
+        self.model_description_label.setTextFormat(Qt.TextFormat.RichText)
+        self.model_description_label.setWordWrap(True)
+        self.model_description_label.setProperty(u"variant", u"help")
+
+        self.model_card_layout.addWidget(self.model_description_label)
+
+
+        self.model_section_layout.addWidget(self.model_card)
+
+
+        self.content_layout.addLayout(self.model_section_layout)
+
+        self.about_model_layout = QVBoxLayout()
+        self.about_model_layout.setSpacing(2)
+        self.about_model_layout.setObjectName(u"about_model_layout")
+        self.about_model_buttons_layout = QHBoxLayout()
+        self.about_model_buttons_layout.setSpacing(0)
+        self.about_model_buttons_layout.setObjectName(u"about_model_buttons_layout")
+        self.about_model_show_button = QPushButton(self.content_widget)
+        self.about_model_show_button.setObjectName(u"about_model_show_button")
+        self.about_model_show_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_model_show_button.setFlat(True)
+        self.about_model_show_button.setProperty(u"variant", u"link")
+
+        self.about_model_buttons_layout.addWidget(self.about_model_show_button)
+
+        self.about_model_hide_button = QPushButton(self.content_widget)
+        self.about_model_hide_button.setObjectName(u"about_model_hide_button")
+        self.about_model_hide_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_model_hide_button.setVisible(False)
+        self.about_model_hide_button.setFlat(True)
+        self.about_model_hide_button.setProperty(u"variant", u"link")
+
+        self.about_model_buttons_layout.addWidget(self.about_model_hide_button)
+
+        self.about_model_buttons_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.about_model_buttons_layout.addItem(self.about_model_buttons_spacer)
+
+
+        self.about_model_layout.addLayout(self.about_model_buttons_layout)
+
+        self.about_model_widget = QWidget(self.content_widget)
+        self.about_model_widget.setObjectName(u"about_model_widget")
+        self.about_model_widget.setVisible(False)
+        self.about_model_widget_layout = QVBoxLayout(self.about_model_widget)
+        self.about_model_widget_layout.setSpacing(6)
+        self.about_model_widget_layout.setObjectName(u"about_model_widget_layout")
+        self.about_model_widget_layout.setContentsMargins(0, 6, 0, 0)
+        self.about_model_label = QLabel(self.about_model_widget)
+        self.about_model_label.setObjectName(u"about_model_label")
+        self.about_model_label.setTextFormat(Qt.TextFormat.RichText)
+        self.about_model_label.setWordWrap(True)
+        self.about_model_label.setProperty(u"variant", u"help")
+
+        self.about_model_widget_layout.addWidget(self.about_model_label)
+
+
+        self.about_model_layout.addWidget(self.about_model_widget)
+
+
+        self.content_layout.addLayout(self.about_model_layout)
+
         self.names_info = QFrame(self.content_widget)
         self.names_info.setObjectName(u"names_info")
         self.names_info.setFrameShape(QFrame.Shape.NoFrame)
@@ -245,21 +343,52 @@ class Ui_IntroStep(object):
         self.content_layout.addWidget(self.names_info)
 
         self.about_export_layout = QVBoxLayout()
-        self.about_export_layout.setSpacing(6)
+        self.about_export_layout.setSpacing(2)
         self.about_export_layout.setObjectName(u"about_export_layout")
-        self.about_export_title_label = QLabel(self.content_widget)
-        self.about_export_title_label.setObjectName(u"about_export_title_label")
-        self.about_export_title_label.setFont(font3)
+        self.about_export_buttons_layout = QHBoxLayout()
+        self.about_export_buttons_layout.setSpacing(0)
+        self.about_export_buttons_layout.setObjectName(u"about_export_buttons_layout")
+        self.about_export_show_button = QPushButton(self.content_widget)
+        self.about_export_show_button.setObjectName(u"about_export_show_button")
+        self.about_export_show_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_export_show_button.setFlat(True)
+        self.about_export_show_button.setProperty(u"variant", u"link")
 
-        self.about_export_layout.addWidget(self.about_export_title_label)
+        self.about_export_buttons_layout.addWidget(self.about_export_show_button)
 
-        self.about_export_label = QLabel(self.content_widget)
+        self.about_export_hide_button = QPushButton(self.content_widget)
+        self.about_export_hide_button.setObjectName(u"about_export_hide_button")
+        self.about_export_hide_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_export_hide_button.setVisible(False)
+        self.about_export_hide_button.setFlat(True)
+        self.about_export_hide_button.setProperty(u"variant", u"link")
+
+        self.about_export_buttons_layout.addWidget(self.about_export_hide_button)
+
+        self.about_export_buttons_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.about_export_buttons_layout.addItem(self.about_export_buttons_spacer)
+
+
+        self.about_export_layout.addLayout(self.about_export_buttons_layout)
+
+        self.about_export_widget = QWidget(self.content_widget)
+        self.about_export_widget.setObjectName(u"about_export_widget")
+        self.about_export_widget.setVisible(False)
+        self.about_export_widget_layout = QVBoxLayout(self.about_export_widget)
+        self.about_export_widget_layout.setSpacing(6)
+        self.about_export_widget_layout.setObjectName(u"about_export_widget_layout")
+        self.about_export_widget_layout.setContentsMargins(0, 6, 0, 0)
+        self.about_export_label = QLabel(self.about_export_widget)
         self.about_export_label.setObjectName(u"about_export_label")
         self.about_export_label.setTextFormat(Qt.TextFormat.RichText)
         self.about_export_label.setWordWrap(True)
         self.about_export_label.setProperty(u"variant", u"help")
 
-        self.about_export_layout.addWidget(self.about_export_label)
+        self.about_export_widget_layout.addWidget(self.about_export_label)
+
+
+        self.about_export_layout.addWidget(self.about_export_widget)
 
 
         self.content_layout.addLayout(self.about_export_layout)
@@ -281,18 +410,30 @@ class Ui_IntroStep(object):
 
 
         self.retranslateUi(IntroStep)
+        self.about_model_show_button.clicked.connect(self.about_model_widget.show)
+        self.about_model_show_button.clicked.connect(self.about_model_hide_button.show)
+        self.about_model_show_button.clicked.connect(self.about_model_show_button.hide)
+        self.about_model_hide_button.clicked.connect(self.about_model_widget.hide)
+        self.about_model_hide_button.clicked.connect(self.about_model_hide_button.hide)
+        self.about_model_hide_button.clicked.connect(self.about_model_show_button.show)
+        self.about_export_show_button.clicked.connect(self.about_export_widget.show)
+        self.about_export_show_button.clicked.connect(self.about_export_hide_button.show)
+        self.about_export_show_button.clicked.connect(self.about_export_show_button.hide)
+        self.about_export_hide_button.clicked.connect(self.about_export_widget.hide)
+        self.about_export_hide_button.clicked.connect(self.about_export_hide_button.hide)
+        self.about_export_hide_button.clicked.connect(self.about_export_show_button.show)
 
         QMetaObject.connectSlotsByName(IntroStep)
     # setupUi
 
     def retranslateUi(self, IntroStep):
         IntroStep.setWindowTitle("")
-        self.title_label.setText(QCoreApplication.translate("IntroStep", u"Export to SleepFM HDF5", None))
-        self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Writes the recordings of a cohort as HDF5 files for the sleep foundation model SleepFM. The channels are checked, given the modality of the channel dictionary, resampled to 128 Hz and standardized.", None))
+        self.title_label.setText(QCoreApplication.translate("IntroStep", u"Export PSG for Foundation Models", None))
+        self.subtitle_label.setText(QCoreApplication.translate("IntroStep", u"Writes the recordings of a cohort as the files that a sleep foundation model reads. The channels are checked, given the modality of the channel dictionary, then resampled and normalized for the chosen model.", None))
         self.steps_title_label.setText(QCoreApplication.translate("IntroStep", u"What you will do", None))
         self.step_1_number_label.setText(QCoreApplication.translate("IntroStep", u"1", None))
         self.step_1_name_label.setText(QCoreApplication.translate("IntroStep", u"Files", None))
-        self.step_1_label.setText(QCoreApplication.translate("IntroStep", u"Add the PSG files or folders of the cohort. Choose the channel dictionary and the folder of the HDF5 files.", None))
+        self.step_1_label.setText(QCoreApplication.translate("IntroStep", u"Add the PSG files or folders of the cohort. Choose the channel dictionary and the output folder.", None))
         self.step_2_number_label.setText(QCoreApplication.translate("IntroStep", u"2", None))
         self.step_2_name_label.setText(QCoreApplication.translate("IntroStep", u"Manage Channels", None))
         self.step_2_label.setText(QCoreApplication.translate("IntroStep", u"Check the channel names with the dictionary, and choose the corrupted, flat or clipped channels to leave out.", None))
@@ -303,9 +444,14 @@ class Ui_IntroStep(object):
         self.file_2_label.setText(QCoreApplication.translate("IntroStep", u"The .sig and .sts files have the same filename and are in the same directory.", None))
         self.file_3_name_label.setText(QCoreApplication.translate("IntroStep", u"NATUS", None))
         self.file_3_label.setText(QCoreApplication.translate("IntroStep", u"The entire NATUS subject folder is required <i>(for CEAMS users)</i>.", None))
-        self.names_info_label.setText(QCoreApplication.translate("IntroStep", u"<b>Channel names</b><br/>SleepFM reads a channel only when its name is in the channel dictionary. When your recordings have other names, add them first with the tool \"Map Channels to Modalities\".", None))
-        self.about_export_title_label.setText(QCoreApplication.translate("IntroStep", u"About the export", None))
-        self.about_export_label.setText(QCoreApplication.translate("IntroStep", u"<b>Missing values and gaps</b><br/>\u2022 A run of missing values of up to 1 s in a channel is filled by linear interpolation. A longer run leaves the channel out.<br/>\u2022 A recording paused and started again has several parts. A gap of up to 30 s between two parts is filled by linear interpolation.<br/>\u2022 After a longer gap, only the longest part of the recording is exported. The log gives the time left out.<br/>\u2022 Nothing is padded. The start of the exported signals in the recording, in seconds, is written in the file (start_s).<br/><b>What SleepFM reads</b><br/>\u2022 Windows of 5 minutes. The end of a recording shorter than a window is not read, and a recording shorter than 5 minutes is not exported.<br/>\u2022 Each of the modalities BAS, RESP, EKG and EMG needs at least one channel, otherwise the recording is not exported.<br/>\u2022 The channels are resampled to 128 Hz and standardized, as by the converter of SleepFM. A channel recorded at a lower rate than the fastest channel of its file diff"
-                        "ers slightly, since that converter first raises it to the fastest rate.<br/>\u2022 A \"/\" in a channel name is written \"-\", since HDF5 reads it as a folder.", None))
+        self.model_title_label.setText(QCoreApplication.translate("IntroStep", u"Foundation model", None))
+        self.model_description_label.setText("")
+        self.about_model_show_button.setText(QCoreApplication.translate("IntroStep", u"\u203a About the model", None))
+        self.about_model_hide_button.setText(QCoreApplication.translate("IntroStep", u"\u2304 About the model", None))
+        self.about_model_label.setText("")
+        self.names_info_label.setText(QCoreApplication.translate("IntroStep", u"<b>Channel names</b><br/>The model reads a channel only when its name is in the channel dictionary. When your recordings have other names, add them first with the tool \"Map Channels to Modalities\".", None))
+        self.about_export_show_button.setText(QCoreApplication.translate("IntroStep", u"\u203a About the export", None))
+        self.about_export_hide_button.setText(QCoreApplication.translate("IntroStep", u"\u2304 About the export", None))
+        self.about_export_label.setText(QCoreApplication.translate("IntroStep", u"<b>Missing values and gaps</b><br/>\u2022 A run of missing values of up to 1 s in a channel is filled by linear interpolation. A longer run leaves the channel out.<br/>\u2022 A recording paused and started again has several parts. A gap of up to 30 s between two parts is filled by linear interpolation.<br/>\u2022 After a longer gap, only the longest part of the recording is exported. The log gives the time left out.<br/>\u2022 Nothing is padded. The start of the exported signals in the recording, in seconds, is written in the file (start_s).", None))
     # retranslateUi
 

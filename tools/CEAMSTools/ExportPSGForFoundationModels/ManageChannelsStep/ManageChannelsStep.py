@@ -19,11 +19,11 @@ import ast
 
 from qtpy import QtWidgets
 
-from CEAMSTools.ExportSleepFMHDF5.ManageChannelsStep.Ui_ChannelChecksOptions import Ui_ChannelChecksOptions
+from CEAMSTools.ExportPSGForFoundationModels.ManageChannelsStep.Ui_ChannelChecksOptions import Ui_ChannelChecksOptions
 from CEAMSTools.MapChannelsToModalities.FilesStep.FilesStep import DICTIONARY_FILE, FILES_VIEW
 from commons.BaseStepView import BaseStepView
 
-# The modules of the tool (ExportSleepFMHDF5.json)
+# The modules of the tool (ExportPSGForFoundationModels.json)
 MAPPING_IDENTIFIER = "a531dbdf-ddff-4760-9ed2-dd5401500916"
 CHECKS_IDENTIFIER = "9d83543c-b56d-41ad-b596-ca5a03aca99d"
 # The settings of ChannelChecks set by the page: (setting, check box, spin box)
@@ -47,6 +47,7 @@ class ManageChannelsStep(BaseStepView, QtWidgets.QWidget):
         layout.addWidget(self._view)
         # The dictionary is chosen in "Files"
         self._view.files_card.setVisible(False)
+        self._view.dictionary_chosen_in("Files")
 
         # The options in the page of ApplyChannelMapping: the header of the step first (a module page has no title),
         # the card after its lists, the "About" after its own
@@ -57,7 +58,7 @@ class ManageChannelsStep(BaseStepView, QtWidgets.QWidget):
         page = self._view.verticalLayout
         page.insertWidget(0, self._ui.header_widget)
         page.insertWidget(page.indexOf(self._view.lists_widget) + 1, self._ui.checks_card)
-        page.insertWidget(page.indexOf(self._view.about_mapping_layout) + 1, self._ui.about_checks_widget)
+        page.insertWidget(page.indexOf(self._view.about_mapping_layout) + 1, self._ui.about_checks_container)
         for _, check_box, spin_box in _CHOICES:
             box = getattr(self._ui, check_box)
             box.toggled.connect(getattr(self._ui, spin_box).setEnabled)

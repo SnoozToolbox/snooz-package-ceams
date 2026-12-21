@@ -207,9 +207,9 @@ class Ui_FoundationModelExportSettingsView(object):
         self.output_folder_lineedit.setPlaceholderText(QCoreApplication.translate("FoundationModelExportSettingsView", u"Choose a folder", None))
         self.output_folder_button.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"Choose", None))
         self.output_files_title_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"The output files", None))
-        self.output_files_1_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>&lt;study ID&gt;.hdf5</b><br/>The file of a recording for SleepFM, named as the PSG file with \"_\" for the dots and the spaces. A second PSG file with the same name gets \"_2\".", None))
-        self.output_files_2_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>channel_groups.json</b><br/>The channel names of the exported files by modality. Give it to SleepFM with the files.", None))
-        self.output_files_3_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>export_log.tsv</b><br/>One row per recording, with its status, its number of windows of 5 minutes, the channels of each modality and the problems found.", None))
+        self.output_files_1_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>&lt;study ID&gt;.hdf5</b><br/>The file of a recording for the model, named as the PSG file with \"_\" for the dots and the spaces. A second PSG file with the same name gets \"_2\".", None))
+        self.output_files_2_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>channel_groups.json</b><br/>The channel names of the exported files by modality. Give it to the model with the files.", None))
+        self.output_files_3_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>export_log.tsv</b><br/>One row per recording, with its status, its number of windows, the channels of each modality and the problems found.", None))
         self.output_files_4_label.setText(QCoreApplication.translate("FoundationModelExportSettingsView", u"<b>export_exclusions.tsv</b><br/>One row per recording or channel left out, with the code of its reason.", None))
     # retranslateUi
 

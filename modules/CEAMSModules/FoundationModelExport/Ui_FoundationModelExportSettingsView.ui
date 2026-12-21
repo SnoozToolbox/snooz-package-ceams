@@ -200,7 +200,7 @@
                     <item>
                      <widget class="QLabel" name="output_files_1_label">
                       <property name="text">
-                       <string>&lt;b&gt;&amp;lt;study ID&amp;gt;.hdf5&lt;/b&gt;&lt;br/&gt;The file of a recording for SleepFM, named as the PSG file with &quot;_&quot; for the dots and the spaces. A second PSG file with the same name gets &quot;_2&quot;.</string>
+                       <string>&lt;b&gt;&amp;lt;study ID&amp;gt;.hdf5&lt;/b&gt;&lt;br/&gt;The file of a recording for the model, named as the PSG file with &quot;_&quot; for the dots and the spaces. A second PSG file with the same name gets &quot;_2&quot;.</string>
                       </property>
                       <property name="textFormat">
                        <enum>Qt::TextFormat::RichText</enum>
@@ -240,7 +240,7 @@
                     <item>
                      <widget class="QLabel" name="output_files_2_label">
                       <property name="text">
-                       <string>&lt;b&gt;channel_groups.json&lt;/b&gt;&lt;br/&gt;The channel names of the exported files by modality. Give it to SleepFM with the files.</string>
+                       <string>&lt;b&gt;channel_groups.json&lt;/b&gt;&lt;br/&gt;The channel names of the exported files by modality. Give it to the model with the files.</string>
                       </property>
                       <property name="textFormat">
                        <enum>Qt::TextFormat::RichText</enum>
@@ -280,7 +280,7 @@
                     <item>
                      <widget class="QLabel" name="output_files_3_label">
                       <property name="text">
-                       <string>&lt;b&gt;export_log.tsv&lt;/b&gt;&lt;br/&gt;One row per recording, with its status, its number of windows of 5 minutes, the channels of each modality and the problems found.</string>
+                       <string>&lt;b&gt;export_log.tsv&lt;/b&gt;&lt;br/&gt;One row per recording, with its status, its number of windows, the channels of each modality and the problems found.</string>
                       </property>
                       <property name="textFormat">
                        <enum>Qt::TextFormat::RichText</enum>

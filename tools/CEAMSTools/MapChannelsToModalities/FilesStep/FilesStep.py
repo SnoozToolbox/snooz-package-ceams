@@ -14,7 +14,7 @@ See the file LICENCE for full license details.
     The other steps find the PSGReader page (FILES_VIEW) and the channel dictionary (DICTIONARY_FILE) in the context
     of the tool. The page gives the input dictionary_file of the module DICTIONARY_MODULE.
 
-    The export tool (ExportSleepFMHDF5) uses this page with its own modules and texts (FilesStep of the tool).
+    The export tool (ExportPSGForFoundationModels) uses this page with its own modules and texts (its FilesStep).
 """
 import os
 from collections import Counter
@@ -46,6 +46,8 @@ class FilesStep(BaseStepView, QtWidgets.QWidget):
     DICTIONARY_MODULE = "c4bbf85f-c551-41e1-86d2-6da646084ad5"
     OUTPUT_MODULE = "c4bbf85f-c551-41e1-86d2-6da646084ad5"
     FORM = Ui_FilesStep
+    # The dictionary used when the field is empty, in the warnings
+    DEFAULT_DICTIONARY = "the dictionary of SleepFM"
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -86,6 +88,7 @@ class FilesStep(BaseStepView, QtWidgets.QWidget):
 
         self._skipped = {}   # {path: reason}, the PSG files that could not be read
         self._error = None   # why the dictionary cannot be used
+        self._default_dictionary = self.DEFAULT_DICTIONARY
         self._dictionary_topic = f"{self.DICTIONARY_MODULE}.dictionary_file"
         self._pub_sub_manager.subscribe(self, self._dictionary_topic)
 
@@ -178,7 +181,7 @@ class FilesStep(BaseStepView, QtWidgets.QWidget):
             ChannelDictionary.load(path)
             self._error = None
         except DictionaryError as error:
-            self._error = f"{error} Choose another file, or leave the field empty for the dictionary of SleepFM."
+            self._error = f"{error} Choose another file, or leave the field empty for {self._default_dictionary}."
         if self._error is not None:
             _show_callout(self.ui.dictionary_error_frame, self.ui.dictionary_error_label, "Channel dictionary",
                           self._error, "warning")

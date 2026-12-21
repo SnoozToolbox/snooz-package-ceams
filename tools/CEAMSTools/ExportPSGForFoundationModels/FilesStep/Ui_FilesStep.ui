@@ -88,7 +88,7 @@
           <item>
            <widget class="QLabel" name="subtitle_label">
             <property name="text">
-             <string>Add the PSG files of the cohort, then choose the channel dictionary and the folder of the HDF5 files.</string>
+             <string>Add the PSG files of the cohort, then choose the channel dictionary and the output folder.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -363,7 +363,7 @@
            <item>
             <widget class="QLabel" name="dictionary_help_label">
              <property name="text">
-              <string>Leave it empty to use the dictionary of SleepFM. When your recordings have channel names that are not in it, add them with the tool &quot;Map Channels to Modalities&quot;, then choose the new dictionary here.</string>
+              <string>Leave it empty to use the dictionary of the model. When your recordings have channel names that are not in it, add them with the tool &quot;Map Channels to Modalities&quot;, then choose the new dictionary here.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -381,7 +381,7 @@
              <item>
               <widget class="QLineEdit" name="dictionary_file_lineedit">
                <property name="placeholderText">
-                <string>The dictionary of SleepFM</string>
+                <string>The dictionary of the model</string>
                </property>
               </widget>
              </item>

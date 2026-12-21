@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QFrame, QGridLayout,
-    QLabel, QSizePolicy, QSpacerItem, QSpinBox,
-    QVBoxLayout, QWidget)
+    QHBoxLayout, QLabel, QPushButton, QSizePolicy,
+    QSpacerItem, QSpinBox, QVBoxLayout, QWidget)
 
 class Ui_ChannelChecksOptions(object):
     def setupUi(self, ChannelChecksOptions):
@@ -136,36 +136,73 @@ class Ui_ChannelChecksOptions(object):
 
         self.verticalLayout.addWidget(self.checks_card)
 
-        self.about_checks_widget = QWidget(ChannelChecksOptions)
-        self.about_checks_widget.setObjectName(u"about_checks_widget")
-        self.about_checks_widget_layout = QVBoxLayout(self.about_checks_widget)
-        self.about_checks_widget_layout.setObjectName(u"about_checks_widget_layout")
-        self.about_checks_widget_layout.setContentsMargins(0, 0, 0, 0)
+        self.about_checks_container = QWidget(ChannelChecksOptions)
+        self.about_checks_container.setObjectName(u"about_checks_container")
+        self.about_checks_container_layout = QVBoxLayout(self.about_checks_container)
+        self.about_checks_container_layout.setObjectName(u"about_checks_container_layout")
+        self.about_checks_container_layout.setContentsMargins(0, 0, 0, 0)
         self.about_checks_layout = QVBoxLayout()
-        self.about_checks_layout.setSpacing(6)
+        self.about_checks_layout.setSpacing(2)
         self.about_checks_layout.setObjectName(u"about_checks_layout")
-        self.about_checks_title_label = QLabel(self.about_checks_widget)
-        self.about_checks_title_label.setObjectName(u"about_checks_title_label")
-        self.about_checks_title_label.setFont(font1)
+        self.about_checks_buttons_layout = QHBoxLayout()
+        self.about_checks_buttons_layout.setSpacing(0)
+        self.about_checks_buttons_layout.setObjectName(u"about_checks_buttons_layout")
+        self.about_checks_show_button = QPushButton(self.about_checks_container)
+        self.about_checks_show_button.setObjectName(u"about_checks_show_button")
+        self.about_checks_show_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_checks_show_button.setFlat(True)
+        self.about_checks_show_button.setProperty(u"variant", u"link")
 
-        self.about_checks_layout.addWidget(self.about_checks_title_label)
+        self.about_checks_buttons_layout.addWidget(self.about_checks_show_button)
 
+        self.about_checks_hide_button = QPushButton(self.about_checks_container)
+        self.about_checks_hide_button.setObjectName(u"about_checks_hide_button")
+        self.about_checks_hide_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_checks_hide_button.setVisible(False)
+        self.about_checks_hide_button.setFlat(True)
+        self.about_checks_hide_button.setProperty(u"variant", u"link")
+
+        self.about_checks_buttons_layout.addWidget(self.about_checks_hide_button)
+
+        self.about_checks_buttons_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.about_checks_buttons_layout.addItem(self.about_checks_buttons_spacer)
+
+
+        self.about_checks_layout.addLayout(self.about_checks_buttons_layout)
+
+        self.about_checks_widget = QWidget(self.about_checks_container)
+        self.about_checks_widget.setObjectName(u"about_checks_widget")
+        self.about_checks_widget.setVisible(False)
+        self.about_checks_widget_layout = QVBoxLayout(self.about_checks_widget)
+        self.about_checks_widget_layout.setSpacing(6)
+        self.about_checks_widget_layout.setObjectName(u"about_checks_widget_layout")
+        self.about_checks_widget_layout.setContentsMargins(0, 6, 0, 0)
         self.about_checks_label = QLabel(self.about_checks_widget)
         self.about_checks_label.setObjectName(u"about_checks_label")
         self.about_checks_label.setTextFormat(Qt.TextFormat.RichText)
         self.about_checks_label.setWordWrap(True)
         self.about_checks_label.setProperty(u"variant", u"help")
 
-        self.about_checks_layout.addWidget(self.about_checks_label)
+        self.about_checks_widget_layout.addWidget(self.about_checks_label)
 
 
-        self.about_checks_widget_layout.addLayout(self.about_checks_layout)
+        self.about_checks_layout.addWidget(self.about_checks_widget)
 
 
-        self.verticalLayout.addWidget(self.about_checks_widget)
+        self.about_checks_container_layout.addLayout(self.about_checks_layout)
+
+
+        self.verticalLayout.addWidget(self.about_checks_container)
 
 
         self.retranslateUi(ChannelChecksOptions)
+        self.about_checks_show_button.clicked.connect(self.about_checks_widget.show)
+        self.about_checks_show_button.clicked.connect(self.about_checks_hide_button.show)
+        self.about_checks_show_button.clicked.connect(self.about_checks_show_button.hide)
+        self.about_checks_hide_button.clicked.connect(self.about_checks_widget.hide)
+        self.about_checks_hide_button.clicked.connect(self.about_checks_hide_button.hide)
+        self.about_checks_hide_button.clicked.connect(self.about_checks_show_button.show)
 
         QMetaObject.connectSlotsByName(ChannelChecksOptions)
     # setupUi
@@ -186,7 +223,9 @@ class Ui_ChannelChecksOptions(object):
         self.clip_checkbox.setToolTip(QCoreApplication.translate("ChannelChecksOptions", u"Share of the samples of the channel that are clipped. From 1 %, the channel gets a warning in the log.", None))
 #endif // QT_CONFIG(tooltip)
         self.clip_unit_label.setText(QCoreApplication.translate("ChannelChecksOptions", u"% of the samples", None))
-        self.about_checks_title_label.setText(QCoreApplication.translate("ChannelChecksOptions", u"About the flat and clipped channels", None))
-        self.about_checks_label.setText(QCoreApplication.translate("ChannelChecksOptions", u"\"Channel Checks\" measures them on the channels that no artifact detection analysed, such as the ECG, the EMG or the breathing. SleepFM itself keeps the flat and the clipped channels.<br/>\u2022 A window of 30 s is flat when its variation is under 1 % of the variation of the active part of the channel.<br/>\u2022 A sample is clipped when it is at the limit of the header range (EDF files), or at the lowest or highest value of the channel.<br/>\u2022 A channel flat for more than 5 % of the recording, or clipped for more than 1 % of its samples, gets a warning in the log.<br/>\u2022 The values of SpO2 or of a heart rate change in steps, so they are not checked.", None))
+        self.about_checks_show_button.setText(QCoreApplication.translate("ChannelChecksOptions", u"\u203a About the flat and clipped channels", None))
+        self.about_checks_hide_button.setText(QCoreApplication.translate("ChannelChecksOptions", u"\u2304 About the flat and clipped channels", None))
+        self.about_checks_label.setText(QCoreApplication.translate("ChannelChecksOptions", u"\"Channel Checks\" checks the channels that no artifact detection has analysed, such as the ECG, the EMG or the breathing.<br/><b>Flat channels</b><br/>\u2022 The recording is cut into windows of 30 s. A window is flat when the signal barely moves in it, with less than 1 % of the variation of the most active windows of the channel.<br/>\u2022 The share of the flat windows is the \"% of the recording\" of the choice.<br/><b>Clipped channels</b><br/>\u2022 A signal is clipped when it goes beyond the range that the device or the file can record. Its peaks are cut off and stay at the edge of this range.<br/>\u2022 A sample is counted as clipped when it is at this edge. In an EDF file, the edge is the range written in its header. In the other files, it is the lowest or the highest value of the channel.<br/>\u2022 The share of the clipped samples is the \"% of the samples\" of the choice.<br/><b>Warnings</b><br/>\u2022 A channel flat for more than 5 % of the recording, or clipped for more than 1 % of its samples, ge"
+                        "ts a warning in the log, even when it is exported.<br/><b>Channels not checked</b><br/>\u2022 The values of some channels change by steps and often stay the same for minutes, such as the SpO2 (97 %, then 96 %), the heart rate, the body position or the light. These channels would look flat or clipped while they are normal, so they are not checked.<br/>\u2022 A channel is taken as such when most of its consecutive samples are equal.", None))
     # retranslateUi
 

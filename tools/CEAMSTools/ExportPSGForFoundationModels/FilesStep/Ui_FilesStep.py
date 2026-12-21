@@ -266,7 +266,7 @@ class Ui_FilesStep(object):
     def retranslateUi(self, FilesStep):
         FilesStep.setWindowTitle("")
         self.title_label.setText(QCoreApplication.translate("FilesStep", u"Files", None))
-        self.subtitle_label.setText(QCoreApplication.translate("FilesStep", u"Add the PSG files of the cohort, then choose the channel dictionary and the folder of the HDF5 files.", None))
+        self.subtitle_label.setText(QCoreApplication.translate("FilesStep", u"Add the PSG files of the cohort, then choose the channel dictionary and the output folder.", None))
         self.psg_title_label.setText(QCoreApplication.translate("FilesStep", u"PSG files", None))
         self.add_folders_button.setText(QCoreApplication.translate("FilesStep", u"Add folders", None))
         self.add_files_button.setText(QCoreApplication.translate("FilesStep", u"Add files", None))
@@ -276,8 +276,8 @@ class Ui_FilesStep(object):
         self.skipped_title_label.setText(QCoreApplication.translate("FilesStep", u"PSG files not read", None))
         self.dictionary_title_label.setText(QCoreApplication.translate("FilesStep", u"Channel dictionary", None))
         self.dictionary_optional_label.setText(QCoreApplication.translate("FilesStep", u"Optional", None))
-        self.dictionary_help_label.setText(QCoreApplication.translate("FilesStep", u"Leave it empty to use the dictionary of SleepFM. When your recordings have channel names that are not in it, add them with the tool \"Map Channels to Modalities\", then choose the new dictionary here.", None))
-        self.dictionary_file_lineedit.setPlaceholderText(QCoreApplication.translate("FilesStep", u"The dictionary of SleepFM", None))
+        self.dictionary_help_label.setText(QCoreApplication.translate("FilesStep", u"Leave it empty to use the dictionary of the model. When your recordings have channel names that are not in it, add them with the tool \"Map Channels to Modalities\", then choose the new dictionary here.", None))
+        self.dictionary_file_lineedit.setPlaceholderText(QCoreApplication.translate("FilesStep", u"The dictionary of the model", None))
         self.dictionary_file_button.setText(QCoreApplication.translate("FilesStep", u"Choose", None))
         self.dictionary_error_label.setText("")
     # retranslateUi
