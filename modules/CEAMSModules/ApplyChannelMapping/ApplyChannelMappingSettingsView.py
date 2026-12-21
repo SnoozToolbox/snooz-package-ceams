@@ -158,6 +158,12 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
             self.dictionary_file_lineedit.setText(path)
             self._on_files_changed()
 
+    def dictionary_chosen_in(self, place):
+        """ Called by a tool that chooses the channel dictionary on another page (place, the name of that page): the
+            help of the lists names it instead of the card "Channel dictionary" of this page. """
+        for label in (self.unknown_help_label, self.missing_help_label):
+            label.setText(label.text().replace('"Channel dictionary"', f'"{place}"'))
+
     def showEvent(self, event):
         super().showEvent(event)
         if self._files_view is not None and not event.spontaneous():
@@ -319,9 +325,13 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
             variant = "info"
             # The corrupted channels are used unless the user leaves them out: told, the run can go with them
             kept = sum(1 for row in self._model.rows if self._use.get((row.path, row.channel), True))
+            if kept == 1:
+                text += (" 1 of them is marked as corrupted and will be exported. To leave it out, untick it in "
+                         "\"Corrupted channels\".")
+            elif kept:
+                text += (f" {kept:,} of them are marked as corrupted and will be exported. To leave one out, untick "
+                         "it in \"Corrupted channels\".")
             if kept:
-                text += (f" {kept:,} of them {'are' if kept > 1 else 'is'} marked as corrupted. Untick in "
-                         "\"Corrupted channels\" the ones to leave out.")
                 variant = "warning"
         self.summary_label.setText(f"<b>{title}</b><br/>{text}")
         if self.summary_frame.property("variant") != variant:

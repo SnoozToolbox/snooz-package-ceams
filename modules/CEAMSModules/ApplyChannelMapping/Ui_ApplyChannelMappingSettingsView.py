@@ -241,21 +241,52 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.verticalLayout.addWidget(self.lists_widget)
 
         self.about_mapping_layout = QVBoxLayout()
-        self.about_mapping_layout.setSpacing(6)
+        self.about_mapping_layout.setSpacing(2)
         self.about_mapping_layout.setObjectName(u"about_mapping_layout")
-        self.about_mapping_title_label = QLabel(ApplyChannelMappingSettingsView)
-        self.about_mapping_title_label.setObjectName(u"about_mapping_title_label")
-        self.about_mapping_title_label.setFont(font)
+        self.about_mapping_buttons_layout = QHBoxLayout()
+        self.about_mapping_buttons_layout.setSpacing(0)
+        self.about_mapping_buttons_layout.setObjectName(u"about_mapping_buttons_layout")
+        self.about_mapping_show_button = QPushButton(ApplyChannelMappingSettingsView)
+        self.about_mapping_show_button.setObjectName(u"about_mapping_show_button")
+        self.about_mapping_show_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_mapping_show_button.setFlat(True)
+        self.about_mapping_show_button.setProperty(u"variant", u"link")
 
-        self.about_mapping_layout.addWidget(self.about_mapping_title_label)
+        self.about_mapping_buttons_layout.addWidget(self.about_mapping_show_button)
 
-        self.about_mapping_label = QLabel(ApplyChannelMappingSettingsView)
+        self.about_mapping_hide_button = QPushButton(ApplyChannelMappingSettingsView)
+        self.about_mapping_hide_button.setObjectName(u"about_mapping_hide_button")
+        self.about_mapping_hide_button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.about_mapping_hide_button.setVisible(False)
+        self.about_mapping_hide_button.setFlat(True)
+        self.about_mapping_hide_button.setProperty(u"variant", u"link")
+
+        self.about_mapping_buttons_layout.addWidget(self.about_mapping_hide_button)
+
+        self.about_mapping_buttons_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.about_mapping_buttons_layout.addItem(self.about_mapping_buttons_spacer)
+
+
+        self.about_mapping_layout.addLayout(self.about_mapping_buttons_layout)
+
+        self.about_mapping_widget = QWidget(ApplyChannelMappingSettingsView)
+        self.about_mapping_widget.setObjectName(u"about_mapping_widget")
+        self.about_mapping_widget.setVisible(False)
+        self.about_mapping_widget_layout = QVBoxLayout(self.about_mapping_widget)
+        self.about_mapping_widget_layout.setSpacing(6)
+        self.about_mapping_widget_layout.setObjectName(u"about_mapping_widget_layout")
+        self.about_mapping_widget_layout.setContentsMargins(0, 6, 0, 0)
+        self.about_mapping_label = QLabel(self.about_mapping_widget)
         self.about_mapping_label.setObjectName(u"about_mapping_label")
         self.about_mapping_label.setTextFormat(Qt.TextFormat.RichText)
         self.about_mapping_label.setWordWrap(True)
         self.about_mapping_label.setProperty(u"variant", u"help")
 
-        self.about_mapping_layout.addWidget(self.about_mapping_label)
+        self.about_mapping_widget_layout.addWidget(self.about_mapping_label)
+
+
+        self.about_mapping_layout.addWidget(self.about_mapping_widget)
 
 
         self.verticalLayout.addLayout(self.about_mapping_layout)
@@ -266,6 +297,12 @@ class Ui_ApplyChannelMappingSettingsView(object):
 
 
         self.retranslateUi(ApplyChannelMappingSettingsView)
+        self.about_mapping_show_button.clicked.connect(self.about_mapping_widget.show)
+        self.about_mapping_show_button.clicked.connect(self.about_mapping_hide_button.show)
+        self.about_mapping_show_button.clicked.connect(self.about_mapping_show_button.hide)
+        self.about_mapping_hide_button.clicked.connect(self.about_mapping_widget.hide)
+        self.about_mapping_hide_button.clicked.connect(self.about_mapping_show_button.show)
+        self.about_mapping_hide_button.clicked.connect(self.about_mapping_hide_button.hide)
 
         QMetaObject.connectSlotsByName(ApplyChannelMappingSettingsView)
     # setupUi
@@ -278,15 +315,16 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.dictionary_file_button.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Choose", None))
         self.summary_label.setText("")
         self.unknown_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Names not in the dictionary", None))
-        self.unknown_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"These channels are not exported. Point at a name for its recordings.", None))
+        self.unknown_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"These channels are not exported. To export them, add their names with the tool \"Map Channels to Modalities\", then choose its new dictionary in \"Channel dictionary\". Point at a name for its recordings.", None))
         self.missing_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Recordings without a modality", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"SleepFM uses a recording only when each modality has at least one channel.", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported. If the missing channel is in \"Names not in the dictionary\", add its name with the tool \"Map Channels to Modalities\", then choose its new dictionary in \"Channel dictionary\".", None))
         self.corrupted_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Corrupted channels", None))
         self.corrupted_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Marked as corrupted in the annotations. They are exported unless you untick them.", None))
         self.unselected_marks_label.setText("")
         self.unselect_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Unselect all", None))
         self.select_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Select all", None))
-        self.about_mapping_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"About the channel dictionary", None))
-        self.about_mapping_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are kept, except a \"/\", written \"-\" in the HDF5 files.<br/>\u2022 The dictionary gives the names of each modality, as channel_groups.json of SleepFM. Another spelling of a name is another name.<br/>\u2022 Give the model the same dictionary, since it finds the modality of a channel by its name.<br/>\u2022 The channels left out in \"Corrupted channels\" are not used, nor the channels that \"Channel Checks\" excludes during the run. The log of the run lists them, with the reason.", None))
+        self.about_mapping_show_button.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"\u203a About the channel dictionary", None))
+        self.about_mapping_hide_button.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"\u2304 About the channel dictionary", None))
+        self.about_mapping_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are kept, except a \"/\", written \"-\" in the exported files.<br/>\u2022 The dictionary gives the names of each modality. Another spelling of a name is another name.<br/>\u2022 Give the model the same dictionary, since it finds the modality of a channel by its name.<br/>\u2022 The channels left out in \"Corrupted channels\" are not used, nor the channels that \"Channel Checks\" excludes during the run. The log of the run lists them, with the reason.", None))
     # retranslateUi
 

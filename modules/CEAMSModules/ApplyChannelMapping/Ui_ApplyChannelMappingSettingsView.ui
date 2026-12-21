@@ -201,7 +201,7 @@
            <item>
             <widget class="QLabel" name="unknown_help_label">
              <property name="text">
-              <string>These channels are not exported. Point at a name for its recordings.</string>
+              <string>These channels are not exported. To export them, add their names with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;. Point at a name for its recordings.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -278,7 +278,7 @@
            <item>
             <widget class="QLabel" name="missing_help_label">
              <property name="text">
-              <string>SleepFM uses a recording only when each modality has at least one channel.</string>
+              <string>The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported. If the missing channel is in &quot;Names not in the dictionary&quot;, add its name with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -450,34 +450,101 @@
    <item>
     <layout class="QVBoxLayout" name="about_mapping_layout">
      <property name="spacing">
-      <number>6</number>
+      <number>2</number>
      </property>
      <item>
-      <widget class="QLabel" name="about_mapping_title_label">
-       <property name="font">
-        <font>
-         <bold>true</bold>
-        </font>
+      <layout class="QHBoxLayout" name="about_mapping_buttons_layout">
+       <property name="spacing">
+        <number>0</number>
        </property>
-       <property name="text">
-        <string>About the channel dictionary</string>
-       </property>
-      </widget>
+       <item>
+        <widget class="QPushButton" name="about_mapping_show_button">
+         <property name="focusPolicy">
+          <enum>Qt::FocusPolicy::TabFocus</enum>
+         </property>
+         <property name="text">
+          <string>› About the channel dictionary</string>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
+         <property name="variant" stdset="0">
+          <string notr="true">link</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="about_mapping_hide_button">
+         <property name="focusPolicy">
+          <enum>Qt::FocusPolicy::TabFocus</enum>
+         </property>
+         <property name="visible">
+          <bool>false</bool>
+         </property>
+         <property name="text">
+          <string>⌄ About the channel dictionary</string>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
+         <property name="variant" stdset="0">
+          <string notr="true">link</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="about_mapping_buttons_spacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
      </item>
      <item>
-      <widget class="QLabel" name="about_mapping_label">
-       <property name="text">
-        <string>A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are kept, except a &quot;/&quot;, written &quot;-&quot; in the HDF5 files.&lt;br/&gt;• The dictionary gives the names of each modality, as channel_groups.json of SleepFM. Another spelling of a name is another name.&lt;br/&gt;• Give the model the same dictionary, since it finds the modality of a channel by its name.&lt;br/&gt;• The channels left out in &quot;Corrupted channels&quot; are not used, nor the channels that &quot;Channel Checks&quot; excludes during the run. The log of the run lists them, with the reason.</string>
+      <widget class="QWidget" name="about_mapping_widget" native="true">
+       <property name="visible">
+        <bool>false</bool>
        </property>
-       <property name="textFormat">
-        <enum>Qt::TextFormat::RichText</enum>
-       </property>
-       <property name="wordWrap">
-        <bool>true</bool>
-       </property>
-       <property name="variant" stdset="0">
-        <string notr="true">help</string>
-       </property>
+       <layout class="QVBoxLayout" name="about_mapping_widget_layout">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>6</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="about_mapping_label">
+          <property name="text">
+           <string>A selected channel is exported when its exact name is in the channel dictionary, with the modality given there. The names are kept, except a &quot;/&quot;, written &quot;-&quot; in the exported files.&lt;br/&gt;• The dictionary gives the names of each modality. Another spelling of a name is another name.&lt;br/&gt;• Give the model the same dictionary, since it finds the modality of a channel by its name.&lt;br/&gt;• The channels left out in &quot;Corrupted channels&quot; are not used, nor the channels that &quot;Channel Checks&quot; excludes during the run. The log of the run lists them, with the reason.</string>
+          </property>
+          <property name="textFormat">
+           <enum>Qt::TextFormat::RichText</enum>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+          <property name="variant" stdset="0">
+           <string notr="true">help</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </widget>
      </item>
     </layout>
@@ -498,5 +565,48 @@
   </layout>
  </widget>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>about_mapping_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_mapping_widget</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_mapping_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_mapping_hide_button</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_mapping_show_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_mapping_show_button</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_mapping_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_mapping_widget</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_mapping_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_mapping_show_button</receiver>
+   <slot>show()</slot>
+   <hints/>
+  </connection>
+  <connection>
+   <sender>about_mapping_hide_button</sender>
+   <signal>clicked()</signal>
+   <receiver>about_mapping_hide_button</receiver>
+   <slot>hide()</slot>
+   <hints/>
+  </connection>
+ </connections>
 </ui>
