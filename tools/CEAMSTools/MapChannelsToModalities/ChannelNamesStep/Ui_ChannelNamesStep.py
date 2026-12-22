@@ -86,30 +86,30 @@ class Ui_ChannelNamesStep(object):
         self.names_card_layout.setSpacing(10)
         self.names_card_layout.setObjectName(u"names_card_layout")
         self.names_card_layout.setContentsMargins(10, 10, 10, 10)
-        self.names_title_layout = QHBoxLayout()
-        self.names_title_layout.setSpacing(12)
-        self.names_title_layout.setObjectName(u"names_title_layout")
+        self.names_title_label_layout = QHBoxLayout()
+        self.names_title_label_layout.setSpacing(0)
+        self.names_title_label_layout.setObjectName(u"names_title_label_layout")
         self.names_title_label = QLabel(self.names_card)
         self.names_title_label.setObjectName(u"names_title_label")
         font1 = QFont()
         font1.setBold(True)
         self.names_title_label.setFont(font1)
-        self.names_title_label.setWordWrap(True)
 
-        self.names_title_layout.addWidget(self.names_title_label)
+        self.names_title_label_layout.addWidget(self.names_title_label)
+
+        self.names_title_label_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.names_title_label_layout.addItem(self.names_title_label_spacer)
+
+
+        self.names_card_layout.addLayout(self.names_title_label_layout)
 
         self.names_count_label = QLabel(self.names_card)
         self.names_count_label.setObjectName(u"names_count_label")
         self.names_count_label.setWordWrap(True)
         self.names_count_label.setProperty(u"variant", u"help")
-        self.names_count_label.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTop)
 
-        self.names_title_layout.addWidget(self.names_count_label)
-
-        self.names_title_layout.setStretch(0, 1)
-        self.names_title_layout.setStretch(1, 1)
-
-        self.names_card_layout.addLayout(self.names_title_layout)
+        self.names_card_layout.addWidget(self.names_count_label)
 
         self.names_help_label = QLabel(self.names_card)
         self.names_help_label.setObjectName(u"names_help_label")
@@ -119,7 +119,7 @@ class Ui_ChannelNamesStep(object):
         self.names_card_layout.addWidget(self.names_help_label)
 
         self.names_controls_layout = QHBoxLayout()
-        self.names_controls_layout.setSpacing(12)
+        self.names_controls_layout.setSpacing(8)
         self.names_controls_layout.setObjectName(u"names_controls_layout")
         self.filter_widget = QWidget(self.names_card)
         self.filter_widget.setObjectName(u"filter_widget")
@@ -135,6 +135,11 @@ class Ui_ChannelNamesStep(object):
 
         self.filter_combobox = QComboBox(self.filter_widget)
         self.filter_combobox.setObjectName(u"filter_combobox")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.filter_combobox.sizePolicy().hasHeightForWidth())
+        self.filter_combobox.setSizePolicy(sizePolicy1)
         self.filter_combobox.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
         self.filter_layout.addWidget(self.filter_combobox)
@@ -142,7 +147,7 @@ class Ui_ChannelNamesStep(object):
 
         self.names_controls_layout.addWidget(self.filter_widget)
 
-        self.names_controls_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.names_controls_spacer = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.names_controls_layout.addItem(self.names_controls_spacer)
 
@@ -171,31 +176,49 @@ class Ui_ChannelNamesStep(object):
 
         self.missing_card = QFrame(ChannelNamesStep)
         self.missing_card.setObjectName(u"missing_card")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        sizePolicy1.setHorizontalStretch(1)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.missing_card.sizePolicy().hasHeightForWidth())
-        self.missing_card.setSizePolicy(sizePolicy1)
-        self.missing_card.setMinimumSize(QSize(280, 0))
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        sizePolicy2.setHorizontalStretch(1)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.missing_card.sizePolicy().hasHeightForWidth())
+        self.missing_card.setSizePolicy(sizePolicy2)
+        self.missing_card.setMinimumSize(QSize(340, 0))
         self.missing_card.setFrameShape(QFrame.Shape.StyledPanel)
         self.missing_card.setFrameShadow(QFrame.Shadow.Raised)
         self.missing_card_layout = QVBoxLayout(self.missing_card)
         self.missing_card_layout.setSpacing(10)
         self.missing_card_layout.setObjectName(u"missing_card_layout")
         self.missing_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.missing_title_label_layout = QHBoxLayout()
+        self.missing_title_label_layout.setSpacing(0)
+        self.missing_title_label_layout.setObjectName(u"missing_title_label_layout")
         self.missing_title_label = QLabel(self.missing_card)
         self.missing_title_label.setObjectName(u"missing_title_label")
         self.missing_title_label.setFont(font1)
-        self.missing_title_label.setWordWrap(True)
 
-        self.missing_card_layout.addWidget(self.missing_title_label)
+        self.missing_title_label_layout.addWidget(self.missing_title_label)
 
-        self.missing_help_label = QLabel(self.missing_card)
+        self.missing_title_label_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.missing_title_label_layout.addItem(self.missing_title_label_spacer)
+
+
+        self.missing_card_layout.addLayout(self.missing_title_label_layout)
+
+        self.missing_help_frame = QFrame(self.missing_card)
+        self.missing_help_frame.setObjectName(u"missing_help_frame")
+        self.missing_help_frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.missing_help_frame_layout = QHBoxLayout(self.missing_help_frame)
+        self.missing_help_frame_layout.setObjectName(u"missing_help_frame_layout")
+        self.missing_help_frame_layout.setContentsMargins(0, 0, 0, 0)
+        self.missing_help_label = QLabel(self.missing_help_frame)
         self.missing_help_label.setObjectName(u"missing_help_label")
         self.missing_help_label.setWordWrap(True)
         self.missing_help_label.setProperty(u"variant", u"help")
 
-        self.missing_card_layout.addWidget(self.missing_help_label)
+        self.missing_help_frame_layout.addWidget(self.missing_help_label)
+
+
+        self.missing_card_layout.addWidget(self.missing_help_frame)
 
         self.missing_choices_layout = QVBoxLayout()
         self.missing_choices_layout.setSpacing(4)
@@ -292,13 +315,19 @@ class Ui_ChannelNamesStep(object):
         self.title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Channel Names", None))
         self.subtitle_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Check the modality suggested for each channel name that is not in the channel dictionary. The names are added as they are written in the recordings.", None))
         self.summary_label.setText("")
-        self.names_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Channel names not in the dictionary", None))
+#if QT_CONFIG(tooltip)
+        self.names_title_label.setToolTip(QCoreApplication.translate("ChannelNamesStep", u"<p><b>\"Show\"</b> lists the names of one modality, or the names \"Not used\".</p><p><b>\"Use the suggestions\"</b> sets every name back to its suggested modality, and replaces the choices you made.</p><p><b>Point at a name</b> to see the recordings that have it.</p>", None))
+#endif // QT_CONFIG(tooltip)
+        self.names_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Names not in the dictionary", None))
         self.names_count_label.setText("")
-        self.names_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Choose \"Not used\" for a channel the model must not read. Point at a name for its recordings.", None))
+        self.names_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Choose \"Not used\" for a channel the model must not read.", None))
         self.filter_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Show", None))
         self.suggestions_pushbutton.setText(QCoreApplication.translate("ChannelNamesStep", u"Use the suggestions", None))
+#if QT_CONFIG(tooltip)
+        self.missing_title_label.setToolTip(QCoreApplication.translate("ChannelNamesStep", u"<p><b>To use these recordings</b>, open \"Choose a channel\" under the missing modality, and choose one of their channels \"Not used\". The name you choose gets the modality in all the recordings. When it shows \"No channel to choose\", these recordings have no channel left and will not be exported.</p><p><b>Point at a recording</b> to see its file and its channels \"Not used\".</p>", None))
+#endif // QT_CONFIG(tooltip)
         self.missing_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Recordings without a modality", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"SleepFM uses a recording only when each modality has at least one channel. For a missing modality, choose one of the channels \"Not used\" of these recordings. Point at a recording for its channels.", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"SleepFM uses a recording only when each modality has at least one channel, so these recordings would not be exported.", None))
         self.about_names_show_button.setText(QCoreApplication.translate("ChannelNamesStep", u"\u203a About the channel names", None))
         self.about_names_hide_button.setText(QCoreApplication.translate("ChannelNamesStep", u"\u2304 About the channel names", None))
         self.about_names_label.setText(QCoreApplication.translate("ChannelNamesStep", u"A channel is found in the dictionary by its exact name. Another spelling is another name, added with the modality chosen here. The names of the recordings are never changed.<br/><b>The suggestions</b><br/>They come from the names of the dictionary.<br/>\u2022 The same name written another way, or without its reference (\"C3-LE\" is like \"C3\").<br/>\u2022 An EEG electrode of the 10-10 system (\"P7\").<br/>\u2022 A close name, or most of the names starting with the same letters.<br/>\u2022 The position, the light, the battery and the other channels that are not body signals are not used.<br/><b>Recordings without a modality</b><br/>The list of a missing modality gives the channels \"Not used\" of the recordings without it, with their sample rate and the number of these recordings that have them. A channel chosen there gets this modality in the list of the names, so all the recordings with this name get it. When no channel is left to choose, these recordings will not be exported.<br/><b>The modalities of SleepF"

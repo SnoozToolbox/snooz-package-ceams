@@ -20,6 +20,7 @@ import os
 from qtpy import QtCore, QtWidgets
 
 from CEAMSModules.ApplyChannelMapping.channel_dictionary import ChannelDictionary, DictionaryError
+from CEAMSModules.ApplyChannelMapping.list_cards import show_to_fix, title_changed
 from CEAMSModules.ChannelDictionaryWriter.dictionary_writing import updated_names
 from CEAMSTools.MapChannelsToModalities.ChannelNamesStep.channel_suggestions import (NOT_USED, Suggestions,
                                                                                        not_a_signal)
@@ -232,7 +233,8 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
     def _show_choices(self):
         """ The titles, the recordings without a modality and the callout, with the modalities chosen. """
         choices = self._current_choices()
-        self.names_title_label.setText(f"Channel names not in the dictionary ({len(self._names):,})")
+        self.names_title_label.setText(f"Names not in the dictionary ({len(self._names):,})")
+        title_changed(self.names_title_label)
         added = sum(1 for modality in choices.values() if modality)
         self.names_count_label.setText(f"{added:,} to add to the dictionary, {len(self._names) - added:,} not read "
                                        "by the model" if self._names else "")
@@ -242,6 +244,8 @@ class ChannelNamesStep(BaseStepView, Ui_ChannelNamesStep, QtWidgets.QWidget):
             names, _ = updated_names(self._dictionary, choices)
             missing = without_modality(self._recordings, ChannelDictionary(names))
         self.missing_title_label.setText(f"Recordings without a modality ({len(missing):,})")
+        title_changed(self.missing_title_label)
+        show_to_fix(self.missing_help_frame, self.missing_help_label, bool(missing))
         not_used = {name for name, modality in choices.items() if modality == NOT_USED}
         table = self.missing_tablewidget
         table.setUpdatesEnabled(False)
