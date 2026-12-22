@@ -15,10 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QHBoxLayout,
-    QHeaderView, QLabel, QLineEdit, QPushButton,
-    QSizePolicy, QSpacerItem, QTableView, QTableWidget,
-    QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame,
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QPushButton, QSizePolicy, QSpacerItem, QTableView,
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 class Ui_ApplyChannelMappingSettingsView(object):
     def setupUi(self, ApplyChannelMappingSettingsView):
@@ -105,11 +105,21 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.unknown_card_layout.setSpacing(10)
         self.unknown_card_layout.setObjectName(u"unknown_card_layout")
         self.unknown_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.unknown_title_label_layout = QHBoxLayout()
+        self.unknown_title_label_layout.setSpacing(0)
+        self.unknown_title_label_layout.setObjectName(u"unknown_title_label_layout")
         self.unknown_title_label = QLabel(self.unknown_card)
         self.unknown_title_label.setObjectName(u"unknown_title_label")
         self.unknown_title_label.setFont(font)
 
-        self.unknown_card_layout.addWidget(self.unknown_title_label)
+        self.unknown_title_label_layout.addWidget(self.unknown_title_label)
+
+        self.unknown_title_label_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.unknown_title_label_layout.addItem(self.unknown_title_label_spacer)
+
+
+        self.unknown_card_layout.addLayout(self.unknown_title_label_layout)
 
         self.unknown_help_label = QLabel(self.unknown_card)
         self.unknown_help_label.setObjectName(u"unknown_help_label")
@@ -140,11 +150,21 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.missing_card_layout.setSpacing(10)
         self.missing_card_layout.setObjectName(u"missing_card_layout")
         self.missing_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.missing_title_label_layout = QHBoxLayout()
+        self.missing_title_label_layout.setSpacing(0)
+        self.missing_title_label_layout.setObjectName(u"missing_title_label_layout")
         self.missing_title_label = QLabel(self.missing_card)
         self.missing_title_label.setObjectName(u"missing_title_label")
         self.missing_title_label.setFont(font)
 
-        self.missing_card_layout.addWidget(self.missing_title_label)
+        self.missing_title_label_layout.addWidget(self.missing_title_label)
+
+        self.missing_title_label_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.missing_title_label_layout.addItem(self.missing_title_label_spacer)
+
+
+        self.missing_card_layout.addLayout(self.missing_title_label_layout)
 
         self.missing_help_label = QLabel(self.missing_card)
         self.missing_help_label.setObjectName(u"missing_help_label")
@@ -180,11 +200,21 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.corrupted_card_layout.setSpacing(10)
         self.corrupted_card_layout.setObjectName(u"corrupted_card_layout")
         self.corrupted_card_layout.setContentsMargins(10, 10, 10, 10)
+        self.corrupted_title_label_layout = QHBoxLayout()
+        self.corrupted_title_label_layout.setSpacing(0)
+        self.corrupted_title_label_layout.setObjectName(u"corrupted_title_label_layout")
         self.corrupted_title_label = QLabel(self.corrupted_card)
         self.corrupted_title_label.setObjectName(u"corrupted_title_label")
         self.corrupted_title_label.setFont(font)
 
-        self.corrupted_card_layout.addWidget(self.corrupted_title_label)
+        self.corrupted_title_label_layout.addWidget(self.corrupted_title_label)
+
+        self.corrupted_title_label_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.corrupted_title_label_layout.addItem(self.corrupted_title_label_spacer)
+
+
+        self.corrupted_card_layout.addLayout(self.corrupted_title_label_layout)
 
         self.corrupted_help_label = QLabel(self.corrupted_card)
         self.corrupted_help_label.setObjectName(u"corrupted_help_label")
@@ -192,6 +222,35 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.corrupted_help_label.setProperty(u"variant", u"help")
 
         self.corrupted_card_layout.addWidget(self.corrupted_help_label)
+
+        self.corrupted_filter_layout = QHBoxLayout()
+        self.corrupted_filter_layout.setSpacing(8)
+        self.corrupted_filter_layout.setObjectName(u"corrupted_filter_layout")
+        self.corrupted_filter_label = QLabel(self.corrupted_card)
+        self.corrupted_filter_label.setObjectName(u"corrupted_filter_label")
+        self.corrupted_filter_label.setProperty(u"variant", u"help")
+
+        self.corrupted_filter_layout.addWidget(self.corrupted_filter_label)
+
+        self.corrupted_modality_combobox = QComboBox(self.corrupted_card)
+        self.corrupted_modality_combobox.setObjectName(u"corrupted_modality_combobox")
+        self.corrupted_modality_combobox.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+
+        self.corrupted_filter_layout.addWidget(self.corrupted_modality_combobox)
+
+        self.corrupted_marks_combobox = QComboBox(self.corrupted_card)
+        self.corrupted_marks_combobox.setObjectName(u"corrupted_marks_combobox")
+        self.corrupted_marks_combobox.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+
+        self.corrupted_filter_layout.addWidget(self.corrupted_marks_combobox)
+
+        self.corrupted_search_lineedit = QLineEdit(self.corrupted_card)
+        self.corrupted_search_lineedit.setObjectName(u"corrupted_search_lineedit")
+
+        self.corrupted_filter_layout.addWidget(self.corrupted_search_lineedit)
+
+
+        self.corrupted_card_layout.addLayout(self.corrupted_filter_layout)
 
         self.corrupted_tableview = QTableView(self.corrupted_card)
         self.corrupted_tableview.setObjectName(u"corrupted_tableview")
@@ -314,12 +373,23 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.dictionary_file_lineedit.setPlaceholderText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"The dictionary of SleepFM", None))
         self.dictionary_file_button.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Choose", None))
         self.summary_label.setText("")
+#if QT_CONFIG(tooltip)
+        self.unknown_title_label.setToolTip(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"<p>To export them, add their names with the tool \"Map Channels to Modalities\", then choose its new dictionary in \"Channel dictionary\". Point at a name for its recordings.</p>", None))
+#endif // QT_CONFIG(tooltip)
         self.unknown_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Names not in the dictionary", None))
-        self.unknown_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"These channels are not exported. To export them, add their names with the tool \"Map Channels to Modalities\", then choose its new dictionary in \"Channel dictionary\". Point at a name for its recordings.", None))
+        self.unknown_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"These channels are not exported.", None))
+#if QT_CONFIG(tooltip)
+        self.missing_title_label.setToolTip(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"<p>\"Without\" gives the modalities with no channel in the recording. When the recording has a channel of one of them, but under a name in \"Names not in the dictionary\", give this name the modality with the tool \"Map Channels to Modalities\", then choose its new dictionary in \"Channel dictionary\".</p>", None))
+#endif // QT_CONFIG(tooltip)
         self.missing_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Recordings without a modality", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported. If the missing channel is in \"Names not in the dictionary\", add its name with the tool \"Map Channels to Modalities\", then choose its new dictionary in \"Channel dictionary\".", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported.", None))
+#if QT_CONFIG(tooltip)
+        self.corrupted_title_label.setToolTip(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"<p>\"Show\" lists the channels of one modality, marked by one author, or with a text in the name of their recording or channel. \"Unselect all\" and \"Select all\" apply to the channels shown.</p>", None))
+#endif // QT_CONFIG(tooltip)
         self.corrupted_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Corrupted channels", None))
         self.corrupted_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Marked as corrupted in the annotations. They are exported unless you untick them.", None))
+        self.corrupted_filter_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Show", None))
+        self.corrupted_search_lineedit.setPlaceholderText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Search a recording or a channel", None))
         self.unselected_marks_label.setText("")
         self.unselect_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Unselect all", None))
         self.select_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Select all", None))

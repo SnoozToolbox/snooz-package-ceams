@@ -6,10 +6,13 @@ See the file LICENCE for full license details.
 
     The channel dictionary (optional, the one of SleepFM when empty). In a tool, follow_files gives the page the
     PSGReader page of the files: it then lists the names that are not in the dictionary, the recordings without a
-    channel for a modality and the corrupted channels, which are used unless the user leaves them out. The check
-    (cohort_check.py) uses the names of the selected channels and the annotations, no signal is read.
+    channel for a modality and the corrupted channels, which are used unless the user leaves them out. The corrupted
+    channels shown can be those of one modality, of one author, or with a text in their names, and the buttons
+    "Unselect all" and "Select all" apply to the channels shown. The check (cohort_check.py) uses the names of the
+    selected channels and the annotations, no signal is read.
 """
 import os
+from collections import Counter
 
 from qtpy import QtCore, QtWidgets
 
@@ -46,8 +49,9 @@ class CorruptedChannelsModel(QtCore.QAbstractTableModel):
         self.rows, self.use = list(rows), use
         self.endResetModel()
 
-    def set_all(self, value):
-        for row in self.rows:
+    def set_all(self, value, rows=None):
+        """ Tick (value True) or untick the rows given, all the rows when None. """
+        for row in self.rows if rows is None else rows:
             self.use[(row.path, row.channel)] = value
         if self.rows:
             self.dataChanged.emit(self.index(0, 0), self.index(len(self.rows) - 1, 0))
@@ -92,6 +96,40 @@ class CorruptedChannelsModel(QtCore.QAbstractTableModel):
         return flags | QtCore.Qt.ItemIsEditable if index.column() == 0 else flags
 
 
+def authors_of(row):
+    """ Who marked a corrupted channel, a list: its reason is their names, joined by commas. """
+    return [author.strip() for author in row.reason.split(",") if author.strip()]
+
+
+class CorruptedChannelsFilter(QtCore.QSortFilterProxyModel):
+    """ The corrupted channels shown: those of one modality, marked by one author, and with a text in the name of the
+        recording or of the channel (the case is ignored). None or an empty text shows all. """
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.modality = None
+        self.author = None
+        self.text = ""
+
+    def set_filter(self, modality, author, text):
+        self.modality, self.author, self.text = modality, author, text.strip().casefold()
+        self.invalidateFilter()
+
+    def is_filtered(self):
+        return self.modality is not None or self.author is not None or bool(self.text)
+
+    def accepts(self, row):
+        return ((self.modality is None or row.modality == self.modality)
+                and (self.author is None or self.author in authors_of(row))
+                and (not self.text or self.text in os.path.basename(row.path).casefold()
+                     or self.text in row.channel.casefold()))
+
+    def shown_rows(self):
+        return [row for row in self.sourceModel().rows if self.accepts(row)]
+
+    def filterAcceptsRow(self, source_row, source_parent):
+        return self.accepts(self.sourceModel().rows[source_row])
+
+
 class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSettingsView, QtWidgets.QWidget):
     """
         ApplyChannelMappingSettingsView sets the channel dictionary of ApplyChannelMapping, and in
@@ -115,13 +153,21 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
             # when too long
             table.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
         self._model = CorruptedChannelsModel(self)
-        self.corrupted_tableview.setModel(self._model)
+        self._filter = CorruptedChannelsFilter(self)
+        self._filter.setSourceModel(self._model)
+        self.corrupted_tableview.setModel(self._filter)
         self._use_delegate = CheckBoxDelegate(None)
         self.corrupted_tableview.setItemDelegateForColumn(0, self._use_delegate)
         self.corrupted_tableview.verticalHeader().setVisible(False)
         self._model.changed.connect(self._on_choice_changed)
-        self.unselect_all_pushbutton.clicked.connect(lambda: self._model.set_all(False))
-        self.select_all_pushbutton.clicked.connect(lambda: self._model.set_all(True))
+        # The buttons apply to the channels shown
+        self.unselect_all_pushbutton.clicked.connect(lambda: self._model.set_all(False, self._filter.shown_rows()))
+        self.select_all_pushbutton.clicked.connect(lambda: self._model.set_all(True, self._filter.shown_rows()))
+        self.corrupted_search_lineedit.setClearButtonEnabled(True)
+        self.corrupted_modality_combobox.currentIndexChanged.connect(self._apply_filter)
+        self.corrupted_marks_combobox.currentIndexChanged.connect(self._apply_filter)
+        self.corrupted_search_lineedit.textChanged.connect(self._apply_filter)
+        self._fill_corrupted_filters([], [])
 
         self._files_view = None   # the PSGReader page of the tool (follow_files)
         self._reader = None
@@ -160,9 +206,9 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
 
     def dictionary_chosen_in(self, place):
         """ Called by a tool that chooses the channel dictionary on another page (place, the name of that page): the
-            help of the lists names it instead of the card "Channel dictionary" of this page. """
-        for label in (self.unknown_help_label, self.missing_help_label):
-            label.setText(label.text().replace('"Channel dictionary"', f'"{place}"'))
+            tooltips of the lists name it instead of the card "Channel dictionary" of this page. """
+        for label in (self.unknown_title_label, self.missing_title_label):
+            label.setToolTip(label.toolTip().replace('"Channel dictionary"', f'"{place}"'))
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -264,6 +310,7 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
                 saved = self._saved.get(row.path, {}).get(row.channel)
                 self._use[key] = bool(saved["use"]) if isinstance(saved, dict) and "use" in saved else True
         self._model.set_rows(corrupted, self._use)
+        self._fill_corrupted_filters(corrupted, check.dictionary.modalities)
         self.corrupted_tableview.resizeColumnsToContents()
         self._result = check.check(self._recordings, self._left_out())
         self._show_lists()
@@ -283,9 +330,7 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
         self.missing_title_label.setText(f"Recordings without a modality ({len(missing)})")
         self._fill(self.missing_tablewidget, [(os.path.basename(path), ", ".join(modalities))
                                               for path, modalities in missing], [path for path, _ in missing])
-        left_out = sum(1 for row in self._model.rows if not self._use.get((row.path, row.channel), True))
-        count = f"{len(self._model.rows)}, {left_out} left out" if left_out else f"{len(self._model.rows)}"
-        self.corrupted_title_label.setText(f"Corrupted channels ({count})")
+        self._show_corrupted_title()
         marks = sum(len(channels) for channels in result.unselected_marks.values())
         self.unselected_marks_label.setVisible(marks > 0)
         if marks:
@@ -296,6 +341,45 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
                 f"{os.path.basename(path)}: {', '.join(channels)}"
                 for path, channels in list(result.unselected_marks.items())[:_TOOLTIP_RECORDINGS]))
         self._show_summary()
+
+    # ------------------------------------------------------------ the corrupted channels shown
+    def _fill_corrupted_filters(self, rows, modalities):
+        """ The modalities (in the order of the dictionary) and the authors of the corrupted channels, with their count.
+            The value shown stays when it is still in its list. """
+        by_modality = Counter(row.modality for row in rows)
+        by_author = Counter(author for row in rows for author in authors_of(row))
+        for box, all_text, counts, values in (
+                (self.corrupted_modality_combobox, "All modalities", by_modality,
+                 [m for m in modalities if m in by_modality] + sorted(set(by_modality) - set(modalities))),
+                (self.corrupted_marks_combobox, "All marks", by_author, sorted(by_author, key=str.casefold))):
+            shown = box.currentData()
+            box.blockSignals(True)
+            box.clear()
+            box.addItem(all_text)
+            for value in values:
+                box.addItem(f"{value} ({counts[value]:,})", value)
+            box.setCurrentIndex(max(box.findData(shown), 0) if shown is not None else 0)
+            box.blockSignals(False)
+            box.setEnabled(bool(rows))
+        self.corrupted_search_lineedit.setEnabled(bool(rows))
+        self._apply_filter()
+
+    def _apply_filter(self, *_):
+        self._filter.set_filter(self.corrupted_modality_combobox.currentData(),
+                                self.corrupted_marks_combobox.currentData(), self.corrupted_search_lineedit.text())
+        self._show_corrupted_title()
+
+    def _show_corrupted_title(self):
+        """ The count of the corrupted channels, of those left out and, with a filter, of those shown. The buttons
+            are enabled when a channel is shown. """
+        rows = self._model.rows
+        left_out = sum(1 for row in rows if not self._use.get((row.path, row.channel), True))
+        shown = self._filter.rowCount()
+        count = [f"{len(rows):,}"] + ([f"{left_out:,} left out"] if left_out else []) + (
+            [f"{shown:,} shown"] if self._filter.is_filtered() else [])
+        self.corrupted_title_label.setText(f"Corrupted channels ({', '.join(count)})")
+        for button in (self.unselect_all_pushbutton, self.select_all_pushbutton):
+            button.setEnabled(shown > 0)
 
     @staticmethod
     def _fill(table, rows, tooltips):

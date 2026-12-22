@@ -187,21 +187,44 @@
             <number>10</number>
            </property>
            <item>
-            <widget class="QLabel" name="unknown_title_label">
-             <property name="font">
-              <font>
-               <bold>true</bold>
-              </font>
+            <layout class="QHBoxLayout" name="unknown_title_label_layout">
+             <property name="spacing">
+              <number>0</number>
              </property>
-             <property name="text">
-              <string>Names not in the dictionary</string>
-             </property>
-            </widget>
+             <item>
+              <widget class="QLabel" name="unknown_title_label">
+               <property name="font">
+                <font>
+                 <bold>true</bold>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>&lt;p&gt;To export them, add their names with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;. Point at a name for its recordings.&lt;/p&gt;</string>
+               </property>
+               <property name="text">
+                <string>Names not in the dictionary</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="unknown_title_label_spacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
            </item>
            <item>
             <widget class="QLabel" name="unknown_help_label">
              <property name="text">
-              <string>These channels are not exported. To export them, add their names with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;. Point at a name for its recordings.</string>
+              <string>These channels are not exported.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -264,21 +287,44 @@
             <number>10</number>
            </property>
            <item>
-            <widget class="QLabel" name="missing_title_label">
-             <property name="font">
-              <font>
-               <bold>true</bold>
-              </font>
+            <layout class="QHBoxLayout" name="missing_title_label_layout">
+             <property name="spacing">
+              <number>0</number>
              </property>
-             <property name="text">
-              <string>Recordings without a modality</string>
-             </property>
-            </widget>
+             <item>
+              <widget class="QLabel" name="missing_title_label">
+               <property name="font">
+                <font>
+                 <bold>true</bold>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>&lt;p&gt;&quot;Without&quot; gives the modalities with no channel in the recording. When the recording has a channel of one of them, but under a name in &quot;Names not in the dictionary&quot;, give this name the modality with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;.&lt;/p&gt;</string>
+               </property>
+               <property name="text">
+                <string>Recordings without a modality</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="missing_title_label_spacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
            </item>
            <item>
             <widget class="QLabel" name="missing_help_label">
              <property name="text">
-              <string>The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported. If the missing channel is in &quot;Names not in the dictionary&quot;, add its name with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;.</string>
+              <string>The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -343,16 +389,39 @@
           <number>10</number>
          </property>
          <item>
-          <widget class="QLabel" name="corrupted_title_label">
-           <property name="font">
-            <font>
-             <bold>true</bold>
-            </font>
+          <layout class="QHBoxLayout" name="corrupted_title_label_layout">
+           <property name="spacing">
+            <number>0</number>
            </property>
-           <property name="text">
-            <string>Corrupted channels</string>
-           </property>
-          </widget>
+           <item>
+            <widget class="QLabel" name="corrupted_title_label">
+             <property name="font">
+              <font>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="toolTip">
+              <string>&lt;p&gt;&quot;Show&quot; lists the channels of one modality, marked by one author, or with a text in the name of their recording or channel. &quot;Unselect all&quot; and &quot;Select all&quot; apply to the channels shown.&lt;/p&gt;</string>
+             </property>
+             <property name="text">
+              <string>Corrupted channels</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="corrupted_title_label_spacer">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
          </item>
          <item>
           <widget class="QLabel" name="corrupted_help_label">
@@ -366,6 +435,44 @@
             <string notr="true">help</string>
            </property>
           </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="corrupted_filter_layout">
+           <property name="spacing">
+            <number>8</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="corrupted_filter_label">
+             <property name="text">
+              <string>Show</string>
+             </property>
+             <property name="variant" stdset="0">
+              <string notr="true">help</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="corrupted_modality_combobox">
+             <property name="sizeAdjustPolicy">
+              <enum>QComboBox::SizeAdjustPolicy::AdjustToContents</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="corrupted_marks_combobox">
+             <property name="sizeAdjustPolicy">
+              <enum>QComboBox::SizeAdjustPolicy::AdjustToContents</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="corrupted_search_lineedit">
+             <property name="placeholderText">
+              <string>Search a recording or a channel</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </item>
          <item>
           <widget class="QTableView" name="corrupted_tableview">
