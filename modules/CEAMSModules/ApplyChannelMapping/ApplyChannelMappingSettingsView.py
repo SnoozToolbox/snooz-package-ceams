@@ -20,6 +20,7 @@ from CEAMSModules.ApplyChannelMapping.ApplyChannelMapping import load_dictionary
 from CEAMSModules.ApplyChannelMapping.channel_dictionary import DictionaryError
 from CEAMSModules.ApplyChannelMapping.cohort_check import CohortCheck, Recording
 from CEAMSModules.ApplyChannelMapping.corrupted_channels import find_corrupted_channels, may_have_marks
+from CEAMSModules.ApplyChannelMapping.list_cards import show_to_fix, title_changed
 from CEAMSModules.ApplyChannelMapping.Ui_ApplyChannelMappingSettingsView import Ui_ApplyChannelMappingSettingsView
 from commons.BaseSettingsView import BaseSettingsView
 from commons.CheckBoxDelegate import CheckBoxDelegate
@@ -324,10 +325,13 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
         result = self._result
         unknown = list(result.unknown.items())
         self.unknown_title_label.setText(f"Names not in the dictionary ({len(unknown)})")
+        title_changed(self.unknown_title_label)
         self._fill(self.unknown_tablewidget, [(name, str(len(paths))) for name, paths in unknown],
                    [_paths_tooltip(paths) for _, paths in unknown])
         missing = list(result.missing.items())
         self.missing_title_label.setText(f"Recordings without a modality ({len(missing)})")
+        title_changed(self.missing_title_label)
+        show_to_fix(self.missing_help_frame, self.missing_help_label, bool(missing))
         self._fill(self.missing_tablewidget, [(os.path.basename(path), ", ".join(modalities))
                                               for path, modalities in missing], [path for path, _ in missing])
         self._show_corrupted_title()
@@ -378,6 +382,7 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
         count = [f"{len(rows):,}"] + ([f"{left_out:,} left out"] if left_out else []) + (
             [f"{shown:,} shown"] if self._filter.is_filtered() else [])
         self.corrupted_title_label.setText(f"Corrupted channels ({', '.join(count)})")
+        title_changed(self.corrupted_title_label)
         for button in (self.unselect_all_pushbutton, self.select_all_pushbutton):
             button.setEnabled(shown > 0)
 
@@ -416,6 +421,12 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
                 text += (f" {kept:,} of them are marked as corrupted and will be exported. To leave one out, untick "
                          "it in \"Corrupted channels\".")
             if kept:
+                variant = "warning"
+            # The recordings without a channel for a modality are left out of the run
+            missing = len(result.missing)
+            if missing:
+                text += (f" {missing:,} recording{'s have' if missing > 1 else ' has'} no channel for a modality and "
+                         f"will not be exported, see \"Recordings without a modality\".")
                 variant = "warning"
         self.summary_label.setText(f"<b>{title}</b><br/>{text}")
         if self.summary_frame.property("variant") != variant:

@@ -199,7 +199,7 @@
                 </font>
                </property>
                <property name="toolTip">
-                <string>&lt;p&gt;To export them, add their names with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;. Point at a name for its recordings.&lt;/p&gt;</string>
+                <string>&lt;p&gt;&lt;b&gt;To export them&lt;/b&gt;, add their names with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Point at a name&lt;/b&gt; to see the recordings that have it.&lt;/p&gt;</string>
                </property>
                <property name="text">
                 <string>Names not in the dictionary</string>
@@ -299,7 +299,7 @@
                 </font>
                </property>
                <property name="toolTip">
-                <string>&lt;p&gt;&quot;Without&quot; gives the modalities with no channel in the recording. When the recording has a channel of one of them, but under a name in &quot;Names not in the dictionary&quot;, give this name the modality with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;.&lt;/p&gt;</string>
+                <string>&lt;p&gt;&lt;b&gt;&quot;Without&quot;&lt;/b&gt; gives the modalities with no channel in the recording.&lt;/p&gt;&lt;p&gt;&lt;b&gt;To export a recording&lt;/b&gt;, find the name of its channel of the missing modality in &quot;Names not in the dictionary&quot;. Give this name the modality with the tool &quot;Map Channels to Modalities&quot;, then choose its new dictionary in &quot;Channel dictionary&quot;. A recording without a channel of this modality cannot be exported.&lt;/p&gt;</string>
                </property>
                <property name="text">
                 <string>Recordings without a modality</string>
@@ -322,16 +322,37 @@
             </layout>
            </item>
            <item>
-            <widget class="QLabel" name="missing_help_label">
-             <property name="text">
-              <string>The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported.</string>
+            <widget class="QFrame" name="missing_help_frame">
+             <property name="frameShape">
+              <enum>QFrame::Shape::NoFrame</enum>
              </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-             <property name="variant" stdset="0">
-              <string notr="true">help</string>
-             </property>
+             <layout class="QHBoxLayout" name="missing_help_frame_layout">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="missing_help_label">
+                <property name="text">
+                 <string>The model uses a recording only when each of its modalities has at least one channel, so these recordings are not exported.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+                <property name="variant" stdset="0">
+                 <string notr="true">help</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
             </widget>
            </item>
            <item>
@@ -401,7 +422,7 @@
               </font>
              </property>
              <property name="toolTip">
-              <string>&lt;p&gt;&quot;Show&quot; lists the channels of one modality, marked by one author, or with a text in the name of their recording or channel. &quot;Unselect all&quot; and &quot;Select all&quot; apply to the channels shown.&lt;/p&gt;</string>
+              <string>&lt;p&gt;&lt;b&gt;&quot;Show&quot;&lt;/b&gt; lists the channels of one modality, marked by one author, or with a text in the name of their recording or channel.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&quot;Unselect all&quot; and &quot;Select all&quot;&lt;/b&gt; apply to the channels shown.&lt;/p&gt;</string>
              </property>
              <property name="text">
               <string>Corrupted channels</string>
