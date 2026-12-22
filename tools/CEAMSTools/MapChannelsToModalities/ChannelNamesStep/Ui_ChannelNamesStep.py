@@ -15,10 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QHBoxLayout,
-    QHeaderView, QLabel, QPushButton, QSizePolicy,
-    QSpacerItem, QTableWidget, QTableWidgetItem, QVBoxLayout,
-    QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame,
+    QHBoxLayout, QHeaderView, QLabel, QPushButton,
+    QSizePolicy, QSpacerItem, QTableWidget, QTableWidgetItem,
+    QVBoxLayout, QWidget)
 
 class Ui_ChannelNamesStep(object):
     def setupUi(self, ChannelNamesStep):
@@ -75,7 +75,7 @@ class Ui_ChannelNamesStep(object):
         self.names_card = QFrame(ChannelNamesStep)
         self.names_card.setObjectName(u"names_card")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        sizePolicy.setHorizontalStretch(3)
+        sizePolicy.setHorizontalStretch(2)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.names_card.sizePolicy().hasHeightForWidth())
         self.names_card.setSizePolicy(sizePolicy)
@@ -111,24 +111,48 @@ class Ui_ChannelNamesStep(object):
 
         self.names_card_layout.addLayout(self.names_title_layout)
 
-        self.names_help_layout = QHBoxLayout()
-        self.names_help_layout.setSpacing(12)
-        self.names_help_layout.setObjectName(u"names_help_layout")
         self.names_help_label = QLabel(self.names_card)
         self.names_help_label.setObjectName(u"names_help_label")
         self.names_help_label.setWordWrap(True)
         self.names_help_label.setProperty(u"variant", u"help")
 
-        self.names_help_layout.addWidget(self.names_help_label)
+        self.names_card_layout.addWidget(self.names_help_label)
+
+        self.names_controls_layout = QHBoxLayout()
+        self.names_controls_layout.setSpacing(12)
+        self.names_controls_layout.setObjectName(u"names_controls_layout")
+        self.filter_widget = QWidget(self.names_card)
+        self.filter_widget.setObjectName(u"filter_widget")
+        self.filter_layout = QHBoxLayout(self.filter_widget)
+        self.filter_layout.setSpacing(6)
+        self.filter_layout.setObjectName(u"filter_layout")
+        self.filter_layout.setContentsMargins(0, 0, 0, 0)
+        self.filter_label = QLabel(self.filter_widget)
+        self.filter_label.setObjectName(u"filter_label")
+        self.filter_label.setProperty(u"variant", u"help")
+
+        self.filter_layout.addWidget(self.filter_label)
+
+        self.filter_combobox = QComboBox(self.filter_widget)
+        self.filter_combobox.setObjectName(u"filter_combobox")
+        self.filter_combobox.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+
+        self.filter_layout.addWidget(self.filter_combobox)
+
+
+        self.names_controls_layout.addWidget(self.filter_widget)
+
+        self.names_controls_spacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.names_controls_layout.addItem(self.names_controls_spacer)
 
         self.suggestions_pushbutton = QPushButton(self.names_card)
         self.suggestions_pushbutton.setObjectName(u"suggestions_pushbutton")
 
-        self.names_help_layout.addWidget(self.suggestions_pushbutton, 0, Qt.AlignmentFlag.AlignTop)
+        self.names_controls_layout.addWidget(self.suggestions_pushbutton)
 
-        self.names_help_layout.setStretch(0, 1)
 
-        self.names_card_layout.addLayout(self.names_help_layout)
+        self.names_card_layout.addLayout(self.names_controls_layout)
 
         self.names_tablewidget = QTableWidget(self.names_card)
         self.names_tablewidget.setObjectName(u"names_tablewidget")
@@ -152,7 +176,7 @@ class Ui_ChannelNamesStep(object):
         sizePolicy1.setVerticalStretch(0)
         sizePolicy1.setHeightForWidth(self.missing_card.sizePolicy().hasHeightForWidth())
         self.missing_card.setSizePolicy(sizePolicy1)
-        self.missing_card.setMinimumSize(QSize(240, 0))
+        self.missing_card.setMinimumSize(QSize(280, 0))
         self.missing_card.setFrameShape(QFrame.Shape.StyledPanel)
         self.missing_card.setFrameShadow(QFrame.Shadow.Raised)
         self.missing_card_layout = QVBoxLayout(self.missing_card)
@@ -173,6 +197,12 @@ class Ui_ChannelNamesStep(object):
 
         self.missing_card_layout.addWidget(self.missing_help_label)
 
+        self.missing_choices_layout = QVBoxLayout()
+        self.missing_choices_layout.setSpacing(4)
+        self.missing_choices_layout.setObjectName(u"missing_choices_layout")
+
+        self.missing_card_layout.addLayout(self.missing_choices_layout)
+
         self.missing_tablewidget = QTableWidget(self.missing_card)
         self.missing_tablewidget.setObjectName(u"missing_tablewidget")
         self.missing_tablewidget.setMinimumSize(QSize(0, 240))
@@ -188,7 +218,7 @@ class Ui_ChannelNamesStep(object):
 
         self.lists_layout.addWidget(self.missing_card)
 
-        self.lists_layout.setStretch(0, 3)
+        self.lists_layout.setStretch(0, 2)
         self.lists_layout.setStretch(1, 1)
 
         self.verticalLayout.addLayout(self.lists_layout)
@@ -265,11 +295,13 @@ class Ui_ChannelNamesStep(object):
         self.names_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Channel names not in the dictionary", None))
         self.names_count_label.setText("")
         self.names_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Choose \"Not used\" for a channel the model must not read. Point at a name for its recordings.", None))
+        self.filter_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Show", None))
         self.suggestions_pushbutton.setText(QCoreApplication.translate("ChannelNamesStep", u"Use the suggestions", None))
         self.missing_title_label.setText(QCoreApplication.translate("ChannelNamesStep", u"Recordings without a modality", None))
-        self.missing_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"SleepFM uses a recording only when each modality has at least one channel. The list is updated each time you choose a modality.", None))
+        self.missing_help_label.setText(QCoreApplication.translate("ChannelNamesStep", u"SleepFM uses a recording only when each modality has at least one channel. For a missing modality, choose one of the channels \"Not used\" of these recordings. Point at a recording for its channels.", None))
         self.about_names_show_button.setText(QCoreApplication.translate("ChannelNamesStep", u"\u203a About the channel names", None))
         self.about_names_hide_button.setText(QCoreApplication.translate("ChannelNamesStep", u"\u2304 About the channel names", None))
-        self.about_names_label.setText(QCoreApplication.translate("ChannelNamesStep", u"A channel is found in the dictionary by its exact name. Another spelling is another name, added with the modality chosen here. The names of the recordings are never changed.<br/><b>The suggestions</b><br/>They come from the names of the dictionary.<br/>\u2022 The same name written another way, or without its reference (\"C3-LE\" is like \"C3\").<br/>\u2022 An EEG electrode of the 10-10 system (\"P7\").<br/>\u2022 A close name, or most of the names starting with the same letters.<br/>\u2022 The position, the light, the battery and the other channels that are not body signals are not used.<br/><b>The modalities of SleepFM</b><br/>They group the channels by kind of recording. The EOG (LOC, ROC) is in BAS with the EEG, the heart rate and the oxygen saturation are in RESP, and the plethysmography (Pleth) is in EMG.", None))
+        self.about_names_label.setText(QCoreApplication.translate("ChannelNamesStep", u"A channel is found in the dictionary by its exact name. Another spelling is another name, added with the modality chosen here. The names of the recordings are never changed.<br/><b>The suggestions</b><br/>They come from the names of the dictionary.<br/>\u2022 The same name written another way, or without its reference (\"C3-LE\" is like \"C3\").<br/>\u2022 An EEG electrode of the 10-10 system (\"P7\").<br/>\u2022 A close name, or most of the names starting with the same letters.<br/>\u2022 The position, the light, the battery and the other channels that are not body signals are not used.<br/><b>Recordings without a modality</b><br/>The list of a missing modality gives the channels \"Not used\" of the recordings without it, with their sample rate and the number of these recordings that have them. A channel chosen there gets this modality in the list of the names, so all the recordings with this name get it. When no channel is left to choose, these recordings will not be exported.<br/><b>The modalities of SleepF"
+                        "M</b><br/>They group the channels by kind of recording. The EOG (LOC, ROC) is in BAS with the EEG, the heart rate and the oxygen saturation are in RESP, and the plethysmography (Pleth) is in EMG.", None))
     # retranslateUi
 

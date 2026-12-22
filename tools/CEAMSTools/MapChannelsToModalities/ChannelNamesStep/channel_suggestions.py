@@ -49,6 +49,11 @@ _LETTERS = re.compile(r"^[A-Za-z]+")
 _ELECTRODE = re.compile(r"^(?:Fp|AF|F|FC|FT|C|T|TP|CP|P|PO|O|I)(?:z|10|[1-9])$|^[AM][12]$", re.IGNORECASE)
 
 
+def not_a_signal(name):
+    """ True for a channel that is not a body signal: the position, the light, the battery, the markers... """
+    return bool({word.lower() for word in _WORDS.findall(name)} & _NOT_SIGNALS)
+
+
 def compact(name):
     """ The name without capital letters and signs: "C3:M2", "c3-m2" and "C3 M2" are the same. """
     return "".join(_WORDS.findall(name)).lower()
@@ -77,8 +82,7 @@ class Suggestions:
     def suggest(self, name):
         """ The Suggestion for a name that is not in the dictionary. """
         name = name.strip()
-        words = {word.lower() for word in _WORDS.findall(name)}
-        if words & _NOT_SIGNALS:
+        if not_a_signal(name):
             return Suggestion(NOT_USED, "Not a body signal")
         first, _, rest = name.partition(" ")
         parts = [name]
