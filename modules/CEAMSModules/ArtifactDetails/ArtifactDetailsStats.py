@@ -71,23 +71,25 @@ def _intervals(events):
     return _union(result)
 
 
-def _selected_exclusions(events, groups, names, channel):
+def _selected_events(events, groups, names):
     groups = groups.split(',') if groups else []
     names = names.split(',') if names else []
     if groups and names and len(groups) != len(names):
         raise ValueError('Excluded event groups and names must have the same length.')
-    selected = events[events['channels'] == channel]
     if groups and names:
         pairs = set(zip(groups, names))
-        selected = selected[
-            [(group, name) in pairs for group, name in zip(selected['group'], selected['name'])]
+        return events.loc[
+            [(group, name) in pairs for group, name in zip(events['group'], events['name'])]
         ]
-    elif groups:
-        selected = selected[selected['group'].isin(groups)]
-    elif names:
-        selected = selected[selected['name'].isin(names)]
-    else:
-        selected = selected.iloc[0:0]
+    if groups:
+        return events[events['group'].isin(groups)]
+    if names:
+        return events[events['name'].isin(names)]
+    return events.iloc[0:0]
+
+
+def _selected_exclusions(events, groups, names, channel):
+    selected = _selected_events(events[events['channels'] == channel], groups, names)
     return _intervals(selected)
 
 

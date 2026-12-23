@@ -53,7 +53,7 @@ See the file LICENCE for full license details.
         art_events : Pandas DataFrame (columns=['group','name','start_sec','duration_sec','channels'])   
             (optional) Artefact events previously detected
         channel_dbg : String
-            Channel label to save and exit detection info.
+            Channel for Detection View. Requires both development mode and DEBUG.
 
     Returns
     -----------  
@@ -336,12 +336,13 @@ class SpectralDetector(SciNode):
         # Create a pandas dataframe of events (each row is an event)
         events_df = manage_events.create_event_dataframe(None)         
 
-        # Debug information to save and exit
-        dbg_chan_found = 0
-        psd_dbg = []
-        detections_dbg = manage_events.create_event_dataframe(None) 
-        win_activity_dbg = []
-        win_bsl_dbg = []
+        debug_detection = config.is_dev and DEBUG
+        if debug_detection:
+            dbg_chan_found = 0
+            psd_dbg = []
+            detections_dbg = manage_events.create_event_dataframe(None)
+            win_activity_dbg = []
+            win_bsl_dbg = []
 
         # A fixed threshold is used for all channels for all the recording
         if baseline_win_len=='':
@@ -395,6 +396,12 @@ class SpectralDetector(SciNode):
                 if len(tot_win_act)>3:
                     # Remove nan from the tot_win_act (possible when run after the Reset Signal Artifact )
                     tot_win_act = tot_win_act[~np.isnan(tot_win_act)]
+                    if len(tot_win_act) < max(2, self._n_gauss_components):
+                        raise NodeRuntimeException(
+                            self.identifier, "psds",
+                            "Not enough valid spectral windows remain after excluding invalid events "
+                            "to fit the Gaussian mixture."
+                        )
                     # The weights favorize one gaussien if only one component is needed.
                     def_weights_gauss = np.ones((self._n_gauss_components,1))
                     def_weights_gauss = def_weights_gauss*10**(-10)
@@ -487,13 +494,12 @@ class SpectralDetector(SciNode):
                     events_df, event_group, event_name, detections, psd)
 
                 # Save debugging info
-                if config.is_dev: # Avoid save of the recording when not developping
-                    if channel_dbg in psd['chan_label']:
-                        dbg_chan_found = 1
-                        psd_dbg = psd
-                        detections_dbg = pd.concat([detections_dbg,events_df_psd])
-                        win_activity_dbg.append(win_activity)
-                        win_bsl_dbg = win_bsl
+                if debug_detection and channel_dbg in psd['chan_label']:
+                    dbg_chan_found = 1
+                    psd_dbg = psd
+                    detections_dbg = pd.concat([detections_dbg,events_df_psd])
+                    win_activity_dbg.append(win_activity)
+                    win_bsl_dbg = win_bsl
 
         # An adaptive threhold is used
         else:
@@ -589,13 +595,12 @@ class SpectralDetector(SciNode):
                     events_df, event_group, event_name, detections, psd)
 
                 # Save debugging info 
-                if config.is_dev: # Avoid save of the recording when not developping
-                    if channel_dbg in psd['chan_label']:
-                        dbg_chan_found = 1
-                        psd_dbg = psd
-                        detections_dbg = pd.concat([detections_dbg,events_df_psd])
-                        win_activity_dbg.append(win_activity)
-                        win_bsl_dbg.append(win_bsl)
+                if debug_detection and channel_dbg in psd['chan_label']:
+                    dbg_chan_found = 1
+                    psd_dbg = psd
+                    detections_dbg = pd.concat([detections_dbg,events_df_psd])
+                    win_activity_dbg.append(win_activity)
+                    win_bsl_dbg.append(win_bsl)
 
         # Add the events from previous artefact detector
         events_df = pd.concat([events_df,art_events])
@@ -604,41 +609,29 @@ class SpectralDetector(SciNode):
         # Sort events based on the start_sec
         events_df.sort_values('start_sec', axis=0, inplace=True, ignore_index='True')  
 
-        if config.is_dev: # Avoid save of the recording when not developping
-            if dbg_chan_found==0 and len(psds)>0:
-                err_message = 'ERROR: no debug channel found'
-                self._log_manager.log(self.identifier, err_message)
-                if DEBUG: 
-                    print('SpectralDetector ' + err_message)  
-                psd_dbg = psd
-                detections_dbg = pd.concat([detections_dbg,events_df_psd])
-                win_activity_dbg.append(win_activity)
-                win_bsl_dbg.append(win_bsl)
+        if not debug_detection:
+            return {'events': events_df, 'win_activity': "", 'win_bsl': ""}
 
-        # The plugin outputs all the events from previous plugins and 
-        # the events detected in this plugin on all the selected channels, 
-        # however, the win_activity and win_bsl are only from the debug channel.
-        cache = {}
-        if config.is_dev: # Avoid save of the recording when not developping
-            if dbg_chan_found==1:
-                cache['detections'] = detections_dbg
-            else:
-                cache['detections'] = events_df
-            cache['psd_data'] = psd_dbg
-            cache['low_freq'] = low_freq
-            cache['high_freq'] = high_freq
-            self._cache_manager.write_mem_cache(self.identifier, cache)
-            return {
-                'events': events_df,
-                'win_activity' : win_activity_dbg,
-                'win_bsl'  : win_bsl_dbg
-            }     
-        else:
-            return {
-                'events': events_df,
-                'win_activity' : "",
-                'win_bsl'  : ""
-            }                 
+        if dbg_chan_found==0 and len(psds)>0:
+            err_message = 'ERROR: no debug channel found'
+            self._log_manager.log(self.identifier, err_message)
+            print('SpectralDetector ' + err_message)
+            psd_dbg = psd
+            win_activity_dbg.append(win_activity)
+            win_bsl_dbg.append(win_bsl)
+
+        cache = {
+            'detections': detections_dbg if dbg_chan_found else events_df,
+            'psd_data': psd_dbg,
+            'low_freq': low_freq,
+            'high_freq': high_freq,
+        }
+        self._cache_manager.write_mem_cache(self.identifier, cache)
+        return {
+            'events': events_df,
+            'win_activity': win_activity_dbg,
+            'win_bsl': win_bsl_dbg,
+        }
 
 
     def _add_spectral_events(self, events_df, event_group, event_name, detections, psd):

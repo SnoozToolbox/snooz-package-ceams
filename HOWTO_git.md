@@ -8,10 +8,6 @@
 
 			$ git clone https://github.com/SnoozToolbox/snooz-toolbox.git
 
-* Run the script to add the local settings to your git ignore.
-		
-			$ ./gitignore_local_settings.sh
-
 ### Download the source code for plugins in development for Snooz (from ceams_package)
 * Launch Git Bash
 

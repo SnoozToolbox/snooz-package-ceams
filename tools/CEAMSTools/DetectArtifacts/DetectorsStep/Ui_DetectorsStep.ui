@@ -805,7 +805,7 @@
           <item>
            <widget class="QLabel" name="about_tuning_label">
             <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;To detect fewer artifacts&lt;/span&gt; (more precise)&lt;br/&gt;• Flatline: Lower the threshold.&lt;br/&gt;• The other detectors: Raise the thresholds, starting with the fixed thresholds (e.g. 4 to 5 × SD).&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;To detect more artifacts&lt;/span&gt; (more sensitive)&lt;br/&gt;• Flatline: Raise the threshold.&lt;br/&gt;• The other detectors: Lower the thresholds, starting with the fixed thresholds (e.g. 4 to 3 × SD). Keep the baseline variation at &lt;span style=&quot; font-family:'Times New Roman'; font-size:medium; color:#000000;&quot;&gt;≥ &lt;/span&gt;3.5 × SD.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;To detect fewer artifacts&lt;/span&gt; (more precise)&lt;br/&gt;• Flatline: Lower the threshold.&lt;br/&gt;• The other detectors: Raise the thresholds, starting with the fixed thresholds (e.g. 4 to 5 × SD).&lt;br/&gt;&lt;br/&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;To detect more artifacts&lt;/span&gt; (more sensitive)&lt;br/&gt;• Flatline: Raise the threshold.&lt;br/&gt;• The other detectors: Lower the thresholds, starting with the fixed thresholds (e.g. 4 to 3 × SD). Keep the baseline variation at ≥ 3.5 × SD.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="textFormat">
              <enum>Qt::TextFormat::RichText</enum>
