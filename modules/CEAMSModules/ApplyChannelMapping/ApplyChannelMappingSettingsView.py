@@ -19,7 +19,8 @@ from qtpy import QtCore, QtWidgets
 from CEAMSModules.ApplyChannelMapping.ApplyChannelMapping import load_dictionary
 from CEAMSModules.ApplyChannelMapping.channel_dictionary import DictionaryError
 from CEAMSModules.ApplyChannelMapping.cohort_check import CohortCheck, Recording
-from CEAMSModules.ApplyChannelMapping.corrupted_channels import find_corrupted_channels, may_have_marks
+from CEAMSModules.ApplyChannelMapping.corrupted_channels import find_corrupted_channels, may_have_marks, \
+    read_marks_from_annotation_file
 from CEAMSModules.ApplyChannelMapping.list_cards import show_to_fix, title_changed
 from CEAMSModules.ApplyChannelMapping.Ui_ApplyChannelMappingSettingsView import Ui_ApplyChannelMappingSettingsView
 from commons.BaseSettingsView import BaseSettingsView
@@ -251,27 +252,36 @@ class ApplyChannelMappingSettingsView(BaseSettingsView, Ui_ApplyChannelMappingSe
         return [Recording(path, selected[path], self._marks[path][1]) for path in paths]
 
     def _read_marks(self, paths):
+        """ The corrupted channels of the recordings (paths). An EDF recording: its annotation file only, much quicker
+            (read_marks_from_annotation_file). The other formats keep their annotations in the recording: the PSG
+            reader opens it. """
         if not paths:
             return
-        if self._reader is None:
-            from CEAMSModules.PSGReader.PSGReaderManager import PSGReaderManager
-            self._reader = PSGReaderManager()
-            self._reader._init_readers()
         progress = QtWidgets.QProgressDialog("Reading the annotations...", None, 0, len(paths), self)
         progress.setWindowModality(QtCore.Qt.ApplicationModal)
         progress.setMinimumDuration(500)
         for i, path in enumerate(paths):
             progress.setValue(i)
-            marks = {}
-            success, _ = self._reader.open_file(path)
-            if success:
-                try:
-                    marks = find_corrupted_channels(self._reader.get_events())
-                finally:
-                    self._reader.close_file()
+            marks = read_marks_from_annotation_file(path)
+            if marks is None:
+                marks = self._read_marks_with_reader(path)
             self._marks[path] = (self._files_view.files_details.get(path, {}), marks)
         progress.setValue(len(paths))
         progress.close()
+
+    def _read_marks_with_reader(self, path):
+        """ The corrupted channels of a recording opened by the PSG reader ({} when it cannot be opened). """
+        if self._reader is None:
+            from CEAMSModules.PSGReader.PSGReaderManager import PSGReaderManager
+            self._reader = PSGReaderManager()
+            self._reader._init_readers()
+        success, _ = self._reader.open_file(path)
+        if not success:
+            return {}
+        try:
+            return find_corrupted_channels(self._reader.get_events())
+        finally:
+            self._reader.close_file()
 
     def _on_files_changed(self):
         self._check = None
