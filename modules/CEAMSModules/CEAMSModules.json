@@ -1283,7 +1283,7 @@
         {
             "item_name": "FoundationModelExport",
             "item_type": "module",
-            "item_version": "1.0.0",
+            "item_version": "0.0.0",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1297,7 +1297,7 @@
         {
             "item_name": "ChannelChecks",
             "item_type": "module",
-            "item_version": "1.0.0",
+            "item_version": "0.0.0",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1311,7 +1311,7 @@
         {
             "item_name": "ApplyChannelMapping",
             "item_type": "module",
-            "item_version": "1.0.0",
+            "item_version": "0.0.0",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",
@@ -1325,7 +1325,7 @@
         {
             "item_name": "ChannelDictionaryWriter",
             "item_type": "module",
-            "item_version": "1.0.0",
+            "item_version": "0.0.0",
             "item_hooks": [
                 {
                     "endpoint_name": "module_endpoint",

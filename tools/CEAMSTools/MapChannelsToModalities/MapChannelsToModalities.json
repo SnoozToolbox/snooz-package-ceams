@@ -6,7 +6,7 @@
     "item_author": "CEAMS",
     "item_description": "Makes the channel dictionary of a cohort for a foundation model: the modality of each channel name that is not in the dictionary yet.",
     "tool_params": {
-        "tool_version": "1.0.0",
+        "tool_version": "0.0.0",
         "tool_label": "Map Channels to Modalities",
         "tool_category": "1-Preprocessing",
         "asset_directory": "",

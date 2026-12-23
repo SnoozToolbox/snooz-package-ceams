@@ -6,7 +6,7 @@
     "item_author": "CEAMS",
     "item_description": "Writes the recordings of a cohort as the files that a sleep foundation model reads.",
     "tool_params": {
-        "tool_version": "1.0.0",
+        "tool_version": "0.0.0",
         "tool_label": "Export PSG for Foundation Models",
         "tool_category": "2-Processing",
         "asset_directory": "",
