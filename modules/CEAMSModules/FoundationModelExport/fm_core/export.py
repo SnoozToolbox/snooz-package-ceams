@@ -168,7 +168,7 @@ def prepare_recording(signals, checks, mapping, profile):
             if issue.get("severity") in (SEVERITY_WARNING, SEVERITY_EXCLUDED):
                 problems.append(_problem("file", "", issue))
 
-    modality_of, original_fs, not_in_model = {}, {}, set()
+    modality_of, original_fs, quality, not_in_model = {}, {}, {}, set()
     for _, row in _rows(mapping, "channel").iterrows():
         label, modality, status = row["name"], row["modality"], row["status"]
         check = check_rows.get(label)
@@ -194,6 +194,12 @@ def prepare_recording(signals, checks, mapping, profile):
         issues = (_issues(check.get("issues")) if check is not None else []) + _issues(row.get("issues"))
         problems.extend(_problem("channel", label, issue) for issue in issues
                         if issue.get("severity") == SEVERITY_WARNING)
+        # The result of the checks: those of ChannelChecks and those of the mapping (a corrupted channel kept by the
+        # user is a warning)
+        status = str(check.get("status", "usable")) if check is not None else "usable"
+        if status == "usable" and any(issue.get("severity") == SEVERITY_WARNING for issue in issues):
+            status = SEVERITY_WARNING
+        quality[label] = status
 
     selected = []
     for signal in signals:
@@ -266,8 +272,7 @@ def prepare_recording(signals, checks, mapping, profile):
             values = _standardize(values)
         check = check_rows.get(label)
         codes = [p.code for p in problems if p.channel == label and p.severity == SEVERITY_WARNING]
-        attrs = {"original_label": label, "modality": modality,
-                 "qc_status": str(check.get("status", "usable")) if check is not None else "usable",
+        attrs = {"original_label": label, "modality": modality, "qc_status": quality.get(label, "usable"),
                  "reason_codes": ";".join(dict.fromkeys(codes))}
         if check is not None and isinstance(check.get("unit"), str) and check.get("unit"):
             attrs["unit"] = check.get("unit")

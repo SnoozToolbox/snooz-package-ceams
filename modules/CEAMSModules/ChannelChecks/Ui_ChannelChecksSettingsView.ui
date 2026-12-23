@@ -99,7 +99,7 @@
              <item row="0" column="0" colspan="4">
               <widget class="QLabel" name="exclusion_markers_label">
                <property name="toolTip">
-                <string>Event groups that an artifact detection writes over a channel it excludes, such as art_snooz_channel of &quot;Detect Artifacts&quot;. A channel with such an event is excluded.</string>
+                <string>Event groups that an artifact detection writes over a channel it excludes, such as art_snooz_channel of &quot;Detect EEG Artifacts&quot;. A channel with such an event is excluded.</string>
                </property>
                <property name="text">
                 <string>Exclusion markers</string>
@@ -112,7 +112,7 @@
              <item row="2" column="0" colspan="4">
               <widget class="QLabel" name="analysed_groups_label">
                <property name="toolTip">
-                <string>Event groups of the artifact detections, &quot;Detect Artifacts&quot; and the oxygen saturation report by default. On a channel with such events, the flat parts and the clipping are left to the detection.</string>
+                <string>Event groups of the artifact detections, &quot;Detect EEG Artifacts&quot; and the oxygen saturation report by default. On a channel with such events, the flat parts and the clipping are left to the detection.</string>
                </property>
                <property name="text">
                 <string>Detection groups</string>

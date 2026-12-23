@@ -2,7 +2,7 @@
     "item_name": "MapChannelsToModalities",
     "item_type": "tool",
     "item_api_version": "3.0.0",
-    "item_url": "",
+    "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Preprocessing/MapChannelsToModalities.html",
     "item_author": "CEAMS",
     "item_description": "Makes the channel dictionary of a cohort for a foundation model: the modality of each channel name that is not in the dictionary yet.",
     "tool_params": {

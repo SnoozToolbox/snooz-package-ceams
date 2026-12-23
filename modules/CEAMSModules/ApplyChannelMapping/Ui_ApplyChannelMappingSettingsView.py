@@ -398,7 +398,7 @@ class Ui_ApplyChannelMappingSettingsView(object):
         self.corrupted_title_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Corrupted channels", None))
         self.corrupted_help_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Marked as corrupted in the annotations. They are exported unless you untick them.", None))
         self.corrupted_filter_label.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Show", None))
-        self.corrupted_search_lineedit.setPlaceholderText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Search a recording or a channel", None))
+        self.corrupted_search_lineedit.setPlaceholderText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Recording or channel", None))
         self.unselected_marks_label.setText("")
         self.unselect_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Unselect all", None))
         self.select_all_pushbutton.setText(QCoreApplication.translate("ApplyChannelMappingSettingsView", u"Select all", None))

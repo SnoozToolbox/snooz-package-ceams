@@ -11,6 +11,9 @@ See the file LICENCE for full license details.
     parameters of ChannelChecks: the share above which a flat or clipped channel is excluded. An unticked choice gives
     the share 1, which no channel is above, so its channels only get warnings, as in SleepFM.
 
+    ChannelChecks gets no exclusion marker: the channels that "Detect EEG Artifacts" excluded are in "Corrupted
+    channels" with the other marked channels, and the user decides there. A ticked channel is exported, with a warning.
+
     The page of ApplyChannelMapping is a child of this page: the tool loads, checks and saves it as the other pages, so
     this page does not call it for them.
 """
@@ -31,6 +34,9 @@ _CHOICES = (("flat_exclude_above", "flat_checkbox", "flat_spinbox"),
             ("clip_exclude_above", "clip_checkbox", "clip_spinbox"))
 # The share of an unticked choice: a share is at most 1, so no channel is excluded
 _NEVER = 1.0
+# The settings of ChannelChecks that the tool always gives: no exclusion marker, the ticks of "Corrupted channels"
+# decide
+_FIXED = {"exclusion_markers": ""}
 
 
 class ManageChannelsStep(BaseStepView, QtWidgets.QWidget):
@@ -76,8 +82,9 @@ class ManageChannelsStep(BaseStepView, QtWidgets.QWidget):
             self._view.follow_files(files_view)
 
     def parameters(self):
-        """ The parameters of ChannelChecks: the saved ones, with the shares of the choices. """
+        """ The parameters of ChannelChecks: the saved ones, with the shares of the choices and no exclusion marker. """
         parameters = dict(self._saved)
+        parameters.update(_FIXED)
         for setting, check_box, spin_box in _CHOICES:
             ticked = getattr(self._ui, check_box).isChecked()
             parameters[setting] = getattr(self._ui, spin_box).value() / 100 if ticked else _NEVER

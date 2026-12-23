@@ -489,7 +489,7 @@
            <item>
             <widget class="QLineEdit" name="corrupted_search_lineedit">
              <property name="placeholderText">
-              <string>Search a recording or a channel</string>
+              <string>Recording or channel</string>
              </property>
             </widget>
            </item>

@@ -2,7 +2,7 @@
     "item_name": "ExportPSGForFoundationModels",
     "item_type": "tool",
     "item_api_version": "3.0.0",
-    "item_url": "",
+    "item_url": "https://snooz-toolbox-documentation.readthedocs.io/latest/user_guide/tools/Processing/ExportPSGForFoundationModels.html",
     "item_author": "CEAMS",
     "item_description": "Writes the recordings of a cohort as the files that a sleep foundation model reads.",
     "tool_params": {
@@ -354,7 +354,8 @@
                         "name": "parameters",
                         "value": {
                             "flat_exclude_above": 0.5,
-                            "clip_exclude_above": 1.0
+                            "clip_exclude_above": 1.0,
+                            "exclusion_markers": ""
                         },
                         "sub_plugs": {},
                         "connections": {}

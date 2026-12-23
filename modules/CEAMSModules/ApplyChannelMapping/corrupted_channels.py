@@ -10,13 +10,14 @@ import pandas as pd
 
 from CEAMSModules.ChannelChecks.channel_checks import event_channels
 
-# The annotations that mark a channel as corrupted: (group, name, who writes it). * is any text.
+# The annotations that mark a channel as corrupted: (group, name, who writes it, the name of the tool or app in
+# Snooz). * is any text.
 # To add a mark, add a line, for example ("art_SpO2", "*", "Oximeter"). One annotation is enough to list the channel,
 # whatever its duration, so add only the annotations that mean that the whole channel is corrupted.
 CORRUPTED_MARKS = [
-    ("art_snooz_channel", "*", "Detect Artifacts"),
-    # Not "non_brain", the other mark of EEG Inspector: it is written over the normal EOG, EMG and ECG channels
-    ("art_inspector", "art_channel", "EEG Inspector"),
+    ("art_snooz_channel", "*", "Detect EEG Artifacts"),
+    # Not "non_brain", the other mark of Inspect EEG channels: it is written over the normal EOG, EMG and ECG channels
+    ("art_inspector", "art_channel", "Inspect EEG channels"),
 ]
 
 
@@ -35,7 +36,7 @@ def find_corrupted_channels(events):
 
     Returns
     -------
-        dict {channel: who marked it}, for example {"C3-A2": "Detect Artifacts, EEG Inspector"}
+        dict {channel: who marked it}, for example {"C3-A2": "Detect EEG Artifacts, Inspect EEG channels"}
     """
     found = {}
     if not isinstance(events, pd.DataFrame) or not {"group", "name", "channels"}.issubset(events.columns):
